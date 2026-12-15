@@ -398,6 +398,21 @@ function renderGrowth(){
 }
 const shortName = n => n.replace('讓我伴你飛','伴飛').replace('長榮小小空服營','小空服').replace(' 航點專案','')
   .replace(/20\d\d ?聖誕節＆20\d\d ?農曆新年/,'聖誕＆新年').replace('＋新 IFE＋網路服務','').replace('2027 節慶月曆拍攝','節慶月曆').replace('Spotlight City Taiwan','SC Taiwan');
+const adShort = n => shortName(n).replace(/^航點(推廣|探索)｜/,'').replace(/（[^）]*）/g,'').replace('2026 聖誕節影片','聖誕').replace('2027 農曆新年影片','新年').replace('小小空服員','小空服').replace('台灣篇','台灣篇');
+function adTransposed(ad, aB, doneOf, outAd){
+  const it=ad.items, al=it.reduce((s,i)=>s+i.amount,0), dn=it.reduce((s,i)=>s+doneOf(i),0), left=aB-al-outAd;
+  const hasPer=it.some(i=>i.period);
+  const per=i=>{ const p=i.period||''; if(/尚未/.test(p)) return '<span class="mv">還沒上</span>'; if(/執行中/.test(p)) return '執行中'; return p.replace(/^2026\//,'').replace(/ – /,'–').replace(/2026\//g,''); };
+  const C=it.map(i=>({h:esc(adShort(i.name)), per:hasPer?per(i):'', b:wan(i.amount), a:doneOf(i)?wan(doneOf(i)):'—', r:P(aB?i.amount/aB:0)}));
+  C.push({h:'合計',per:'',b:wan(al),a:wan(dn),r:P(aB?al/aB:0),tt:1});
+  if(outAd) C.push({h:`留給 ${Number(year)+1}`,per:'',b:wan(outAd),a:'',r:P(outAd/aB),tt:1});
+  C.push({h:left<0?'不足':'剩餘',per:'',b:`<span class="${left<0?'over':'left'}">${left<0?'−':''}${wan(Math.abs(left))}</span>`,a:'',r:left<0?'':P(left/aB),tt:1});
+  const row=(lbl,k)=>`<tr><th>${lbl}</th>${C.map(c=>`<td class="${c.tt?'tt':''}">${c[k]}</td>`).join('')}</tr>`;
+  return `<div class="tw tmob"><table class="tp">
+    <tr><th></th>${C.map(c=>`<th class="${c.tt?'tt':''}">${c.h}</th>`).join('')}</tr>
+    ${hasPer?row('走期','per'):''}${row('原始編列','b')}${row('實際執行','a')}${row('占比','r')}
+  </table></div>`;
+}
 function transposed(pr, pB, pA, prev){
   const list=[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)];
   const col=p=>{ const d=p.budget-p.actual, r=p.budget?p.actual/p.budget:0; return {
@@ -542,8 +557,9 @@ function render(){
         const left=cap-al-out;
         h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':'剩餘'}${hasPlan?'<div class="note">還沒分給專案</div>':''}</td>${hasPer?'<td></td>':''}<td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td><td></td><td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
       });
-      return `<div class="tw"><table>${h}</table></div>`;
+      return `<div class="tw tdesk"><table>${h}</table></div>`;
     })()}
+    ${adTransposed(ad, aB, doneOf, outAd)}
   </div>
 
   <div class="grid2 sec">
