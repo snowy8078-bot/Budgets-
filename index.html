@@ -402,15 +402,15 @@ const adShort = n => shortName(n).replace(/^航點(推廣|探索)｜/,'').replac
 function adTransposed(ad, aB, doneOf, outAd){
   const it=ad.items, al=it.reduce((s,i)=>s+i.amount,0), dn=it.reduce((s,i)=>s+doneOf(i),0), left=aB-al-outAd;
   const hasPer=it.some(i=>i.period);
-  const per=i=>{ const p=i.period||''; if(/尚未/.test(p)) return '<span class="mv">還沒上</span>'; if(/執行中/.test(p)) return '執行中'; return p.replace(/^2026\//,'').replace(/ – /,'–').replace(/2026\//g,''); };
-  const C=it.map(i=>({h:esc(adShort(i.name)), per:hasPer?per(i):'', b:wan(i.amount), a:doneOf(i)?wan(doneOf(i)):'—', r:P(aB?i.amount/aB:0)}));
+  const per=i=>{ const p=i.period||''; if(/尚未/.test(p)) return '<span class="mv">TBA</span>'; if(/執行中/.test(p)) return '執行中'; return p.replace(/^2026\//,'').replace(/ – /,'–').replace(/2026\//g,''); };
+  const C=it.map(i=>({h:esc(adShort(i.name)), per:hasPer?per(i):'', b:wan(i.amount), a:doneOf(i)?wan(doneOf(i)):'TBA', r:P(aB?i.amount/aB:0)}));
   C.push({h:'合計',per:'',b:wan(al),a:wan(dn),r:P(aB?al/aB:0),tt:1});
   if(outAd) C.push({h:`留給 ${Number(year)+1}`,per:'',b:wan(outAd),a:'',r:P(outAd/aB),tt:1});
   C.push({h:left<0?'不足':'剩餘',per:'',b:`<span class="${left<0?'over':'left'}">${left<0?'−':''}${wan(Math.abs(left))}</span>`,a:'',r:left<0?'':P(left/aB),tt:1});
   const row=(lbl,k)=>`<tr><th>${lbl}</th>${C.map(c=>`<td class="${c.tt?'tt':''}">${c[k]}</td>`).join('')}</tr>`;
   return `<div class="tw tmob"><table class="tp">
     <tr><th></th>${C.map(c=>`<th class="${c.tt?'tt':''}">${c.h}</th>`).join('')}</tr>
-    ${hasPer?row('走期','per'):''}${row('原始編列','b')}${row('實際執行','a')}${row('占比','r')}
+    ${hasPer?row('走期','per'):''}${row('金額','b')}${row('實際執行','a')}${row('占比','r')}
   </table></div>`;
 }
 function transposed(pr, pB, pA, prev){
@@ -546,12 +546,12 @@ function render(){
       const hasPer = ad.items.some(i=>i.period);
       const pend = it => /尚未/.test(it.period||'');
       const hasPaid = ad.items.some(i=>i.paid!==undefined);
-      let h = `<tr><th>投放項目</th>${hasPer?'<th style="text-align:left">走期</th>':''}<th>原始編列</th><th>實際執行</th><th>占廣告預算</th></tr>`;
+      let h = `<tr><th>投放項目</th>${hasPer?'<th style="text-align:left">走期</th>':''}<th>金額</th><th>實際執行</th><th>占廣告預算</th></tr>`;
       pools.forEach(([label,cap,list,main])=>{
         const al=list.reduce((s,i)=>s+i.amount,0), sp=list.reduce((s,i)=>s+spentOf(i),0);
         if(label) h+=`<tr class="grp"><td colspan="${cols}">${main?'':'↻ '}${label}（可用 ${wan(cap)}）</td></tr>`;
-        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}${it.note?`<div class="note">${esc(it.note)}</div>`:""}</td>${hasPer?`<td style="text-align:left;font-size:13px;color:${pend(it)?'#C9772F':'var(--mute)'};${pend(it)?'font-weight:700':''}">${esc(it.period||'')}</td>`:''}<td>${fmt(it.amount)}</td><td style="color:${doneOf(it)>=it.amount&&doneOf(it)>0?'var(--g)':'var(--mute)'}">${doneOf(it)?fmt(doneOf(it)):'—'}</td><td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
-        h+=`<tr class="total"><td>${label?label+' ':''}合計${hasPer&&list.some(pend)?`<div class="note">其中還沒上 ${fmt(list.filter(pend).reduce((s,i)=>s+i.amount,0))}</div>`:''}</td>${hasPer?'<td></td>':''}<td>${fmt(al)}</td><td>${fmt(list.reduce((s,i)=>s+doneOf(i),0))}</td><td>${shareBar(pct(al,cap),1)}</td></tr>`;
+        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}${it.note?`<div class="note">${esc(it.note)}</div>`:""}</td>${hasPer?`<td style="text-align:left;font-size:13px;color:${pend(it)?'#C9772F':'var(--mute)'};${pend(it)?'font-weight:700':''}">${esc((it.period||'').replace(/^尚未執行/,'TBA'))}</td>`:''}<td>${fmt(it.amount)}</td><td style="color:${doneOf(it)>=it.amount&&doneOf(it)>0?'var(--g)':'var(--mute)'}">${doneOf(it)?fmt(doneOf(it)):'TBA'}</td><td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
+        h+=`<tr class="total"><td>${label?label+' ':''}合計${hasPer&&list.some(pend)?`<div class="note">其中 TBA ${fmt(list.filter(pend).reduce((s,i)=>s+i.amount,0))}</div>`:''}</td>${hasPer?'<td></td>':''}<td>${fmt(al)}</td><td>${fmt(list.reduce((s,i)=>s+doneOf(i),0))}</td><td>${shareBar(pct(al,cap),1)}</td></tr>`;
         const out = main ? outAd : 0;
         if(out) h+=`<tr><td class="nm" style="color:#C9772F">留給 ${Number(year)+1}${outAdNames?`<div class="note" style="color:#C9772F">${esc(outAdNames)}</div>`:""}</td>${hasPer?'<td></td>':''}<td style="color:#C9772F;font-weight:700">${fmt(out)}</td><td></td><td>${shareBar(pct(out,cap))}</td></tr>`;
         const left=cap-al-out;
