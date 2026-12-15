@@ -108,6 +108,12 @@ td input.pf:focus{outline:2px solid #9fd0d8;border-color:var(--g)}
 .acc .wempty{margin:12px 16px 16px!important;padding:14px}
 .acc-tools{display:flex;gap:8px;justify-content:flex-end;padding:8px 12px;background:#fdf9ef;border-top:1px solid var(--line)}
 .acc-tools button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 12px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer}
+.summary{line-height:1.95;font-size:15px;border-left:5px solid var(--g)}
+.summary b{color:var(--dg)}
+details.fund summary{cursor:pointer;list-style:none}
+details.fund summary::-webkit-details-marker{display:none}
+details.fund summary::before{content:"▸ ";color:var(--g)}
+details.fund[open] summary::before{content:"▾ "}
 .empty{padding:60px;text-align:center;color:var(--mute)}
 
 /* ===================== RWD：手機 / 平板 ===================== */
@@ -309,19 +315,34 @@ function render(){
   const tB = pB+aB, tA = pA+aA;
   const overs = pr.filter(p=>p.actual>p.budget);
 
+  const doneOf = i => i.paid ?? (hasPlan ? (i.spent||0) : i.amount);   // 廣告實際執行
+  const aDone = ad.items.reduce((s,i)=>s+doneOf(i),0);
+  const adLeft = aB - aAlloc - outAd;                                      // 廣告還沒分給專案的錢
+  const pjLeft = pB - pA - outPj;
+  const notRun = ad.items.filter(i=>/尚未|執行中/.test(i.period||'')).reduce((s,i)=>s+i.amount-(i.paid||0),0);
+  const summary = (()=>{
+    const L=[];
+    L.push(`<b>${year} 原始編列 ${wan(annual)}</b>（專案 ${wan(pB-carryPj)}＋廣告 ${wan(aB-carryAd)}）${carry?`，另外用了 ${prev} 餘款 ${wan(carry)}`:''}。`);
+    if(tA===0 && aDone===0){
+      L.push(`目前<b>還沒開始執行</b>。廣告 ${wan(aB)} 已分給專案 ${wan(aAlloc)}，<b>剩餘 ${wan(adLeft)}</b> 還沒分配。`);
+    } else {
+      L.push(`<b>實際執行 ${wan(pA+aDone)}</b>：專案 ${wan(pA)}（${P(pct(pA,pB))}）、廣告 ${wan(aDone)}${notRun?`（另有 ${wan(notRun)} 執行中或還沒上）`:''}。`);
+      if(overs.length) L.push(`<span class="over">超支：${overs.map(p=>`${esc(p.name)} ${wan(p.actual-p.budget)}`).join("、")}</span>。`);
+      L.push(`<b>剩餘</b>：專案 ${outPj?`${wan(pB-pA)}，其中 ${wan(outPj)} 留給 ${Number(year)+1} 的專案，最後剩 ${fmt(pjLeft)}`:wan(pB-pA)}；廣告 ${adLeft<0?`<span class="over">不足 ${wan(-adLeft)}</span>`:wan(adLeft)}。`);
+    }
+    return L.join("<br>");
+  })();
+
   app.innerHTML = sub + `
-  <div class="kpis">
-    <div class="card kpi"><div class="l">${year} 年度預算</div><div class="v">${wan(annual)}</div><div class="s">專案 ${wan(pB-carryPj)}＋廣告 ${wan(aB-carryAd)}${carry?`<br>另有 ${prev} 餘款 ${wan(carry)}`:''}</div></div>
-    <div class="card kpi"><div class="l">實際花費</div><div class="v">${wan(tA)}</div><div class="s">專案 ${wan(pA)}＋廣告 ${wan(aA)}</div></div>
-    <div class="card kpi"><div class="l">${pA>0?"專案費剩餘":"專案費尚未執行"}</div><div class="v" style="color:var(--g)">${outPj?fmt(pB-pA-outPj):wan(pB-pA)}</div><div class="s">${carryPj?`${year} 年度 ${wan(pB-carryPj)}＋${prev} 餘款 ${wan(carryPj)}<br>`:""}專案執行率 ${P(pct(pA,pB))}${outPj?`<br>轉入 ${Number(year)+1} 專案 ${wan(outPj)}，最後剩 ${fmt(pB-pA-outPj)}`:''}</div></div>
-    ${hasPlan ? `<div class="card kpi"><div class="l">廣告費尚未分配</div><div class="v" style="color:var(--o)">${wan(aB-aAlloc-outAd)}</div>
-      <div class="s">${year} 廣告費 ${wan(aB-carryAd)}${carryAd?`＋${prev} 餘款 ${wan(carryAd)}`:''}<br>已分配 ${wan(aAlloc)}・已投放 ${wan(aA)}</div></div>` : (()=>{ const left=aB-aA-outAd, neg=left<0;
-      return `<div class="card kpi"><div class="l">${neg?'廣告費不足':'廣告費剩餘'}</div><div class="v" style="color:${neg?'var(--bad)':'var(--o)'}">${neg?'−'+wan(-left):wan(left)}</div>
-      <div class="s">${hasPlan?`已分配 ${wan(aAlloc)}・`:''}${ad.items.some(i=>i.period)?`已分配 ${wan(aA)}${ad.items.some(i=>i.paid!==undefined)?`，CaCaFly 已執行 ${wan(ad.items.reduce((s,i)=>s+(i.paid||0),0))}`:''}`:`已用 ${wan(aA)}`} / 可用 ${wan(aB)}${carryAd?`（含 ${prev} 餘款 ${wan(carryAd)}）`:''}${outAd?`<br>轉入 ${Number(year)+1} ${wan(outAd)}，最後剩 ${wan(aB-aA-outAd)}`:''}</div></div>`})()}
+  <div class="summary card">${summary}</div>
+  <div class="kpis sec">
+    <div class="card kpi"><div class="l">原始編列</div><div class="v">${wan(annual)}</div><div class="s">專案 ${wan(pB-carryPj)}＋廣告 ${wan(aB-carryAd)}${carry?`<br>另有 ${prev} 餘款 ${wan(carry)}`:''}</div></div>
+    <div class="card kpi"><div class="l">實際執行</div><div class="v">${wan(pA+aDone)}</div><div class="s">專案 ${wan(pA)}＋廣告 ${wan(aDone)}<br>執行率 ${P(pct(pA+aDone,tB))}</div></div>
+    <div class="card kpi"><div class="l">專案剩餘</div><div class="v" style="color:var(--g)">${outPj?fmt(pjLeft):wan(pB-pA)}</div><div class="s">${outPj?`另有 ${wan(outPj)} 留給 ${Number(year)+1} 的專案`:(pA===0?'還沒開始執行':`執行率 ${P(pct(pA,pB))}`)}</div></div>
+    <div class="card kpi"><div class="l">廣告剩餘</div><div class="v" style="color:${adLeft<0?'var(--bad)':'var(--o)'}">${adLeft<0?'−'+wan(-adLeft):wan(adLeft)}</div><div class="s">廣告 ${wan(aB)} 已分給專案 ${wan(aAlloc+outAd)}${outAd?`（含留給 ${Number(year)+1} ${wan(outAd)}）`:''}</div></div>
   </div>
 
-  <div class="card sec">
-    <h2>資金來源與去向</h2>
+  <details class="card sec fund"><summary><h2 style="display:inline">資金說明</h2><span class="sub" style="margin-left:8px">點開看錢從哪來、到哪去</span></summary>
     <div class="sub">${carry?`除了 ${year} 年度預算，另使用 ${prev} 年餘款 ${wan(carry)}（${[carryPj?`專案 ${wan(carryPj)}`:'',carryAd?`廣告 ${wan(carryAd)}`:''].filter(Boolean).join('＋')}）`:'年度預算的使用情形'}</div>
     <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:6px">來源</div>
     <div class="stack" style="margin-top:4px">
@@ -338,7 +359,7 @@ function render(){
       ${aB-aAlloc>0?`<div class="${(aB-aAlloc)/tB<.12?'sm':''}" style="width:${(aB-aAlloc)/tB*100}%;background:#e3dccb;color:#5e5a4c">廣告未分配 ${wan(aB-aAlloc)}</div>`:''}
     </div>
     <div class="keys"><span><i style="background:var(--g)"></i>${year} 專案預算 ${wan(pB-carryPj)}</span>${carryPj?`<span><i style="background:#4b9fae"></i>${prev} 餘款專案 ${wan(carryPj)}</span>`:""}<span><i style="background:var(--o)"></i>廣告已分配 ${wan(aAlloc)}</span><span><i style="background:#e3dccb"></i>廣告未分配 ${wan(aB-aAlloc)}</span></div>
-  </div>
+  </details>
 
 ` : `
     <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:10px">去向</div>
@@ -349,13 +370,13 @@ function render(){
       ${tB-tA-outPj-outAd>0?`<div class="${(tB-tA-outPj-outAd)/tB<.18?'sm':''}" style="width:${(tB-tA-outPj-outAd)/tB*100}%;background:#e3dccb;color:#5e5a4c">剩餘 ${wan(tB-tA-outPj-outAd)}</div>`:''}
     </div>
     <div class="keys"><span><i style="background:var(--g)"></i>專案已執行 ${wan(pA)}</span><span><i style="background:var(--o)"></i>廣告${ad.items.some(i=>i.period)?"已分配":"已投放"} ${wan(aA)}</span>${outPj+outAd?`<span><i style="background:#F2B07A"></i>轉入 ${Number(year)+1}（專案 ${wan(outPj)}＋廣告 ${wan(outAd)}）</span>`:''}<span><i style="background:#e3dccb"></i>${outPj+outAd?`最後剩餘：專案 ${fmt(pB-pA-outPj)}、廣告 ${aB-aA-outAd<0?`<b class="over">不足 ${wan(-(aB-aA-outAd))}</b>`:wan(aB-aA-outAd)}`:`未使用（專案 ${wan(pB-pA)}＋廣告 ${wan(aB-aA)}）`}</span></div>
-  </div>
+  </details>
 `}
   <div class="card sec">
     <h2>專案預算執行</h2>
-    <div class="sub">執行率＝實際 ÷ 原始編列；占比＝${pA>0?"該專案實際花費占":"該專案預算占"}${carryPj?"同一區":"全部"}專案${pA>0?"花費":"預算"}的比例${overs.length?`｜<span class="over">${overs.map(p=>p.name).join("、")} 超支</span>`:''}</div>
+    <div class="sub">執行率＝實際執行 ÷ 原始編列；占比＝${pA>0?"該專案實際花費占":"該專案預算占"}${carryPj?"同一區":"全部"}專案${pA>0?"花費":"預算"}的比例${overs.length?`｜<span class="over">${overs.map(p=>p.name).join("、")} 超支</span>`:''}</div>
     <div class="tw"><table>
-      <tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘／超支</th><th class="barcell">執行率</th><th>${pA>0?"花費占比":"預算占比"}</th></tr>
+      <tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th class="barcell">執行率</th><th>${pA>0?"花費占比":"預算占比"}</th></tr>
       ${[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)].map((p,i,arr)=>{ const d=p.budget-p.actual, r=pct(p.actual,p.budget);
         const grp = carryPj && (i===0 || (p.carry && !arr[i-1].carry)) ? `<tr class="grp"><td colspan="6">${p.carry?`↻ 使用 ${prev} 餘款製作（不計入 ${year} 年度預算）`:`${year} 年度預算專案`}</td></tr>` : '';
         return grp + `<tr>
@@ -375,20 +396,20 @@ function render(){
       const split = carryAd && ad.items.some(i=>i.carry);
       const pools = split ? [[`${year} 廣告費`, aB-carryAd, ad.items.filter(i=>!i.carry), true], [`${prev} 廣告餘款`, carryAd, ad.items.filter(i=>i.carry), false]]
                             : [[null, aB, ad.items, true]];
-      const cols = (hasPlan?4:3) + (ad.items.some(i=>i.period)?1:0) + (ad.items.some(i=>i.paid!==undefined)?1:0);
+      const cols = 4 + (ad.items.some(i=>i.period)?1:0);
       const hasPer = ad.items.some(i=>i.period);
       const pend = it => /尚未/.test(it.period||'');
       const hasPaid = ad.items.some(i=>i.paid!==undefined);
-      let h = `<tr><th>投放項目</th>${hasPer?'<th style="text-align:left">走期</th>':''}<th>${hasPlan?'分配金額':'金額'}</th>${hasPlan?'<th>實際投放</th>':''}${hasPaid?'<th>已執行</th>':''}<th>占該筆預算</th></tr>`;
+      let h = `<tr><th>投放項目</th>${hasPer?'<th style="text-align:left">走期</th>':''}<th>原始編列</th><th>實際執行</th><th>占廣告預算</th></tr>`;
       pools.forEach(([label,cap,list,main])=>{
         const al=list.reduce((s,i)=>s+i.amount,0), sp=list.reduce((s,i)=>s+spentOf(i),0);
         if(label) h+=`<tr class="grp"><td colspan="${cols}">${main?'':'↻ '}${label}（可用 ${wan(cap)}）</td></tr>`;
-        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}${it.note?`<div class="note">${esc(it.note)}</div>`:""}</td>${hasPer?`<td style="text-align:left;font-size:13px;color:${pend(it)?'#C9772F':'var(--mute)'};${pend(it)?'font-weight:700':''}">${esc(it.period||'')}</td>`:''}<td>${fmt(it.amount)}</td>${hasPlan?`<td>${fmt(spentOf(it))}</td>`:''}${hasPaid?`<td style="color:${it.paid>=it.amount?'var(--g)':'var(--mute)'}">${it.paid?fmt(it.paid):'—'}</td>`:''}<td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
-        h+=`<tr class="total"><td>${label?label+' ':''}${hasPlan||hasPer?'已分配':'已投放'}合計${hasPer&&list.some(pend)?`<div class="note">其中尚未執行 ${fmt(list.filter(pend).reduce((s,i)=>s+i.amount,0))}</div>`:''}</td>${hasPer?'<td></td>':''}<td>${fmt(al)}</td>${hasPlan?`<td>${fmt(sp)}</td>`:''}${hasPaid?`<td>${fmt(list.reduce((s,i)=>s+(i.paid||0),0))}</td>`:''}<td>${shareBar(pct(al,cap),1)}</td></tr>`;
+        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}${it.note?`<div class="note">${esc(it.note)}</div>`:""}</td>${hasPer?`<td style="text-align:left;font-size:13px;color:${pend(it)?'#C9772F':'var(--mute)'};${pend(it)?'font-weight:700':''}">${esc(it.period||'')}</td>`:''}<td>${fmt(it.amount)}</td><td style="color:${doneOf(it)>=it.amount&&doneOf(it)>0?'var(--g)':'var(--mute)'}">${doneOf(it)?fmt(doneOf(it)):'—'}</td><td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
+        h+=`<tr class="total"><td>${label?label+' ':''}合計${hasPer&&list.some(pend)?`<div class="note">其中還沒上 ${fmt(list.filter(pend).reduce((s,i)=>s+i.amount,0))}</div>`:''}</td>${hasPer?'<td></td>':''}<td>${fmt(al)}</td><td>${fmt(list.reduce((s,i)=>s+doneOf(i),0))}</td><td>${shareBar(pct(al,cap),1)}</td></tr>`;
         const out = main ? outAd : 0;
-        if(out) h+=`<tr><td class="nm" style="color:#C9772F">轉入 ${Number(year)+1} 使用${outAdNames?`<div class="note" style="color:#C9772F">${esc(outAdNames)}</div>`:""}</td>${hasPer?'<td></td>':''}<td style="color:#C9772F;font-weight:700">${fmt(out)}</td>${hasPlan?'<td></td>':''}${hasPaid?'<td></td>':''}<td>${shareBar(pct(out,cap))}</td></tr>`;
+        if(out) h+=`<tr><td class="nm" style="color:#C9772F">留給 ${Number(year)+1}${outAdNames?`<div class="note" style="color:#C9772F">${esc(outAdNames)}</div>`:""}</td>${hasPer?'<td></td>':''}<td style="color:#C9772F;font-weight:700">${fmt(out)}</td><td></td><td>${shareBar(pct(out,cap))}</td></tr>`;
         const left=cap-al-out;
-        h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':hasPlan?'尚未分配':'剩餘'}</td>${hasPer?'<td></td>':''}<td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td>${hasPlan?'<td></td>':''}${hasPaid?'<td></td>':''}<td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
+        h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':'剩餘'}${hasPlan?'<div class="note">還沒分給專案</div>':''}</td>${hasPer?'<td></td>':''}<td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td><td></td><td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
       });
       return `<div class="tw"><table>${h}</table></div>`;
     })()}
@@ -405,7 +426,7 @@ function render(){
           ${car.map(p=>`${esc(p.name)} ${wan(f(p))}`).join("、")}</div>`;
         return h; })()}</div>
     <div class="card"><h2>廣告預算分布</h2><div class="sub">可用廣告費分給哪些專案</div>
-      ${donut([...ad.items.map(i=>({l:i.name+(i.carry?`（${prev} 餘款）`:""),v:i.amount})), ...(outAd?[{l:`轉入 ${Number(year)+1}`,v:outAd,c:"#F2B07A"}]:[])], aB, wan(aAlloc), (hasPlan?"已分配":"已用")+" / 可用 "+wan(aB), hasPlan?"尚未分配":"剩餘")}</div>
+      ${donut([...ad.items.map(i=>({l:i.name+(i.carry?`（${prev} 餘款）`:""),v:i.amount})), ...(outAd?[{l:`留給 ${Number(year)+1}`,v:outAd,c:"#F2B07A"}]:[])], aB, wan(aAlloc), "已分給專案 / 共 "+wan(aB), "剩餘")}</div>
   </div>`;
   labelTables();
 }
@@ -463,15 +484,15 @@ function projAds(p){ const D=DATA[year], pv=DATA[String(Number(year)-1)];
   return [...own, ...prevItems]; }
 function stopAds(p,st){ const key=st==="越南"?"胡志明":st; return projAds(p).filter(i=>i.name.includes(key)).reduce((s,i)=>s+i.amount,0); }
 function budgetStrip(p){
-  const ads=projAds(p), adAmt=ads.reduce((s,i)=>s+i.amount,0), adSp=ads.reduce((s,i)=>s+(i.spent??i.amount),0);
-  const hasSpentField=ads.some(i=>i.spent!==undefined);
+  const ads=projAds(p), adAmt=ads.reduce((s,i)=>s+i.amount,0), adSp=ads.reduce((s,i)=>s+(i.paid ?? (i.spent!==undefined?i.spent:i.amount)),0);
+  const hasSpentField=true;
   const r=p.budget?p.actual/p.budget:0;
   const cell=(l,v,sub,col)=>`<div style="flex:1;min-width:130px"><div style="font-size:12px;color:var(--mute)">${l}</div><div style="font-size:17px;font-weight:700;color:${col||'var(--ink)'}">${v}</div>${sub?`<div style="font-size:12px;color:var(--mute)">${sub}</div>`:''}</div>`;
   return `<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf6e8;border:1px solid var(--line)">
     ${cell("原始編列"+(p.carry?`（${Number(year)-1} 餘款）`:""), "NT$ "+fmt(p.budget), p.note&&/廣告/.test(p.note)?p.note:"")}
     ${cell("實際執行", "NT$ "+fmt(p.actual), p.budget?`執行率 ${P(r)}${r>1?"・超支":""}`:"", r>1?"var(--bad)":"var(--g)")}
-    ${cell("廣告"+(hasSpentField?"分配":""), adAmt?"NT$ "+fmt(adAmt):"—", adAmt?`${ads.length} 檔${ads.some(i=>i.fromPrev)?`（含 ${Number(year)-1} CaCaFly ${wan(ads.filter(i=>i.fromPrev).reduce((s,i)=>s+i.amount,0))}）`:""}${hasSpentField?`・已投放 ${fmt(adSp)}`:""}`:(p.note&&/廣告/.test(p.note)?"含在原始編列內":"未編列"), "var(--o)")}
-    ${cell("合計投入", "NT$ "+fmt((p.actual||0)+(hasSpentField?adSp:adAmt)), "實際執行＋廣告"+(hasSpentField?"已投放":""))}
+    ${cell("廣告原始編列", adAmt?"NT$ "+fmt(adAmt):"—", adAmt?`${ads.length} 檔${ads.some(i=>i.fromPrev)?`（含 ${Number(year)-1} CaCaFly ${wan(ads.filter(i=>i.fromPrev).reduce((s,i)=>s+i.amount,0))}）`:""}・實際執行 ${fmt(adSp)}`:(p.note&&/廣告/.test(p.note)?"含在原始編列內":"未編列"), "var(--o)")}
+    ${cell("實際執行合計", "NT$ "+fmt((p.actual||0)+adSp), "專案＋廣告")}
   </div>`;
 }
 function renderStops(p){
