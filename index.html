@@ -249,10 +249,11 @@ function execBar(r){
 function shareBar(v, o){ return `<div class="share ${o?'o':''}"><div class="sb"><i style="width:${v*100}%"></i></div>${P(v)}</div>`; }
 function donut(items, total, center, sub, restLbl="尚未使用"){
   let acc=0;
-  const stops = items.map((it,i)=>{ const a=acc/total*360; acc+=it.v; return `${PAL[i%PAL.length]} ${a}deg ${acc/total*360}deg`; }).join(",");
+  const col=(it,i)=>it.c||PAL[i%PAL.length];
+  const stops = items.map((it,i)=>{ const a=acc/total*360; acc+=it.v; return `${col(it,i)} ${a}deg ${acc/total*360}deg`; }).join(",");
   return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops}${acc<total?`,#efe9da ${acc/total*360}deg 360deg`:''})">
     <div class="c"><b>${center}</b><span>${sub}</span></div></div>
-    <div class="legend">${items.map((it,i)=>`<div><i style="background:${PAL[i%PAL.length]}"></i>${esc(it.l)}<span>${wan(it.v)}｜${P(it.v/total)}</span></div>`).join("")}
+    <div class="legend">${items.map((it,i)=>`<div><i style="background:${col(it,i)}"></i>${esc(it.l)}<span>${wan(it.v)}｜${P(it.v/total)}</span></div>`).join("")}
     ${acc<total?`<div><i style="background:#efe9da"></i>${restLbl}<span>${wan(total-acc)}｜${P((total-acc)/total)}</span></div>`:''}</div></div>`;
 }
 
@@ -287,6 +288,7 @@ function render(){
   const nx = DATA[String(Number(year)+1)];
   const outPj = nx ? nx.projects.filter(p=>p.carry).reduce((s,p)=>s+p.budget,0) : 0;
   const outAd = nx ? nx.ad.sources.filter(x=>x[2]&&String(x[0]).startsWith(year)).reduce((s,x)=>s+x[1],0) : 0;
+  const outAdNames = nx ? nx.ad.items.filter(i=>i.carry).map(i=>i.name).join("、") : "";
   const tB = pB+aB, tA = pA+aA;
   const overs = pr.filter(p=>p.actual>p.budget);
 
@@ -363,7 +365,7 @@ function render(){
         h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}</td><td>${fmt(it.amount)}</td>${hasPlan?`<td>${fmt(spentOf(it))}</td>`:''}<td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
         h+=`<tr class="total"><td>${label?label+' ':''}${hasPlan?'已分配':'已投放'}合計</td><td>${fmt(al)}</td>${hasPlan?`<td>${fmt(sp)}</td>`:''}<td>${shareBar(pct(al,cap),1)}</td></tr>`;
         const out = main ? outAd : 0;
-        if(out) h+=`<tr><td class="nm" style="color:#C9772F">轉入 ${Number(year)+1} 使用</td><td style="color:#C9772F;font-weight:700">${fmt(out)}</td>${hasPlan?'<td></td>':''}<td>${shareBar(pct(out,cap))}</td></tr>`;
+        if(out) h+=`<tr><td class="nm" style="color:#C9772F">轉入 ${Number(year)+1} 使用${outAdNames?`<div class="note" style="color:#C9772F">${esc(outAdNames)}</div>`:""}</td><td style="color:#C9772F;font-weight:700">${fmt(out)}</td>${hasPlan?'<td></td>':''}<td>${shareBar(pct(out,cap))}</td></tr>`;
         const left=cap-al-out;
         h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':hasPlan?'尚未分配':'剩餘'}</td><td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td>${hasPlan?'<td></td>':''}<td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
       });
@@ -376,7 +378,7 @@ function render(){
       ${pA>0 ? donut(pr.map(p=>({l:p.name,v:p.actual})), pA, wan(pA), "專案實際花費")
               : donut(pr.map(p=>({l:p.name,v:p.budget})), pB, wan(pB), "預算分配（尚未執行）")}</div>
     <div class="card"><h2>廣告預算分布</h2><div class="sub">可用廣告費分給哪些專案</div>
-      ${donut([...ad.items.map(i=>({l:i.name+(i.carry?`（${prev} 餘款）`:""),v:i.amount})), ...(outAd?[{l:`轉入 ${Number(year)+1}`,v:outAd}]:[])], aB, wan(aAlloc), (hasPlan?"已分配":"已用")+" / 可用 "+wan(aB), hasPlan?"尚未分配":"尚未使用")}</div>
+      ${donut([...ad.items.map(i=>({l:i.name+(i.carry?`（${prev} 餘款）`:""),v:i.amount})), ...(outAd?[{l:`轉入 ${Number(year)+1}`,v:outAd,c:"#F2B07A"}]:[])], aB, wan(aAlloc), (hasPlan?"已分配":"已用")+" / 可用 "+wan(aB), hasPlan?"尚未分配":"剩餘")}</div>
   </div>`;
   labelTables();
 }
