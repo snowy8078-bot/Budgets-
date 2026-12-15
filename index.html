@@ -200,6 +200,10 @@ details.fund[open] summary::before{content:"▾ "}
   table.tp tr:first-child th:first-child{background:#f6efdc}
   table.tp .tt{background:#fbf6e8;font-weight:700}
 }
+
+table.tp th.cy, table.tp tr:first-child th.cy{background:#fbd9bd;color:#8a4a1c}
+table.tp td.cy{background:#fdf0e4}
+tr.cyr td{background:#fdf0e4}
 </style>
 </head>
 <body>
@@ -423,18 +427,18 @@ function adTransposed(ad, aB, doneOf, outAd){
 }
 function transposed(pr, pB, pA, prev){
   const list=[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)];
-  const col=p=>{ const d=p.budget-p.actual, r=p.budget?p.actual/p.budget:0; return {
+  const col=p=>{ const d=p.budget-p.actual, r=p.budget?p.actual/p.budget:0; return { cy:!!p.carry,
     h:`${p.carry?'↻ ':''}${esc(shortName(p.name))}`, pic:(p.pic||[]).join('、'),
     b:wan(p.budget), a:wan(p.actual), l:d<0?`<span class="${p.realloc?'mv':'over'}">${p.realloc?'挪入':'超支'} ${wan(-d)}</span>`:`<span class="left">${wan(d)}</span>`,
     r:`<span class="${r>1?(p.realloc?'mv':'over'):''}">${P(r)}</span>` }; };
   const C=list.map(col);
   const tot={h:'合計',pic:'',b:wan(pB),a:wan(pA),l:`<span class="left">${wan(pB-pA)}</span>`,r:P(pB?pA/pB:0)};
   const all=[...C,tot];
-  const row=(lbl,k)=>`<tr><th>${lbl}</th>${all.map((c,i)=>`<td class="${i===all.length-1?'tt':''}">${c[k]}</td>`).join('')}</tr>`;
+  const row=(lbl,k)=>`<tr><th>${lbl}</th>${all.map((c,i)=>`<td class="${i===all.length-1?'tt':''}${c.cy?' cy':''}">${c[k]}</td>`).join('')}</tr>`;
   return `<div class="tw tmob"><table class="tp">
-    <tr><th></th>${all.map((c,i)=>`<th class="${i===all.length-1?'tt':''}">${c.h}</th>`).join('')}</tr>
+    <tr><th></th>${all.map((c,i)=>`<th class="${i===all.length-1?'tt':''}${c.cy?' cy':''}">${c.h}</th>`).join('')}</tr>
     ${row('PIC','pic')}${row('原始編列','b')}${row('實際執行','a')}${row('剩餘','l')}${row('執行率','r')}
-  </table></div>${list.some(p=>p.carry)?`<div class="hint" style="margin-top:6px">↻＝用 ${prev} 餘款製作</div>`:''}`;
+  </table></div>${list.some(p=>p.carry)?`<div class="hint" style="margin-top:6px"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#fde8d6;border:1px solid #F2B07A;vertical-align:-1px;margin-right:4px"></span>↻ 橘底＝用 ${prev} 餘款製作</div>`:''}`;
 }
 function render(){
   nav();
@@ -535,7 +539,7 @@ function render(){
       <tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th class="barcell">執行率</th><th>${pA>0?"花費占比":"預算占比"}</th></tr>
       ${[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)].map((p,i,arr)=>{ const d=p.budget-p.actual, r=pct(p.actual,p.budget);
         const grp = carryPj && (i===0 || (p.carry && !arr[i-1].carry)) ? `<tr class="grp"><td colspan="6">${p.carry?`↻ 使用 ${prev} 餘款製作（不計入 ${year} 年度預算）`:`${year} 年度預算專案`}</td></tr>` : '';
-        return grp + `<tr>
+        return grp + `<tr class="${p.carry?'cyr':''}">
         <td><div class="nm">${esc(p.name)}${p.carry?`<span class="tag" style="background:#efe9da;color:#6f6b5e">${prev} 餘款</span>`:""}${p.isNew?`<span class="tag" style="background:#e5f0f2;color:var(--g)">NEW</span>`:""}${p.vendor?`<span class="tag">by ${esc(p.vendor)}</span>`:''}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}${p.memo?`<div class="note" style="color:#C9772F">※ ${esc(p.memo)}</div>`:''}
           <div>${(p.pic&&p.pic.length)?p.pic.map(x=>`<span class="pic">👤 ${esc(x)}</span>`).join(''):'<span class="pic none">PIC 未填</span>'}</div></td>
         <td>${fmt(p.budget)}</td><td>${fmt(p.actual)}</td>
