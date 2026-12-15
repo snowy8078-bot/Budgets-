@@ -173,19 +173,20 @@ const DATA = {
     ad: {
       title:"CaCaFly 廣告預算",
       sources:[ ["2026 廣告費",2500000,false], ["2025 專案餘款",2500000,true] ],   // true＝非當年度預算（前一年餘款併入）
-      items:[
-        { name:"EVA Journey｜新加坡", amount:300000 },
-        { name:"EVA Journey｜阿姆斯特丹", amount:300000 },
-        { name:"EVA Journey｜米蘭", amount:300000 },
-        { name:"EVA Journey｜華盛頓", amount:400000 },
-        { name:"EVA Journey｜布里斯本", amount:250000 },
-        { name:"EVA Journey｜維也納", amount:250000 },
-        { name:"EVA Journey｜柬埔寨", amount:250000 },
-        { name:"EVA Journey｜菲律賓", amount:250000 },
-        { name:"長榮小小空服營", amount:150000 },
-        { name:"Spotlight City", amount:600000 },
-        { name:"聖誕節", amount:1000000 },
-        { name:"農曆新年", amount:600000 },
+      items:[   // 依 CaCaFly「長榮航空_2026 社群宣傳廣告_預算使用明細」；period＝走期
+        { name:"航點推廣｜新加坡", period:"2026/05/14 – 05/27", amount:300000 },
+        { name:"航點推廣｜米蘭", period:"2026/07/17 – 07/30", amount:300000 },
+        { name:"航點推廣｜阿姆斯特丹", period:"2026/08/08 – 08/21", amount:300000 },
+        { name:"航點推廣｜胡志明（Spotlight City）", period:"2026/09/04 – 09/20", amount:600000 },
+        { name:"小小空服員", period:"2026/09/19 – 10/01", amount:200000 },
+        { name:"航點推廣｜華盛頓", period:"2026/10/16 – 10/29", amount:400000 },
+        { name:"航點推廣｜布里斯本", period:"2026/12（執行中）", amount:250000 },
+        { name:"2026 聖誕節影片", period:"2026/12/03 – 12/25", amount:1000000 },
+        { name:"2027 農曆新年影片", period:"尚未執行", amount:600000 },
+        { name:"航點推廣｜維也納", period:"尚未執行", amount:250000 },
+        { name:"航點推廣｜菲律賓（馬尼拉）", period:"尚未執行", amount:250000 },
+        { name:"航點推廣｜柬埔寨（金邊）", period:"尚未執行", amount:250000 },
+        { name:"航點探索｜台灣篇（Spotlight City Taiwan）", period:"尚未執行（預計 2027/2–3）", amount:300000 },
       ]
     }
   },
@@ -205,7 +206,7 @@ const DATA = {
     ],
     ad: {
       title:"廣告預算",
-      sources:[ ["2027 廣告費",5000000,false], ["2026 廣告餘款",300000,true] ],
+      sources:[ ["2027 廣告費",5000000,false] ],
       items:[   // amount＝分配金額；spent＝實際投放（還沒投放先填 0）
         { name:"2027 聖誕節＆2028 農曆新年", amount:1000000, spent:0 },
         { name:"節目", amount:1000000, spent:0 },
@@ -213,7 +214,6 @@ const DATA = {
         { name:"A350 新機導入", amount:500000, spent:0 },
         { name:"飛行學校", amount:500000, spent:0 },
         { name:"A350 模擬機", amount:600000, spent:0 },
-        { name:"Spotlight City Taiwan", carry:true, amount:300000, spent:0 },
       ]
     }
   }
@@ -300,7 +300,7 @@ function render(){
     ${hasPlan ? `<div class="card kpi"><div class="l">廣告費尚未分配</div><div class="v" style="color:var(--o)">${wan(aB-aAlloc-outAd)}</div>
       <div class="s">${year} 廣告費 ${wan(aB-carryAd)}${carryAd?`＋${prev} 餘款 ${wan(carryAd)}`:''}<br>已分配 ${wan(aAlloc)}・已投放 ${wan(aA)}</div></div>` : (()=>{ const left=aB-aA-outAd, neg=left<0;
       return `<div class="card kpi"><div class="l">${neg?'廣告費不足':'廣告費剩餘'}</div><div class="v" style="color:${neg?'var(--bad)':'var(--o)'}">${neg?'−'+wan(-left):wan(left)}</div>
-      <div class="s">${hasPlan?`已分配 ${wan(aAlloc)}・`:''}已用 ${wan(aA)} / 可用 ${wan(aB)}${carryAd?`（含 ${prev} 餘款 ${wan(carryAd)}）`:''}${outAd?`<br>轉入 ${Number(year)+1} ${wan(outAd)}，最後剩 ${wan(aB-aA-outAd)}`:''}</div></div>`})()}
+      <div class="s">${hasPlan?`已分配 ${wan(aAlloc)}・`:''}${ad.items.some(i=>i.period)?`已分配 ${wan(aA)}（其中 ${wan(ad.items.filter(i=>/尚未/.test(i.period||'')).reduce((s,i)=>s+i.amount,0))} 尚未執行）`:`已用 ${wan(aA)}`} / 可用 ${wan(aB)}${carryAd?`（含 ${prev} 餘款 ${wan(carryAd)}）`:''}${outAd?`<br>轉入 ${Number(year)+1} ${wan(outAd)}，最後剩 ${wan(aB-aA-outAd)}`:''}</div></div>`})()}
   </div>
 
   <div class="card sec">
@@ -330,7 +330,7 @@ function render(){
       ${outPj+outAd?`<div class="${(outPj+outAd)/tB<.18?'sm':''}" style="width:${Math.min(outPj+outAd,tB-tA)/tB*100}%;background:#F2B07A">轉入 ${Number(year)+1} ${wan(outPj+outAd)}</div>`:''}
       ${tB-tA-outPj-outAd>0?`<div class="${(tB-tA-outPj-outAd)/tB<.18?'sm':''}" style="width:${(tB-tA-outPj-outAd)/tB*100}%;background:#e3dccb;color:#5e5a4c">剩餘 ${wan(tB-tA-outPj-outAd)}</div>`:''}
     </div>
-    <div class="keys"><span><i style="background:var(--g)"></i>專案已執行 ${wan(pA)}</span><span><i style="background:var(--o)"></i>廣告已投放 ${wan(aA)}</span>${outPj+outAd?`<span><i style="background:#F2B07A"></i>轉入 ${Number(year)+1}（專案 ${wan(outPj)}＋廣告 ${wan(outAd)}）</span>`:''}<span><i style="background:#e3dccb"></i>${outPj+outAd?`最後剩餘：專案 ${fmt(pB-pA-outPj)}、廣告 ${aB-aA-outAd<0?`<b class="over">不足 ${wan(-(aB-aA-outAd))}</b>`:wan(aB-aA-outAd)}`:`未使用（專案 ${wan(pB-pA)}＋廣告 ${wan(aB-aA)}）`}</span></div>
+    <div class="keys"><span><i style="background:var(--g)"></i>專案已執行 ${wan(pA)}</span><span><i style="background:var(--o)"></i>廣告${ad.items.some(i=>i.period)?"已分配":"已投放"} ${wan(aA)}</span>${outPj+outAd?`<span><i style="background:#F2B07A"></i>轉入 ${Number(year)+1}（專案 ${wan(outPj)}＋廣告 ${wan(outAd)}）</span>`:''}<span><i style="background:#e3dccb"></i>${outPj+outAd?`最後剩餘：專案 ${fmt(pB-pA-outPj)}、廣告 ${aB-aA-outAd<0?`<b class="over">不足 ${wan(-(aB-aA-outAd))}</b>`:wan(aB-aA-outAd)}`:`未使用（專案 ${wan(pB-pA)}＋廣告 ${wan(aB-aA)}）`}</span></div>
   </div>
 `}
   <div class="card sec">
@@ -357,17 +357,19 @@ function render(){
       const split = carryAd && ad.items.some(i=>i.carry);
       const pools = split ? [[`${year} 廣告費`, aB-carryAd, ad.items.filter(i=>!i.carry), true], [`${prev} 廣告餘款`, carryAd, ad.items.filter(i=>i.carry), false]]
                             : [[null, aB, ad.items, true]];
-      const cols = hasPlan?4:3;
-      let h = `<tr><th>投放項目</th><th>${hasPlan?'分配金額':'金額'}</th>${hasPlan?'<th>實際投放</th>':''}<th>占該筆預算</th></tr>`;
+      const cols = (hasPlan?4:3) + (ad.items.some(i=>i.period)?1:0);
+      const hasPer = ad.items.some(i=>i.period);
+      const pend = it => /尚未/.test(it.period||'');
+      let h = `<tr><th>投放項目</th>${hasPer?'<th style="text-align:left">走期</th>':''}<th>${hasPlan?'分配金額':'金額'}</th>${hasPlan?'<th>實際投放</th>':''}<th>占該筆預算</th></tr>`;
       pools.forEach(([label,cap,list,main])=>{
         const al=list.reduce((s,i)=>s+i.amount,0), sp=list.reduce((s,i)=>s+spentOf(i),0);
         if(label) h+=`<tr class="grp"><td colspan="${cols}">${main?'':'↻ '}${label}（可用 ${wan(cap)}）</td></tr>`;
-        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}</td><td>${fmt(it.amount)}</td>${hasPlan?`<td>${fmt(spentOf(it))}</td>`:''}<td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
-        h+=`<tr class="total"><td>${label?label+' ':''}${hasPlan?'已分配':'已投放'}合計</td><td>${fmt(al)}</td>${hasPlan?`<td>${fmt(sp)}</td>`:''}<td>${shareBar(pct(al,cap),1)}</td></tr>`;
+        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}</td>${hasPer?`<td style="text-align:left;font-size:13px;color:${pend(it)?'#C9772F':'var(--mute)'};${pend(it)?'font-weight:700':''}">${esc(it.period||'')}</td>`:''}<td>${fmt(it.amount)}</td>${hasPlan?`<td>${fmt(spentOf(it))}</td>`:''}<td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
+        h+=`<tr class="total"><td>${label?label+' ':''}${hasPlan||hasPer?'已分配':'已投放'}合計${hasPer&&list.some(pend)?`<div class="note">其中尚未執行 ${fmt(list.filter(pend).reduce((s,i)=>s+i.amount,0))}</div>`:''}</td>${hasPer?'<td></td>':''}<td>${fmt(al)}</td>${hasPlan?`<td>${fmt(sp)}</td>`:''}<td>${shareBar(pct(al,cap),1)}</td></tr>`;
         const out = main ? outAd : 0;
-        if(out) h+=`<tr><td class="nm" style="color:#C9772F">轉入 ${Number(year)+1} 使用${outAdNames?`<div class="note" style="color:#C9772F">${esc(outAdNames)}</div>`:""}</td><td style="color:#C9772F;font-weight:700">${fmt(out)}</td>${hasPlan?'<td></td>':''}<td>${shareBar(pct(out,cap))}</td></tr>`;
+        if(out) h+=`<tr><td class="nm" style="color:#C9772F">轉入 ${Number(year)+1} 使用${outAdNames?`<div class="note" style="color:#C9772F">${esc(outAdNames)}</div>`:""}</td>${hasPer?'<td></td>':''}<td style="color:#C9772F;font-weight:700">${fmt(out)}</td>${hasPlan?'<td></td>':''}<td>${shareBar(pct(out,cap))}</td></tr>`;
         const left=cap-al-out;
-        h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':hasPlan?'尚未分配':'剩餘'}</td><td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td>${hasPlan?'<td></td>':''}<td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
+        h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':hasPlan?'尚未分配':'剩餘'}</td>${hasPer?'<td></td>':''}<td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td>${hasPlan?'<td></td>':''}<td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
       });
       return `<div class="tw"><table>${h}</table></div>`;
     })()}
