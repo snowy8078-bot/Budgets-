@@ -327,6 +327,8 @@ tr.total td{background:#fafafa;border-top:1px solid var(--line)}
 .subnav button:hover{color:var(--ink)}
 .acc-tools{background:#fafafa}
 h2.noicon::before{display:none}
+.wproj .kv{margin:-18px -18px 14px;aspect-ratio:16/6;background:#eee center/cover no-repeat;border-radius:16px 16px 0 0}
+@media(max-width:700px){.wproj .kv{margin:-14px -14px 12px;aspect-ratio:16/8}}
 </style>
 </head>
 <body>
@@ -820,7 +822,7 @@ function renderWorks(D){
   const total=D.projects.reduce((s,p)=>s+(p.works||[]).length,0);
   return `<div class="card sec"><h2>${year} 作品展示</h2>
     <div class="sub" style="margin:0">共 ${total} 件・每個專案下方有製作與廣告金額、廣告平台分配</div></div>`+
-  (()=>{const ord=[...byStart(D.projects.filter(p=>!p.carry)), ...byStart(D.projects.filter(p=>p.carry))]; return ord.map((p,ix)=>({p,no:ix+1}));})().map(({p,no})=>`<div class="card wproj"><div class="hd"><span class="ln" style="flex:none;width:26px;height:26px;border-radius:50%;background:${PAL[(no-1)%PAL.length]};color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d62976;text-shadow:0 1px 1px rgba(0,0,0,.3)">${no}</span><h2 class="noicon" style="margin:0">${p.carry?'↻ ':''}${esc(p.name)}</h2>
+  (()=>{const ord=[...byStart(D.projects.filter(p=>!p.carry)), ...byStart(D.projects.filter(p=>p.carry))]; return ord.map((p,ix)=>({p,no:ix+1}));})().map(({p,no})=>`<div class="card wproj">${p.kv?`<div class="kv" style="background-image:url('${esc(p.kv)}')"></div>`:''}<div class="hd"><span class="ln" style="flex:none;width:26px;height:26px;border-radius:50%;background:${PAL[(no-1)%PAL.length]};color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d62976;text-shadow:0 1px 1px rgba(0,0,0,.3)">${no}</span><h2 class="noicon" style="margin:0">${p.carry?'↻ ':''}${esc(p.name)}</h2>
       ${(p.pic||[]).map(x=>`<span class="pic" style="margin:0">👤 ${esc(x)}</span>`).join('')}
       <span style="margin-left:auto;font-size:12px;color:var(--mute)">${p.stops?`已放 ${p.stops.filter(st=>(p.works||[]).some(w=>w.stop===st)).length} / ${p.stops.length}・`:""}${(p.works||[]).length} 件</span></div>
     ${p.stops ? renderStops(p) : (p.works||[]).length?`<div class="wgrid">${p.works.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}
