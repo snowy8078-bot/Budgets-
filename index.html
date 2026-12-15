@@ -178,7 +178,7 @@ const DATA = {
         { name:"航點推廣｜米蘭", period:"2026/07/17 – 07/30", amount:300000 },
         { name:"航點推廣｜阿姆斯特丹", period:"2026/08/08 – 08/21", amount:300000 },
         { name:"航點推廣｜胡志明（Spotlight City）", period:"2026/09/04 – 09/20", amount:600000 },
-        { name:"小小空服員", period:"2026/09/19 – 10/01", amount:200000 },
+        { name:"小小空服員", period:"2026/09/19 – 10/01", amount:150000, note:"明細原列 20 萬，實際 15 萬" },
         { name:"航點推廣｜華盛頓", period:"2026/10/16 – 10/29", amount:400000 },
         { name:"航點推廣｜布里斯本", period:"2026/12（執行中）", amount:250000 },
         { name:"2026 聖誕節影片", period:"2026/12/03 – 12/25", amount:1000000 },
@@ -364,7 +364,7 @@ function render(){
       pools.forEach(([label,cap,list,main])=>{
         const al=list.reduce((s,i)=>s+i.amount,0), sp=list.reduce((s,i)=>s+spentOf(i),0);
         if(label) h+=`<tr class="grp"><td colspan="${cols}">${main?'':'↻ '}${label}（可用 ${wan(cap)}）</td></tr>`;
-        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}</td>${hasPer?`<td style="text-align:left;font-size:13px;color:${pend(it)?'#C9772F':'var(--mute)'};${pend(it)?'font-weight:700':''}">${esc(it.period||'')}</td>`:''}<td>${fmt(it.amount)}</td>${hasPlan?`<td>${fmt(spentOf(it))}</td>`:''}<td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
+        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}${it.note?`<div class="note">${esc(it.note)}</div>`:""}</td>${hasPer?`<td style="text-align:left;font-size:13px;color:${pend(it)?'#C9772F':'var(--mute)'};${pend(it)?'font-weight:700':''}">${esc(it.period||'')}</td>`:''}<td>${fmt(it.amount)}</td>${hasPlan?`<td>${fmt(spentOf(it))}</td>`:''}<td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
         h+=`<tr class="total"><td>${label?label+' ':''}${hasPlan||hasPer?'已分配':'已投放'}合計${hasPer&&list.some(pend)?`<div class="note">其中尚未執行 ${fmt(list.filter(pend).reduce((s,i)=>s+i.amount,0))}</div>`:''}</td>${hasPer?'<td></td>':''}<td>${fmt(al)}</td>${hasPlan?`<td>${fmt(sp)}</td>`:''}<td>${shareBar(pct(al,cap),1)}</td></tr>`;
         const out = main ? outAd : 0;
         if(out) h+=`<tr><td class="nm" style="color:#C9772F">轉入 ${Number(year)+1} 使用${outAdNames?`<div class="note" style="color:#C9772F">${esc(outAdNames)}</div>`:""}</td>${hasPer?'<td></td>':''}<td style="color:#C9772F;font-weight:700">${fmt(out)}</td>${hasPlan?'<td></td>':''}<td>${shareBar(pct(out,cap))}</td></tr>`;
