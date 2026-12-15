@@ -296,7 +296,7 @@ function render(){
   <div class="kpis">
     <div class="card kpi"><div class="l">${year} 年度預算</div><div class="v">${wan(annual)}</div><div class="s">專案 ${wan(pB-carryPj)}＋廣告 ${wan(aB-carryAd)}${carry?`<br>另有 ${prev} 餘款 ${wan(carry)}`:''}</div></div>
     <div class="card kpi"><div class="l">實際花費</div><div class="v">${wan(tA)}</div><div class="s">專案 ${wan(pA)}＋廣告 ${wan(aA)}</div></div>
-    <div class="card kpi"><div class="l">${pA>0?"專案費剩餘":"專案費尚未執行"}</div><div class="v" style="color:var(--g)">${outPj?fmt(pB-pA-outPj):wan(pB-pA)}</div><div class="s">專案執行率 ${P(pct(pA,pB))}${outPj?`<br>轉入 ${Number(year)+1} 專案 ${wan(outPj)}，最後剩 ${fmt(pB-pA-outPj)}`:''}</div></div>
+    <div class="card kpi"><div class="l">${pA>0?"專案費剩餘":"專案費尚未執行"}</div><div class="v" style="color:var(--g)">${outPj?fmt(pB-pA-outPj):wan(pB-pA)}</div><div class="s">${carryPj?`${year} 年度 ${wan(pB-carryPj)}＋${prev} 餘款 ${wan(carryPj)}<br>`:""}專案執行率 ${P(pct(pA,pB))}${outPj?`<br>轉入 ${Number(year)+1} 專案 ${wan(outPj)}，最後剩 ${fmt(pB-pA-outPj)}`:''}</div></div>
     ${hasPlan ? `<div class="card kpi"><div class="l">廣告費尚未分配</div><div class="v" style="color:var(--o)">${wan(aB-aAlloc-outAd)}</div>
       <div class="s">${year} 廣告費 ${wan(aB-carryAd)}${carryAd?`＋${prev} 餘款 ${wan(carryAd)}`:''}<br>已分配 ${wan(aAlloc)}・已投放 ${wan(aA)}</div></div>` : (()=>{ const left=aB-aA-outAd, neg=left<0;
       return `<div class="card kpi"><div class="l">${neg?'廣告費不足':'廣告費剩餘'}</div><div class="v" style="color:${neg?'var(--bad)':'var(--o)'}">${neg?'−'+wan(-left):wan(left)}</div>
@@ -315,11 +315,12 @@ function render(){
     ${tA===0 ? `
     <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:10px">規劃（尚未開始執行）</div>
     <div class="stack" style="margin-top:4px">
-      <div style="width:${pB/tB*100}%;background:var(--g)">專案 ${wan(pB)}</div>
+      <div style="width:${(pB-carryPj)/tB*100}%;background:var(--g)">${year} 專案 ${wan(pB-carryPj)}</div>
+      ${carryPj?`<div class="${carryPj/tB<.25?'sm':''}" style="width:${carryPj/tB*100}%;background:repeating-linear-gradient(45deg,#1C7E8F,#1C7E8F 6px,#4b9fae 6px,#4b9fae 12px)">${prev} 餘款專案 ${wan(carryPj)}</div>`:''}
       <div class="${aAlloc/tB<.25?'sm':''}" style="width:${aAlloc/tB*100}%;background:var(--o)">廣告已分配 ${wan(aAlloc)}</div>
       ${aB-aAlloc>0?`<div class="${(aB-aAlloc)/tB<.12?'sm':''}" style="width:${(aB-aAlloc)/tB*100}%;background:#e3dccb;color:#5e5a4c">廣告未分配 ${wan(aB-aAlloc)}</div>`:''}
     </div>
-    <div class="keys"><span><i style="background:var(--g)"></i>專案預算 ${wan(pB)}</span><span><i style="background:var(--o)"></i>廣告已分配 ${wan(aAlloc)}</span><span><i style="background:#e3dccb"></i>廣告未分配 ${wan(aB-aAlloc)}</span></div>
+    <div class="keys"><span><i style="background:var(--g)"></i>${year} 專案預算 ${wan(pB-carryPj)}</span>${carryPj?`<span><i style="background:#4b9fae"></i>${prev} 餘款專案 ${wan(carryPj)}</span>`:""}<span><i style="background:var(--o)"></i>廣告已分配 ${wan(aAlloc)}</span><span><i style="background:#e3dccb"></i>廣告未分配 ${wan(aB-aAlloc)}</span></div>
   </div>
 
 ` : `
@@ -335,7 +336,7 @@ function render(){
 `}
   <div class="card sec">
     <h2>專案預算執行</h2>
-    <div class="sub">執行率＝實際 ÷ 原始編列；占比＝${pA>0?"該專案實際花費占全部專案花費":"該專案預算占全部專案預算"}的比例${overs.length?`｜<span class="over">${overs.map(p=>p.name).join("、")} 超支</span>`:''}</div>
+    <div class="sub">執行率＝實際 ÷ 原始編列；占比＝${pA>0?"該專案實際花費占":"該專案預算占"}${carryPj?"同一區":"全部"}專案${pA>0?"花費":"預算"}的比例${overs.length?`｜<span class="over">${overs.map(p=>p.name).join("、")} 超支</span>`:''}</div>
     <div class="tw"><table>
       <tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘／超支</th><th class="barcell">執行率</th><th>${pA>0?"花費占比":"預算占比"}</th></tr>
       ${[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)].map((p,i,arr)=>{ const d=p.budget-p.actual, r=pct(p.actual,p.budget);
@@ -345,7 +346,7 @@ function render(){
           <div>${(p.pic&&p.pic.length)?p.pic.map(x=>`<span class="pic">👤 ${esc(x)}</span>`).join(''):'<span class="pic none">PIC 未填</span>'}</div></td>
         <td>${fmt(p.budget)}</td><td>${fmt(p.actual)}</td>
         <td class="${d<0?'over':'left'}">${d<0?'超支 '+fmt(-d):fmt(d)}</td>
-        <td class="barcell">${execBar(r)}</td><td>${shareBar(pA>0?pct(p.actual,pA):pct(p.budget,pB))}</td></tr>`}).join("")}
+        <td class="barcell">${execBar(r)}</td><td>${(()=>{ const grp=pr.filter(x=>!!x.carry===!!p.carry), ga=grp.reduce((s,x)=>s+x.actual,0), gb=grp.reduce((s,x)=>s+x.budget,0); return shareBar(pA>0?pct(p.actual,ga):pct(p.budget,gb)); })()}</td></tr>`}).join("")}
       <tr class="total"><td>合計</td><td>${fmt(pB)}</td><td>${fmt(pA)}</td><td class="left">${fmt(pB-pA)}</td><td class="barcell">${execBar(pct(pA,pB))}</td><td>100%</td></tr>
     </table></div>
   </div>
@@ -376,9 +377,15 @@ function render(){
   </div>
 
   <div class="grid2 sec">
-    <div class="card"><h2>${pA>0?"專案花費分布":"專案預算分布"}</h2><div class="sub">${pA>0?"實際花在哪個專案":"還沒有實際花費，先顯示預算怎麼分"}</div>
-      ${pA>0 ? donut(pr.map(p=>({l:p.name,v:p.actual})), pA, wan(pA), "專案實際花費")
-              : donut(pr.map(p=>({l:p.name,v:p.budget})), pB, wan(pB), "預算分配（尚未執行）")}</div>
+    <div class="card"><h2>${pA>0?"專案花費分布":"專案預算分布"}</h2><div class="sub">${pA>0?"實際花在哪個專案":"還沒有實際花費，先顯示預算怎麼分"}${carryPj?`；只算 ${year} 年度預算`:""}</div>
+      ${(()=>{ const ann=pr.filter(p=>!p.carry), car=pr.filter(p=>p.carry);
+        const useA = pA>0, f = p=>useA?p.actual:p.budget;
+        const tot = ann.reduce((s,p)=>s+f(p),0);
+        let h = donut(ann.map(p=>({l:p.name,v:f(p)})), tot, wan(tot), carryPj?`${year} 年度專案${useA?"實際花費":"預算"}`:(useA?"專案實際花費":"預算分配（尚未執行）"));
+        if(car.length) h += `<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:#fdf1e6;border:1px dashed #F2B07A;font-size:13px;line-height:1.8">
+          <b style="color:#C9772F">↻ 另有 ${prev} 餘款製作 ${wan(car.reduce((s,p)=>s+f(p),0))}（不計入上圖）</b><br>
+          ${car.map(p=>`${esc(p.name)} ${wan(f(p))}`).join("、")}</div>`;
+        return h; })()}</div>
     <div class="card"><h2>廣告預算分布</h2><div class="sub">可用廣告費分給哪些專案</div>
       ${donut([...ad.items.map(i=>({l:i.name+(i.carry?`（${prev} 餘款）`:""),v:i.amount})), ...(outAd?[{l:`轉入 ${Number(year)+1}`,v:outAd,c:"#F2B07A"}]:[])], aB, wan(aAlloc), (hasPlan?"已分配":"已用")+" / 可用 "+wan(aB), hasPlan?"尚未分配":"剩餘")}</div>
   </div>`;
