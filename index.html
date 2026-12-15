@@ -294,11 +294,11 @@ function render(){
   <div class="kpis">
     <div class="card kpi"><div class="l">${year} 年度預算</div><div class="v">${wan(annual)}</div><div class="s">專案 ${wan(pB-carryPj)}＋廣告 ${wan(aB-carryAd)}${carry?`<br>另有 ${prev} 餘款 ${wan(carry)}`:''}</div></div>
     <div class="card kpi"><div class="l">實際花費</div><div class="v">${wan(tA)}</div><div class="s">專案 ${wan(pA)}＋廣告 ${wan(aA)}</div></div>
-    <div class="card kpi"><div class="l">${pA>0?"專案費剩餘":"專案費尚未執行"}</div><div class="v" style="color:var(--g)">${outPj?fmt(pB-pA-outPj):wan(pB-pA)}</div><div class="s">專案執行率 ${P(pct(pA,pB))}${outPj?`<br>執行後剩 ${wan(pB-pA)}，其中 ${wan(outPj)} 轉入 ${Number(year)+1} 專案`:''}</div></div>
+    <div class="card kpi"><div class="l">${pA>0?"專案費剩餘":"專案費尚未執行"}</div><div class="v" style="color:var(--g)">${outPj?fmt(pB-pA-outPj):wan(pB-pA)}</div><div class="s">專案執行率 ${P(pct(pA,pB))}${outPj?`<br>轉入 ${Number(year)+1} 專案 ${wan(outPj)}，最後剩 ${fmt(pB-pA-outPj)}`:''}</div></div>
     ${hasPlan ? `<div class="card kpi"><div class="l">廣告費尚未分配</div><div class="v" style="color:var(--o)">${wan(aB-aAlloc-outAd)}</div>
       <div class="s">${year} 廣告費 ${wan(aB-carryAd)}${carryAd?`＋${prev} 餘款 ${wan(carryAd)}`:''}<br>已分配 ${wan(aAlloc)}・已投放 ${wan(aA)}</div></div>` : (()=>{ const left=aB-aA-outAd, neg=left<0;
       return `<div class="card kpi"><div class="l">${neg?'廣告費不足':'廣告費剩餘'}</div><div class="v" style="color:${neg?'var(--bad)':'var(--o)'}">${neg?'−'+wan(-left):wan(left)}</div>
-      <div class="s">${hasPlan?`已分配 ${wan(aAlloc)}・`:''}已用 ${wan(aA)} / 可用 ${wan(aB)}${carryAd?`（含 ${prev} 餘款 ${wan(carryAd)}）`:''}${outAd?`<br>執行後剩 ${wan(aB-aA)}，${wan(outAd)} 轉入 ${Number(year)+1}`:''}</div></div>`})()}
+      <div class="s">${hasPlan?`已分配 ${wan(aAlloc)}・`:''}已用 ${wan(aA)} / 可用 ${wan(aB)}${carryAd?`（含 ${prev} 餘款 ${wan(carryAd)}）`:''}${outAd?`<br>轉入 ${Number(year)+1} ${wan(outAd)}，最後剩 ${wan(aB-aA-outAd)}`:''}</div></div>`})()}
   </div>
 
   <div class="card sec">
