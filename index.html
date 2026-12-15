@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社群組 年度預算執行</title>
+<style>
+:root{--g:#3FA6AC;--o:#9E1B1B;--dg:#1E5A5E;--aqua:#85CED1;--ink:#1d2b2c;--mute:#5f7375;--line:#dbe9ea;--bg:#f1f8f8;--bad:#E5484D}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--dg);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:4px solid var(--aqua)}
+header h1{font-size:18px;margin:0}
+nav{margin-left:auto;display:flex;gap:4px}
+nav button{background:none;border:0;color:#bfe4e5;font:inherit;font-weight:700;padding:8px 16px;border-radius:6px;cursor:pointer}
+nav button.on{background:rgba(255,255,255,.15);color:#fff}
+nav button:disabled{opacity:.45;cursor:default}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 50px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+.kpi .l{color:var(--mute);font-size:13px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--dg);margin-top:4px}
+.kpi .s{font-size:12px;color:var(--mute);margin-top:4px}
+h2{font-size:16px;color:var(--dg);margin:0 0 4px}
+.sub{color:var(--mute);font-size:12px;margin-bottom:12px}
+.sec{margin-top:16px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th{background:#e8f4f5;color:var(--dg);font-weight:700;font-size:13px;padding:10px;text-align:right;border-bottom:2px solid #cfe4e5;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left}
+tr.grp td{background:#f0f7f7;color:var(--dg);font-weight:700;font-size:12px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+tr.total td{font-weight:700;background:#f3f9f9;border-top:2px solid #cfe4e5}
+.nm{font-weight:700}
+.note{font-size:12px;color:var(--mute);font-weight:400;margin-top:2px}
+.over{color:var(--bad);font-weight:700}
+.left{color:var(--g);font-weight:700}
+.barcell{width:190px}
+.bar{position:relative;height:14px;background:#e7eff0;border-radius:7px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--g);border-radius:7px}
+.bar i.warn{background:#E8A33D}.bar i.ov{background:var(--bad)}
+.bar b{position:absolute;top:0;bottom:0;width:2px;background:#1f2a24;opacity:.35}
+.pct{font-size:12px;font-weight:700;margin-top:3px;text-align:right}
+.share{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.share .sb{width:90px;height:10px;background:#e7eff0;border-radius:5px;overflow:hidden}
+.share .sb i{display:block;height:100%;background:var(--dg)}
+.share.o .sb i{background:var(--o)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.donut-wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.donut{width:180px;height:180px;border-radius:50%;position:relative;flex:none}
+.donut::after{content:"";position:absolute;inset:34px;background:#fff;border-radius:50%}
+.donut .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;text-align:center}
+.donut .c b{font-size:20px;color:var(--dg)}.donut .c span{font-size:11px;color:var(--mute)}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:13px;flex:1;min-width:200px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.legend span{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
+.stack{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.keys{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pic{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:#e3f3f4;color:var(--dg);font-weight:700;margin:4px 4px 0 0}
+.pic.none{background:#f3f3f3;color:#aaa;font-weight:400}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#fbe9e8;color:#9E1B1B;margin-left:6px;font-weight:400}
+.subnav{display:flex;gap:6px;margin-bottom:16px}
+.subnav button{border:1px solid var(--line);background:#fff;color:var(--mute);font:inherit;font-weight:700;padding:8px 16px;border-radius:20px;cursor:pointer}
+.subnav button.on{background:var(--dg);color:#fff;border-color:var(--dg)}
+td input.pf{width:96px;text-align:right;padding:6px 8px;border:1px solid #cfe0e1;border-radius:6px;font:inherit;background:#f4fbfb}
+td input.pf:focus{outline:2px solid #a9dcdf;border-color:var(--g)}
+.pbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e7eff0;min-width:150px}
+.pbar i{display:block;height:100%}
+.ptot{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+@media(max-width:860px){.ptot{grid-template-columns:repeat(2,1fr)}}
+.ptot .card{padding:14px;border-top:4px solid}
+.unassigned{color:#9E1B1B;font-size:12px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.wk{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--ink);background:#fff;transition:.15s}
+.wk:hover{border-color:var(--g);box-shadow:0 4px 14px rgba(0,80,40,.1);transform:translateY(-2px)}
+.wk .th{aspect-ratio:16/9;background:#e7eff0 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;position:relative}
+.wk .th .pl{position:absolute;inset:auto auto 8px 8px;font-size:11px;font-weight:700;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:10px}
+.wk .tt{padding:9px 11px;font-size:13px;font-weight:700;line-height:1.4}
+.wproj{margin-top:16px}
+.wproj .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.stop{border:1px solid var(--line);border-radius:10px;padding:12px;background:#f8fcfc}
+.stop .sh{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.stop .sh span{font-size:12px;color:var(--mute);font-weight:400}
+.stop .wgrid{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stop .wk .tt{font-size:12px;padding:6px 8px}
+.stop .wempty{padding:14px;margin-top:10px;font-size:12px}
+.wempty{border:2px dashed #cfe0e1;border-radius:10px;padding:22px;text-align:center;color:#9aa5a0;font-size:13px;margin-top:12px}
+.empty{padding:60px;text-align:center;color:var(--mute)}
+
+/* ===================== RWD：手機 / 平板 ===================== */
+@media(max-width:700px){
+  header{padding:12px 14px;gap:8px}
+  header h1{font-size:16px;width:100%}
+  nav{margin-left:0;width:100%;overflow-x:auto}
+  nav button{padding:7px 12px;font-size:13px}
+  main{padding:14px 12px 40px}
+  .subnav{overflow-x:auto}
+  .subnav button{white-space:nowrap;padding:7px 14px}
+  .kpis,.ptot{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:14px;border-radius:10px}
+  .kpi .v{font-size:20px}
+  .kpi .l,.kpi .s{font-size:12px}
+  .stack{height:30px}
+  .stack div{font-size:11px}
+  .stack div.sm{font-size:0}
+  .keys{gap:8px 14px}
+  /* 表格改成卡片 */
+  .tw{overflow:visible}
+  table{min-width:0}
+  table tr:first-child{display:none}
+  table tr{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:4px 12px;background:#fff}
+  table tr.total{background:#eef7f7}
+  td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed #e2ecec;text-align:right}
+  td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);color:var(--mute);font-size:12px;font-weight:700;text-align:left;flex:none}
+  td:first-child{display:block;text-align:left;font-size:15px;border-bottom:1px solid var(--line);padding:10px 0}
+  td:first-child::before{content:none}
+  tr.total td{border-top:0}
+  table tr.grp{border:0;background:none;padding:8px 2px 0;margin-bottom:6px}
+  tr.grp td{background:none;padding:0;border:0;font-size:13px}
+  .barcell{width:auto}
+  .barcell > .bar{flex:1;max-width:60%}
+  td.barcell{flex-wrap:wrap}
+  td.barcell .pct{margin:0}
+  .share .sb{width:70px}
+  td input.pf{width:120px}
+  td .pbar{flex:1;min-width:0;max-width:60%}
+  .donut-wrap{flex-direction:column;align-items:stretch}
+  .donut{margin:0 auto;width:160px;height:160px}
+  .donut::after{inset:30px}
+  .legend{min-width:0}
+}
+@media(max-width:380px){ .kpis,.ptot{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <h1>社群組｜年度預算執行</h1>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+
+<script>
+/* =========================================================
+   資料區：之後要改數字，只要改這裡
+   budget＝原始編列、actual＝實際執行（單位：NT$）
+   isNew＝新專案（顯示 NEW 標籤）
+   carry＝使用前一年餘款的專案（不算進當年度預算，另外標示）
+   廣告 items：carry:true＝用前一年廣告餘款；amount＝分配金額、spent＝實際投放（沒寫 spent 就當作全數已投放）
+   pic＝負責人，可填多位，例如 pic:["怡廷","Y"]
+   works＝作品連結，例如 works:[{title:"正式版影片",url:"https://youtu.be/xxxx"}]
+          支援 YouTube（自動抓縮圖）、IG、FB、TikTok、Google Drive、OneDrive/SharePoint、其他網址
+          同一支內容多平台上刊只放一個代表連結，其他平台寫在 also，例如 also:["FB","IG","TikTok"]
+          views＝觀看數（選填），例如 views:125000
+   stops＝作品分格（航點、檔期或第幾支），作品要加 stop 標明放哪一格，例如 {title:"...",url:"...",stop:"新加坡"}
+          格子名稱之後可以改成正式片名，例如 "作品 1" 改成 "機上花絮"
+   ========================================================= */
+const DATA = {
+  "2026": {
+    projects: [
+      { name:"讓我伴你飛", pic:["Yoyo"], stops:["作品 1","作品 2"], works:[], note:"含廣告費", budget:6500000, actual:3595000 },
+      { name:"長榮小小空服營", pic:["Abbie"], stops:["Reels 1","Reels 2","Reels 3"], works:[], note:"含廣告費", budget:4000000, actual:3070000 },
+      { name:"EVA Journey 航點專案", pic:["Hower"], stops:["新加坡","阿姆斯特丹","米蘭","華盛頓","布里斯本","維也納","柬埔寨","菲律賓"], works:[], vendor:"Edison", note:"新加坡、阿姆斯特丹、米蘭、華盛頓、布里斯本、維也納、柬埔寨、菲律賓", budget:1000000, actual:1053650 },
+      { name:"Spotlight City 航點專案", pic:["Hower"], stops:["越南"], works:[], vendor:"探索星球", note:"越南＋飛行學校（飛行學校未執行）", budget:1800000, actual:651000 },
+      { name:"2026 聖誕節＆2027 農曆新年", pic:["Christy"], stops:["聖誕節","農曆新年"], works:[], budget:1500000, actual:2850600 },
+    ],
+    ad: {
+      title:"CaCaFly 廣告預算",
+      sources:[ ["2026 廣告費",2500000,false], ["2025 專案餘款",2500000,true] ],   // true＝非當年度預算（前一年餘款併入）
+      items:[
+        { name:"EVA Journey｜新加坡", amount:300000 },
+        { name:"EVA Journey｜阿姆斯特丹", amount:300000 },
+        { name:"EVA Journey｜米蘭", amount:300000 },
+        { name:"EVA Journey｜華盛頓", amount:400000 },
+        { name:"EVA Journey｜布里斯本", amount:250000 },
+        { name:"長榮小小空服營", amount:150000 },
+        { name:"Spotlight City", amount:600000 },
+        { name:"聖誕節", amount:1000000 },
+        { name:"農曆新年", amount:600000 },
+      ]
+    }
+  },
+  "2027": {
+    projects: [
+      { name:"讓我伴你飛", pic:["Yoyo"], note:"含廣告費", budget:3600000, actual:0, works:[] },
+      { name:"長榮小小空服營", pic:["Yoyo"], note:"含廣告費", budget:1500000, actual:0, works:[] },
+      { name:"2027 聖誕節＆2028 農曆新年", pic:["Hower"], budget:2000000, actual:0, works:[] },
+      { name:"節目", isNew:true, pic:["Christy"], note:"航空知識競賽節目", budget:5000000, actual:0, works:[] },
+      { name:"777 改艙＋新 IFE＋網路服務", isNew:true, pic:["Abbie"], budget:1500000, actual:0, works:[] },
+      { name:"A350 新機導入", isNew:true, pic:["Hower"], budget:1000000, actual:0, works:[] },
+      // ↓ 使用 2026 餘款製作（carry:true，不算進 2027 年度預算）
+      { name:"A350 模擬機", carry:true, pic:["Yoyo"], budget:548500, actual:0, works:[] },
+      { name:"2027 節慶月曆拍攝", carry:true, pic:["Christy"], budget:1000000, actual:0, works:[] },
+      { name:"Spotlight City Taiwan", carry:true, pic:["Abbie"], budget:1000000, actual:0, works:[] },
+      { name:"飛行學校", carry:true, pic:["Abbie"], budget:1000000, actual:0, works:[] },
+    ],
+    ad: {
+      title:"廣告預算",
+      sources:[ ["2027 廣告費",5000000,false], ["2026 廣告餘款",1050000,true] ],
+      items:[   // amount＝分配金額；spent＝實際投放（還沒投放先填 0）
+        { name:"2027 聖誕節＆2028 農曆新年", amount:1000000, spent:0 },
+        { name:"節目", amount:1000000, spent:0 },
+        { name:"777 改艙＋新 IFE＋網路服務", amount:500000, spent:0 },
+        { name:"A350 新機導入", amount:500000, spent:0 },
+        { name:"飛行學校", amount:300000, spent:0 },
+        { name:"A350 模擬機", amount:600000, spent:0 },
+        { name:"EVA Journey｜維也納", carry:true, amount:250000, spent:0 },
+        { name:"EVA Journey｜柬埔寨", carry:true, amount:250000, spent:0 },
+        { name:"EVA Journey｜菲律賓", carry:true, amount:250000, spent:0 },
+        { name:"Spotlight City Taiwan", carry:true, amount:300000, spent:0 },
+      ]
+    }
+  }
+};
+
+/* ========================= 廣告平台 ========================= */
+const PLATFORMS = [["FB","Facebook","#1877F2"],["IG","Instagram","#D62976"],["TT","TikTok","#111111"],["YT","YouTube","#E62117"]];
+const PF_KEY = "eva-ad-platforms";
+let PF = {};  // { "2026": { "項目名稱": {FB:..,IG:..,TT:..,YT:..} } }
+try{ PF = JSON.parse(localStorage.getItem(PF_KEY)||"{}"); }catch(e){}
+function pfSave(){ try{ localStorage.setItem(PF_KEY, JSON.stringify(PF)); }catch(e){} }
+function pfGet(y, item){ return (PF[y]&&PF[y][item.name]) || item.platforms || {}; }
+
+/* ========================= 畫面 ========================= */
+const PAL = ["#3FA6AC","#9E1B1B","#85CED1","#1E5A5E","#D9575A","#BFE4E5","#6E8F91","#E8A6A3","#2E7F84","#C7D9DA","#6B1212","#A3C4C5"];
+const fmt = v => Math.round(v).toLocaleString("zh-TW");
+const wan = v => (v/10000).toLocaleString("zh-TW",{maximumFractionDigits:1})+" 萬";
+const pct = (a,b) => b ? a/b : 0;
+const P = v => (v*100).toFixed(1)+"%";
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let year = "2026", view = "sum";
+function nav(){
+  document.getElementById("nav").innerHTML = Object.keys(DATA).map(y =>
+    `<button class="${y===year?'on':''}" ${DATA[y]?'':'disabled title="待補"'} onclick="year='${y}';render()">${y}${DATA[y]?'':'（待補）'}</button>`).join("");
+}
+
+function execBar(r){
+  const cls = r>1 ? "ov" : r>=.9 ? "warn" : "";
+  return `<div style="flex:1;min-width:120px"><div class="bar"><i class="${cls}" style="width:${Math.min(r,1)*100}%"></i>${r>1?'':'<b style="left:calc(100% - 2px)"></b>'}</div>
+          <div class="pct ${r>1?'over':''}">${P(r)}</div></div>`;
+}
+function shareBar(v, o){ return `<div class="share ${o?'o':''}"><div class="sb"><i style="width:${v*100}%"></i></div>${P(v)}</div>`; }
+function donut(items, total, center, sub, restLbl="尚未使用"){
+  let acc=0;
+  const stops = items.map((it,i)=>{ const a=acc/total*360; acc+=it.v; return `${PAL[i%PAL.length]} ${a}deg ${acc/total*360}deg`; }).join(",");
+  return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops}${acc<total?`,#e7eff0 ${acc/total*360}deg 360deg`:''})">
+    <div class="c"><b>${center}</b><span>${sub}</span></div></div>
+    <div class="legend">${items.map((it,i)=>`<div><i style="background:${PAL[i%PAL.length]}"></i>${esc(it.l)}<span>${wan(it.v)}｜${P(it.v/total)}</span></div>`).join("")}
+    ${acc<total?`<div><i style="background:#e7eff0"></i>${restLbl}<span>${wan(total-acc)}｜${P((total-acc)/total)}</span></div>`:''}</div></div>`;
+}
+
+function labelTables(){
+  document.querySelectorAll("table").forEach(t=>{
+    const heads=[...t.rows[0].cells].map(c=>c.textContent.trim());
+    [...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.setAttribute("data-label",heads[i]||"")));
+  });
+}
+function render(){
+  nav();
+  const D = DATA[year];
+  const app = document.getElementById("app");
+  if(!D){ app.innerHTML='<div class="card empty">這一年的資料還沒填</div>'; return; }
+  const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='pf'?'on':''}" onclick="view='pf';render()">廣告平台分布</button><button class="${view==='wk'?'on':''}" onclick="view='wk';render()">作品展示</button></div>`;
+  if(view==='wk'){ app.innerHTML = sub + renderWorks(D); return; }
+  if(view==='pf'){ app.innerHTML = sub + renderPF(D); bindPF(D); labelTables(); return; }
+
+  const pr = D.projects, ad = D.ad;
+  const pB = pr.reduce((s,p)=>s+p.budget,0), pA = pr.reduce((s,p)=>s+p.actual,0);
+  const aB = ad.sources.reduce((s,x)=>s+x[1],0);
+  const aAlloc = ad.items.reduce((s,x)=>s+x.amount,0);
+  const spentOf = x => x.spent ?? x.amount;
+  const aA = ad.items.reduce((s,x)=>s+spentOf(x),0);
+  const hasPlan = ad.items.some(x=>x.spent!==undefined);   // 有「分配 vs 實際」之分
+  const carryAd = ad.sources.filter(x=>x[2]).reduce((s,x)=>s+x[1],0);
+  const carryPj = pr.filter(p=>p.carry).reduce((s,p)=>s+p.budget,0);
+  const carry = carryAd + carryPj;
+  const annual = pB + aB - carry;            // 當年度預算（不含前一年餘款）
+  const prev = Number(year)-1;
+  // 這一年的餘款有多少被下一年拿去用
+  const nx = DATA[String(Number(year)+1)];
+  const outPj = nx ? nx.projects.filter(p=>p.carry).reduce((s,p)=>s+p.budget,0) : 0;
+  const outAd = nx ? nx.ad.sources.filter(x=>x[2]&&String(x[0]).startsWith(year)).reduce((s,x)=>s+x[1],0) : 0;
+  const tB = pB+aB, tA = pA+aA;
+  const overs = pr.filter(p=>p.actual>p.budget);
+
+  app.innerHTML = sub + `
+  <div class="kpis">
+    <div class="card kpi"><div class="l">${year} 年度預算</div><div class="v">${wan(annual)}</div><div class="s">專案 ${wan(pB-carryPj)}＋廣告 ${wan(aB-carryAd)}${carry?`<br>另有 ${prev} 餘款 ${wan(carry)}`:''}</div></div>
+    <div class="card kpi"><div class="l">實際花費</div><div class="v">${wan(tA)}</div><div class="s">專案 ${wan(pA)}＋廣告 ${wan(aA)}</div></div>
+    <div class="card kpi"><div class="l">${pA>0?"專案費剩餘":"專案費尚未執行"}</div><div class="v" style="color:var(--g)">${outPj?fmt(pB-pA-outPj):wan(pB-pA)}</div><div class="s">專案執行率 ${P(pct(pA,pB))}${outPj?`<br>執行後剩 ${wan(pB-pA)}，其中 ${wan(outPj)} 轉入 ${Number(year)+1} 專案`:''}</div></div>
+    ${hasPlan ? `<div class="card kpi"><div class="l">廣告費尚未分配</div><div class="v" style="color:var(--o)">${wan(aB-aAlloc-outAd)}</div>
+      <div class="s">${year} 廣告費 ${wan(aB-carryAd)}${carryAd?`＋${prev} 餘款 ${wan(carryAd)}`:''}<br>已分配 ${wan(aAlloc)}・已投放 ${wan(aA)}</div></div>` : (()=>{ const left=aB-aA-outAd, neg=left<0;
+      return `<div class="card kpi"><div class="l">${neg?'廣告費不足':'廣告費剩餘'}</div><div class="v" style="color:${neg?'var(--bad)':'var(--o)'}">${neg?'−'+wan(-left):wan(left)}</div>
+      <div class="s">${hasPlan?`已分配 ${wan(aAlloc)}・`:''}已用 ${wan(aA)} / 可用 ${wan(aB)}${carryAd?`（含 ${prev} 餘款 ${wan(carryAd)}）`:''}${outAd?`<br>執行後剩 ${wan(aB-aA)}，${wan(outAd)} 轉入 ${Number(year)+1}`:''}</div></div>`})()}
+  </div>
+
+  <div class="card sec">
+    <h2>資金來源與去向</h2>
+    <div class="sub">${carry?`除了 ${year} 年度預算，另使用 ${prev} 年餘款 ${wan(carry)}（${[carryPj?`專案 ${wan(carryPj)}`:'',carryAd?`廣告 ${wan(carryAd)}`:''].filter(Boolean).join('＋')}）`:'年度預算的使用情形'}</div>
+    <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:6px">來源</div>
+    <div class="stack" style="margin-top:4px">
+      <div style="width:${annual/tB*100}%;background:var(--dg)">${year} 年度預算 ${wan(annual)}</div>
+      ${carry?`<div class="${carry/tB<.18?'sm':''}" style="width:${carry/tB*100}%;background:repeating-linear-gradient(45deg,#9cc9cb,#9cc9cb 6px,#b6dadb 6px,#b6dadb 12px)">${prev} 餘款 ${wan(carry)}</div>`:''}
+    </div>
+    ${carry?`<div class="keys"><span><i style="background:var(--dg)"></i>${year} 年度預算 ${wan(annual)}</span><span><i style="background:#b6dadb"></i>${prev} 餘款 ${wan(carry)}</span></div>`:''}
+    ${tA===0 ? `
+    <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:10px">規劃（尚未開始執行）</div>
+    <div class="stack" style="margin-top:4px">
+      <div style="width:${pB/tB*100}%;background:var(--g)">專案 ${wan(pB)}</div>
+      <div class="${aAlloc/tB<.18?'sm':''}" style="width:${aAlloc/tB*100}%;background:var(--o)">廣告已分配 ${wan(aAlloc)}</div>
+      ${aB-aAlloc>0?`<div class="${(aB-aAlloc)/tB<.12?'sm':''}" style="width:${(aB-aAlloc)/tB*100}%;background:#cfdcdd;color:#465a5c">廣告未分配 ${wan(aB-aAlloc)}</div>`:''}
+    </div>
+    <div class="keys"><span><i style="background:var(--g)"></i>專案預算 ${wan(pB)}</span><span><i style="background:var(--o)"></i>廣告已分配 ${wan(aAlloc)}</span><span><i style="background:#cfdcdd"></i>廣告未分配 ${wan(aB-aAlloc)}</span></div>
+  </div>
+
+` : `
+    <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:10px">去向</div>
+    <div class="stack" style="margin-top:4px">
+      <div style="width:${pA/tB*100}%;background:var(--g)">專案 ${wan(pA)}</div>
+      <div class="${aA/tB<.18?'sm':''}" style="width:${aA/tB*100}%;background:var(--o)">廣告 ${wan(aA)}</div>
+      ${outPj+outAd?`<div class="${(outPj+outAd)/tB<.18?'sm':''}" style="width:${Math.min(outPj+outAd,tB-tA)/tB*100}%;background:#6E8F91">轉入 ${Number(year)+1} ${wan(outPj+outAd)}</div>`:''}
+      ${tB-tA-outPj-outAd>0?`<div class="${(tB-tA-outPj-outAd)/tB<.18?'sm':''}" style="width:${(tB-tA-outPj-outAd)/tB*100}%;background:#cfdcdd;color:#465a5c">剩餘 ${wan(tB-tA-outPj-outAd)}</div>`:''}
+    </div>
+    <div class="keys"><span><i style="background:var(--g)"></i>專案已執行 ${wan(pA)}</span><span><i style="background:var(--o)"></i>廣告已投放 ${wan(aA)}</span>${outPj+outAd?`<span><i style="background:#6E8F91"></i>轉入 ${Number(year)+1}（專案 ${wan(outPj)}＋廣告 ${wan(outAd)}）</span>`:''}<span><i style="background:#cfdcdd"></i>${outPj+outAd?`最後剩餘：專案 ${fmt(pB-pA-outPj)}、廣告 ${aB-aA-outAd<0?`<b class="over">不足 ${wan(-(aB-aA-outAd))}</b>`:wan(aB-aA-outAd)}`:`未使用（專案 ${wan(pB-pA)}＋廣告 ${wan(aB-aA)}）`}</span></div>
+  </div>
+`}
+  <div class="card sec">
+    <h2>專案預算執行</h2>
+    <div class="sub">執行率＝實際 ÷ 原始編列；占比＝${pA>0?"該專案實際花費占全部專案花費":"該專案預算占全部專案預算"}的比例${overs.length?`｜<span class="over">${overs.map(p=>p.name).join("、")} 超支</span>`:''}</div>
+    <div class="tw"><table>
+      <tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘／超支</th><th class="barcell">執行率</th><th>${pA>0?"花費占比":"預算占比"}</th></tr>
+      ${[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)].map((p,i,arr)=>{ const d=p.budget-p.actual, r=pct(p.actual,p.budget);
+        const grp = carryPj && (i===0 || (p.carry && !arr[i-1].carry)) ? `<tr class="grp"><td colspan="6">${p.carry?`↻ 使用 ${prev} 餘款製作（不計入 ${year} 年度預算）`:`${year} 年度預算專案`}</td></tr>` : '';
+        return grp + `<tr>
+        <td><div class="nm">${esc(p.name)}${p.carry?`<span class="tag" style="background:#e9eff0;color:#4d6466">${prev} 餘款</span>`:""}${p.isNew?`<span class="tag" style="background:#e3f3f4;color:var(--g)">NEW</span>`:""}${p.vendor?`<span class="tag">by ${esc(p.vendor)}</span>`:''}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}
+          <div>${(p.pic&&p.pic.length)?p.pic.map(x=>`<span class="pic">👤 ${esc(x)}</span>`).join(''):'<span class="pic none">PIC 未填</span>'}</div></td>
+        <td>${fmt(p.budget)}</td><td>${fmt(p.actual)}</td>
+        <td class="${d<0?'over':'left'}">${d<0?'超支 '+fmt(-d):fmt(d)}</td>
+        <td class="barcell">${execBar(r)}</td><td>${shareBar(pA>0?pct(p.actual,pA):pct(p.budget,pB))}</td></tr>`}).join("")}
+      <tr class="total"><td>合計</td><td>${fmt(pB)}</td><td>${fmt(pA)}</td><td class="left">${fmt(pB-pA)}</td><td class="barcell">${execBar(pct(pA,pB))}</td><td>100%</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card sec">
+    <h2>${esc(ad.title)}</h2>
+    <div class="sub">可用 ${wan(aB)}＝${ad.sources.map(s=>`${esc(s[0])} ${wan(s[1])}`).join("＋")}${carryAd&&ad.items.some(i=>i.carry)?"；兩筆錢分開計算":""}</div>
+    ${(()=>{
+      const split = carryAd && ad.items.some(i=>i.carry);
+      const pools = split ? [[`${year} 廣告費`, aB-carryAd, ad.items.filter(i=>!i.carry), true], [`${prev} 廣告餘款`, carryAd, ad.items.filter(i=>i.carry), false]]
+                            : [[null, aB, ad.items, true]];
+      const cols = hasPlan?4:3;
+      let h = `<tr><th>投放項目</th><th>${hasPlan?'分配金額':'金額'}</th>${hasPlan?'<th>實際投放</th>':''}<th>占該筆預算</th></tr>`;
+      pools.forEach(([label,cap,list,main])=>{
+        const al=list.reduce((s,i)=>s+i.amount,0), sp=list.reduce((s,i)=>s+spentOf(i),0);
+        if(label) h+=`<tr class="grp"><td colspan="${cols}">${main?'':'↻ '}${label}（可用 ${wan(cap)}）</td></tr>`;
+        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}</td><td>${fmt(it.amount)}</td>${hasPlan?`<td>${fmt(spentOf(it))}</td>`:''}<td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
+        h+=`<tr class="total"><td>${label?label+' ':''}${hasPlan?'已分配':'已投放'}合計</td><td>${fmt(al)}</td>${hasPlan?`<td>${fmt(sp)}</td>`:''}<td>${shareBar(pct(al,cap),1)}</td></tr>`;
+        const out = main ? outAd : 0;
+        if(out) h+=`<tr><td class="nm" style="color:#6E8F91">轉入 ${Number(year)+1} 使用</td><td style="color:#6E8F91;font-weight:700">${fmt(out)}</td>${hasPlan?'<td></td>':''}<td>${shareBar(pct(out,cap))}</td></tr>`;
+        const left=cap-al-out;
+        h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':hasPlan?'尚未分配':'剩餘'}</td><td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td>${hasPlan?'<td></td>':''}<td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
+      });
+      return `<div class="tw"><table>${h}</table></div>`;
+    })()}
+  </div>
+
+  <div class="grid2 sec">
+    <div class="card"><h2>${pA>0?"專案花費分布":"專案預算分布"}</h2><div class="sub">${pA>0?"實際花在哪個專案":"還沒有實際花費，先顯示預算怎麼分"}</div>
+      ${pA>0 ? donut(pr.map(p=>({l:p.name,v:p.actual})), pA, wan(pA), "專案實際花費")
+              : donut(pr.map(p=>({l:p.name,v:p.budget})), pB, wan(pB), "預算分配（尚未執行）")}</div>
+    <div class="card"><h2>廣告預算分布</h2><div class="sub">可用廣告費分給哪些專案</div>
+      ${donut([...ad.items.map(i=>({l:i.name+(i.carry?`（${prev} 餘款）`:""),v:i.amount})), ...(outAd?[{l:`轉入 ${Number(year)+1}`,v:outAd}]:[])], aB, wan(aAlloc), (hasPlan?"已分配":"已用")+" / 可用 "+wan(aB), hasPlan?"尚未分配":"尚未使用")}</div>
+  </div>`;
+  labelTables();
+}
+function renderPF(D){
+  const items = D.ad.items;
+  const totals = Object.fromEntries(PLATFORMS.map(([k])=>[k,0]));
+  let assigned = 0, all = 0;
+  const rows = items.map(it=>{
+    const p = pfGet(year,it), sum = PLATFORMS.reduce((s,[k])=>s+(Number(p[k])||0),0);
+    PLATFORMS.forEach(([k])=>totals[k]+=Number(p[k])||0); assigned+=sum; all+=it.amount;
+    const bar = PLATFORMS.map(([k,,c])=>{const v=Number(p[k])||0; return v?`<i style="width:${v/it.amount*100}%;background:${c}" title="${k} ${P(v/it.amount)}"></i>`:''}).join('');
+    const pctTxt = sum ? PLATFORMS.filter(([k])=>Number(p[k])).map(([k])=>`${k} ${P((Number(p[k])||0)/sum).replace('.0%','%')}`).join('｜') : '';
+    const diff = it.amount - sum;
+    return `<tr><td class="nm">${esc(it.name)}<div class="note">${pctTxt||'尚未填平台'}</div></td><td>${fmt(it.amount)}</td>
+      ${PLATFORMS.map(([k])=>`<td><input class="pf" type="number" min="0" step="1000" data-item="${esc(it.name)}" data-k="${k}" value="${p[k]??''}"></td>`).join('')}
+      <td><div style="flex:1;min-width:120px"><div class="pbar" style="max-width:none">${bar}</div>${diff>0&&sum?`<div class="unassigned">未分配 ${fmt(diff)}</div>`:diff<0?`<div class="over" style="font-size:12px">超出 ${fmt(-diff)}</div>`:''}</div></td></tr>`;
+  }).join('');
+  const tAll = PLATFORMS.reduce((s,[k])=>s+totals[k],0);
+  const big = tAll ? `<div class="pbar" style="height:30px;border-radius:8px">${PLATFORMS.map(([k,,c])=>totals[k]?`<i style="width:${totals[k]/tAll*100}%;background:${c}"></i>`:'').join('')}</div>` : '<div class="pbar" style="height:30px"></div>';
+  return `
+  <div class="card">
+    <h2>${year} 廣告平台分布</h2>
+    <div class="sub">已填平台的金額 ${wan(tAll)} / 已分配廣告 ${wan(all)}${tAll<all?`（還有 ${wan(all-tAll)} 未填平台）`:''}</div>
+    ${big}
+    <div class="ptot">${PLATFORMS.map(([k,n,c])=>`<div class="card" style="border-top-color:${c}"><div style="color:var(--mute);font-size:13px">${n}</div>
+      <div style="font-size:22px;font-weight:700;margin-top:4px">${tAll?P(totals[k]/tAll):'—'}</div><div style="font-size:12px;color:var(--mute)">NT$ ${fmt(totals[k])}</div></div>`).join('')}</div>
+  </div>
+  <div class="card sec">
+    <h2>各投放項目的平台分配</h2>
+    <div class="sub">在黃色格子填各平台的金額（NT$），比例會自動算。資料存在這台電腦的瀏覽器。</div>
+    <div class="tw"><table>
+      <tr><th>投放項目</th><th>金額</th>${PLATFORMS.map(([k,n])=>`<th>${n}</th>`).join('')}<th style="text-align:left">分配比例</th></tr>
+      ${rows}
+      <tr class="total"><td>合計</td><td>${fmt(all)}</td>${PLATFORMS.map(([k])=>`<td>${fmt(totals[k])}</td>`).join('')}<td></td></tr>
+    </table></div>
+  </div>`;
+}
+function workCard(w){
+  const u=w.url||"", yt=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+  let bg="", plat="連結", icon="🔗", col="#9cc9cb";
+  if(yt){ bg=`background:#c4302b url(https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg) center/cover no-repeat`; plat="YouTube"; icon="▶"; }
+  else if(/instagram\.com/.test(u)){ plat="Instagram"; icon="📷"; col="linear-gradient(135deg,#feda75,#d62976,#4f5bd5)"; }
+  else if(/facebook\.com|fb\.watch/.test(u)){ plat="Facebook"; icon="f"; col="#1877F2"; }
+  else if(/tiktok\.com/.test(u)){ plat="TikTok"; icon="♪"; col="#111"; }
+  else if(/drive\.google|docs\.google/.test(u)){ plat="Google Drive"; icon="📁"; col="#1E5A5E"; }
+  else if(/sharepoint|onedrive|1drv\.ms/.test(u)){ plat="OneDrive"; icon="📁"; col="#0F6CBD"; }
+  return `<a class="wk" href="${esc(/^https?:/i.test(u)?u:"https://"+u)}" target="_blank" rel="noopener">
+    <div class="th" style="${bg||"background:"+col}">${bg?"<span style='font-size:34px;text-shadow:0 2px 8px rgba(0,0,0,.5)'>▶</span>":icon}<span class="pl">${plat}</span></div>
+    <div class="tt">${esc(w.title||plat)}
+      ${(w.also&&w.also.length)||w.views?`<div style="font-size:11px;color:var(--mute);font-weight:400;margin-top:3px">${w.views?`👁 ${Number(w.views).toLocaleString("zh-TW")}　`:""}${w.also&&w.also.length?`同步：${w.also.map(esc).join("・")}`:""}</div>`:""}</div></a>`;
+}
+function renderStops(p){
+  const ws=p.works||[], other=ws.filter(w=>!p.stops.includes(w.stop));
+  return `<div class="stopgrid">${p.stops.map(st=>{const list=ws.filter(w=>w.stop===st);
+    return `<div class="stop"><div class="sh">${p.vendor?'📍 ':''}${esc(st)}<span>${list.length} 件</span></div>
+      ${list.length?`<div class="wgrid">${list.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}</div>`}).join('')}
+    ${other.length?`<div class="stop"><div class="sh">其他<span>${other.length} 件</span></div><div class="wgrid">${other.map(workCard).join('')}</div></div>`:''}</div>`;
+}
+function renderWorks(D){
+  const total=D.projects.reduce((s,p)=>s+(p.works||[]).length,0);
+  return `<div class="card"><h2>${year} 作品展示</h2>
+    <div class="sub">共 ${total} 件作品。點卡片會開啟原始連結（貼文、影片或雲端資料夾）。</div></div>`+
+  D.projects.map(p=>`<div class="card wproj"><div class="hd"><h2 style="margin:0">${esc(p.name)}</h2>
+      ${(p.pic||[]).map(x=>`<span class="pic" style="margin:0">👤 ${esc(x)}</span>`).join('')}
+      <span style="margin-left:auto;font-size:12px;color:var(--mute)">${p.stops?`已放 ${p.stops.filter(st=>(p.works||[]).some(w=>w.stop===st)).length} / ${p.stops.length}・`:""}${(p.works||[]).length} 件</span></div>
+    ${p.stops ? renderStops(p) : (p.works||[]).length?`<div class="wgrid">${p.works.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}
+  </div>`).join('');
+}
+function bindPF(D){
+  document.querySelectorAll('input.pf').forEach(inp=>inp.onchange=()=>{
+    const y=PF[year]=PF[year]||{}, it=y[inp.dataset.item]=y[inp.dataset.item]||{...(D.ad.items.find(i=>i.name===inp.dataset.item).platforms||{})};
+    if(inp.value==='') delete it[inp.dataset.k]; else it[inp.dataset.k]=Number(inp.value);
+    pfSave(); const sx=window.scrollY; render(); window.scrollTo(0,sx);
+  });
+}
+render();
+</script>
+</body>
+</html>
