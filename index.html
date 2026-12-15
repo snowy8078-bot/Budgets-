@@ -439,7 +439,10 @@ function workCard(w){
     <div class="tt">${esc(w.title||plat)}
       ${(w.also&&w.also.length)||w.views?`<div style="font-size:11px;color:var(--mute);font-weight:400;margin-top:3px">${w.views?`👁 ${Number(w.views).toLocaleString("zh-TW")}　`:""}${w.also&&w.also.length?`同步：${w.also.map(esc).join("・")}`:""}</div>`:""}</div></a>`;
 }
-function projAds(p){ const D=DATA[year]; return D.ad.items.filter(i=>(i.proj||i.name)===p.name); }
+function projAds(p){ const D=DATA[year], pv=DATA[String(Number(year)-1)];
+  const own=D.ad.items.filter(i=>(i.proj||i.name)===p.name);
+  const prevItems = pv ? pv.ad.items.filter(i=>i.proj===p.name).map(i=>({...i, fromPrev:true, spent:0})) : [];
+  return [...own, ...prevItems]; }
 function stopAds(p,st){ const key=st==="越南"?"胡志明":st; return projAds(p).filter(i=>i.name.includes(key)).reduce((s,i)=>s+i.amount,0); }
 function budgetStrip(p){
   const ads=projAds(p), adAmt=ads.reduce((s,i)=>s+i.amount,0), adSp=ads.reduce((s,i)=>s+(i.spent??i.amount),0);
@@ -449,7 +452,7 @@ function budgetStrip(p){
   return `<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf6e8;border:1px solid var(--line)">
     ${cell("製作預算"+(p.carry?`（${Number(year)-1} 餘款）`:""), "NT$ "+fmt(p.budget), p.note&&/廣告/.test(p.note)?p.note:"")}
     ${cell("製作實際", "NT$ "+fmt(p.actual), p.budget?`執行率 ${P(r)}${r>1?"・超支":""}`:"", r>1?"var(--bad)":"var(--g)")}
-    ${cell("廣告"+(hasSpentField?"分配":""), adAmt?"NT$ "+fmt(adAmt):"—", adAmt?`${ads.length} 檔${hasSpentField?`・已投放 ${fmt(adSp)}`:""}`:(p.note&&/廣告/.test(p.note)?"含在製作預算內":"未編列"), "var(--o)")}
+    ${cell("廣告"+(hasSpentField?"分配":""), adAmt?"NT$ "+fmt(adAmt):"—", adAmt?`${ads.length} 檔${ads.some(i=>i.fromPrev)?`（含 ${Number(year)-1} CaCaFly ${wan(ads.filter(i=>i.fromPrev).reduce((s,i)=>s+i.amount,0))}）`:""}${hasSpentField?`・已投放 ${fmt(adSp)}`:""}`:(p.note&&/廣告/.test(p.note)?"含在製作預算內":"未編列"), "var(--o)")}
     ${cell("合計投入", "NT$ "+fmt((p.actual||0)+(hasSpentField?adSp:adAmt)), "製作實際＋廣告"+(hasSpentField?"已投放":""))}
   </div>`;
 }
