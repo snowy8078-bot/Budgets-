@@ -255,76 +255,76 @@ td,.legend span,.fnum{font-variant-numeric:tabular-nums}
 .bar{background:#e7e9ef;background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.9) 10px 16px);background-size:100% 2px;background-repeat:no-repeat;background-position:0 50%;background-color:#e7e9ef}
 .card{border-radius:14px}
 
-/* ============ 玻璃擬態 Glassmorphism ============ */
-:root{--ink:#eef6f1;--mute:#a7c3b6;--line:rgba(255,255,255,.13);--g:#5fe0a8;--o:#8fd3ff;--dg:#ffffff;--bad:#ff7a7a;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--edge:rgba(255,255,255,.22)}
-body{background:#04110c;color:var(--ink)}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:
- radial-gradient(60% 50% at 78% 18%,rgba(46,160,96,.55),transparent 70%),
- radial-gradient(50% 45% at 10% 85%,rgba(20,110,80,.55),transparent 70%),
- radial-gradient(40% 35% at 45% 55%,rgba(120,200,90,.18),transparent 70%),
- linear-gradient(160deg,#062018 0%,#0a2a1c 45%,#03100b 100%)}
-body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:.55;filter:blur(40px);
- background:conic-gradient(from 200deg at 60% 40%,transparent 0 40deg,rgba(140,230,150,.35) 60deg,transparent 95deg,transparent 200deg,rgba(60,190,130,.3) 230deg,transparent 270deg)}
-.card,.acc,.wk,.stop,.bp .main,.subnav button,.acc-tools button{background:var(--glass)!important;border:1px solid var(--edge)!important;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 8px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12);color:var(--ink)}
-.card{border-radius:18px}
-header{background:rgba(6,32,24,.55)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--edge)!important;position:sticky;top:0;z-index:10}
-header::after{display:none}
-header .sky{opacity:.25}
-header h1 small{color:var(--g)}
-nav button{color:#cfe3d8;border-color:var(--edge)}
-nav button.on{background:#fff;color:#0a2a1c;border-color:#fff}
-.subnav button{border-radius:999px!important;padding-left:16px;color:var(--mute)}
+/* ============ 社群風格（IG / Threads 感） ============ */
+:root{--ig:linear-gradient(45deg,#feda75 0%,#fa7e1e 25%,#d62976 50%,#962fbf 75%,#4f5bd5 100%);--ink:#111318;--mute:#737680;--line:#eceef2;--g:#0aa06e;--o:#4f5bd5;--dg:#111318;--bad:#ed4956;--bg:#fafafa}
+body{background:#fafafa;color:var(--ink);font-family:-apple-system,"SF Pro Text","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+header{background:#fff!important;color:var(--ink);border-bottom:1px solid var(--line)!important;padding:14px 24px;position:sticky;top:0;z-index:10}
+header::after,header .sky{display:none}
+header h1{flex-direction:row!important;align-items:center;gap:12px;font-size:18px}
+header h1::before{content:"";width:38px;height:38px;border-radius:50%;flex:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d62976' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 0 0 2px #fff,0 0 0 4px #d62976;background-clip:padding-box}
+header h1 small{display:none}
+nav button{color:var(--mute);border:1px solid var(--line);border-radius:999px;font-family:inherit;letter-spacing:0}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* 分頁：IG 個人頁的 tab */
+.subnav{gap:0;border-bottom:1px solid var(--line);margin-bottom:18px;justify-content:center}
+.subnav button{background:none!important;border:0!important;border-radius:0!important;color:var(--mute);padding:12px 22px;letter-spacing:.03em;box-shadow:none;border-top:2px solid transparent!important;margin-bottom:-1px}
 .subnav button::before{display:none}
-.subnav button.on{background:#fff!important;color:#0a2a1c!important;border-color:#fff!important}
-h2{color:#fff}
-h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);transform:none}
-.sub,.note,.kpi .s,.hint{color:var(--mute)!important}
-/* 摘要 */
-.bp{background:none;box-shadow:none;gap:14px;overflow:visible}
-.bp .main{border-radius:18px}
-.bp .main b{color:#fff}
-.bp .top{color:var(--mute);border-color:var(--line)}
-.bp .top b{color:var(--g)}
-.bp .stub{border-radius:18px;border:1px solid var(--edge);background:linear-gradient(150deg,rgba(95,224,168,.25),rgba(255,255,255,.05));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.subnav button.on{color:var(--ink);border-bottom:2px solid var(--ink)!important}
+/* 卡片：像貼文 */
+.card,.acc,.wk{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+h2{color:var(--ink);font-size:16px}
+h2::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--ig);transform:none}
+details.fund summary h2::before{content:none}
+/* 摘要：一則貼文 */
+.bp{grid-template-columns:1fr 260px;gap:14px;background:none;box-shadow:none;overflow:visible}
+.bp .main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.bp .main b{color:var(--ink)}
+.bp .top{font-family:inherit;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:700;border-bottom:1px solid var(--line);gap:10px;justify-content:flex-start}
+.bp .top span::before{content:"✈";display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-right:8px;border:2.5px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--ig) border-box;color:#d62976;font-size:13px}
+.bp .top span{font-size:0}.bp .top span::after{content:"社群組・年度預算";font-size:14px;vertical-align:middle}
+.bp .top b{margin-left:auto;font-size:12px;color:#fff;background:var(--ig);padding:3px 10px;border-radius:999px;letter-spacing:.04em}
+.bp .stub{background:var(--ig);border:0;border-radius:16px;color:#fff;box-shadow:0 10px 28px rgba(214,41,118,.25)}
 .bp .stub::before,.bp .stub::after{display:none}
-.bp .stub .yr{color:#fff}
-.bp .route .ln i{background:var(--g)}.bp .route .ln em{color:#fff}
-.bp .barcode{opacity:.35}
-@media(max-width:700px){.bp .stub{border-top:1px solid var(--edge)}}
-/* KPI：數字條 */
-.kpi{background:var(--glass)!important;box-shadow:0 8px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12)}
-.kpi .l{color:var(--mute);font-family:inherit;letter-spacing:.04em}
-.kpi .v{background:none;box-shadow:none;padding:0;font-family:inherit;font-size:30px;color:#fff!important}
-.kpi:nth-child(3) .v{color:var(--g)!important}.kpi:nth-child(4) .v{color:var(--o)!important}
+.bp .stub .k{color:rgba(255,255,255,.85);font-family:inherit;letter-spacing:.08em}
+.bp .stub .yr{color:#fff;font-family:inherit;font-size:36px}
+.bp .rate{font-family:inherit}.bp .rate small{color:rgba(255,255,255,.85)}
+.bp .route{font-family:inherit;color:#fff}
+.bp .route .ln{background:rgba(255,255,255,.35)}.bp .route .ln i{background:#fff}.bp .route .ln em{color:#fff}
+.bp .barcode{display:none}
+@media(max-width:700px){.bp{grid-template-columns:1fr}.bp .stub{border-top:0}}
+@media(max-width:700px){.subnav{justify-content:flex-start}.subnav button{padding:12px 16px}}
+/* KPI：像個人頁的「貼文 / 粉絲 / 追蹤中」 */
+.kpis{background:#fff;border:1px solid var(--line);border-radius:16px;gap:0;padding:6px 0}
+.kpi{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;text-align:center;color:var(--ink)}
+.kpi+.kpi{border-left:1px solid var(--line)!important}
+.kpi .v{order:-1;font-family:inherit;background:none;box-shadow:none;padding:0;margin:0;font-size:26px;font-weight:800;color:var(--ink)!important}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .l{font-family:inherit;letter-spacing:0;font-size:13px;color:var(--ink);font-weight:600}
+.kpi .s{color:var(--mute);font-size:12px}
+.kpi:nth-child(3) .v{color:var(--g)!important}.kpi:nth-child(4) .v{background:var(--ig);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+@media(max-width:860px){.kpi:nth-child(3){border-left:0!important}.kpi:nth-child(n+3){border-top:1px solid var(--line)!important}}
 /* 表格 */
-th,table.tp tr:first-child th,table.tp tr:first-child th:first-child{background:rgba(255,255,255,.08)!important;color:#fff;border-bottom:1px solid var(--edge)}
-td{border-bottom:1px solid var(--line)}
-tr.grp td{background:rgba(255,255,255,.05);color:var(--g)}
-tr.total td,table.tp .tt{background:rgba(255,255,255,.09)!important}
-table.tp th:first-child{background:rgba(8,36,26,.92)!important;color:var(--mute)}
-table.tp th.cy, table.tp tr:first-child th.cy{background:rgba(242,176,122,.35)!important;color:#ffd9b8}
-table.tp td.cy,tr.cyr td{background:rgba(242,176,122,.12)!important}
-@media(max-width:700px){table tr{background:var(--glass)!important;border-color:var(--edge)}td{border-bottom-color:var(--line)}}
+th{background:#f7f7f9;color:var(--mute);border-bottom:1px solid var(--line);font-weight:600}
+table.tp tr:first-child th,table.tp tr:first-child th:first-child{background:#f7f7f9;color:var(--ink)}
+tr.grp td{background:#fafafa;color:var(--mute)}
+tr.total td{background:#fafafa;border-top:1px solid var(--line)}
+.bar,.share .sb,.pbar,.gad{background:#eff0f3;background-image:none}
+.bar i{background:var(--ig)}
+.share .sb i{background:#4f5bd5}
 .left{color:var(--g)}
-.mv{color:#ffc58f}
-.bar,.share .sb,.pbar,.gad{background:rgba(255,255,255,.12)!important;background-image:none!important}
-.bar i{background:linear-gradient(90deg,#2ea060,var(--g))}
-.share .sb i{background:var(--o)}
-.pic{background:rgba(95,224,168,.16);color:#bff3da}
-.tag{background:rgba(255,197,143,.18);color:#ffc58f}
-.donut::after{background:#0b2a1e}
-.donut .c b{color:#fff}
-.legend .ln{box-shadow:0 0 0 2px rgba(255,255,255,.25)}
-.acc details[open] summary,.acc summary:hover{background:rgba(255,255,255,.06)}
-.acc-tools{background:rgba(255,255,255,.04)}
-.wk .th{background-color:rgba(255,255,255,.08)}
-.wempty{border-color:var(--edge);color:var(--mute)}
-.gbars{border-color:var(--edge)}
-.gb span{color:#fff}
-.flow-row,.fgrp{border-color:var(--line)}
-a{color:var(--o)}
-td input.pf{background:rgba(255,255,255,.08);border-color:var(--edge);color:#fff}
-.empty{color:var(--mute)}
+.pic{background:#f2f2f5;color:var(--ink);font-weight:600}
+.pic::first-letter{color:inherit}
+.tag{background:#fdeef4;color:#d62976}
+/* 頭貼故事圈：圖例號碼 */
+.legend .ln{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d62976}
+.donut .c b{color:var(--ink)}
+/* 作品：像 IG 網格 */
+.wk{border-radius:12px}
+.wk:hover{border-color:#d62976;box-shadow:0 6px 18px rgba(214,41,118,.15)}
+.acc summary::before{color:#d62976}
+.acc details[open] summary{background:#fafafa}
+.stop{background:#fafafa}
+.subnav button:hover{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -616,8 +616,8 @@ function render(){
 
   app.innerHTML = sub + `
   ${(()=>{const r=Math.min(100,Math.round((pct(pA+aDone,tB)||0)*100));return `<div class="bp">
-    <div class="main"><div class="top"><span>BUDGET BOARDING PASS</span><b>${tA===0&&aDone===0?'BOARDING SOON':'IN FLIGHT'}</b></div>${summary}</div>
-    <div class="stub"><span class="k">FLIGHT</span><span class="yr">${year}</span>
+    <div class="main"><div class="top"><span>BUDGET BOARDING PASS</span><b>${tA===0&&aDone===0?'尚未開始':'執行中'}</b></div>${summary}</div>
+    <div class="stub"><span class="k">年度</span><span class="yr">${year}</span>
       <span class="k" style="margin-top:8px">執行進度</span><span class="rate">${r}%<small>${wan(pA+aDone)} / ${wan(tB)}</small></span>
       <div class="route"><span>編列</span><span class="ln"><i style="width:${r}%"></i><em style="left:${r}%">✈</em></span><span>結案</span></div>
       <div class="barcode"></div></div></div>`})()}
