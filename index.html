@@ -325,6 +325,7 @@ tr.total td{background:#fafafa;border-top:1px solid var(--line)}
 .acc details[open] summary{background:#fafafa}
 .stop{background:#fafafa}
 .subnav button:hover{color:var(--ink)}
+.acc-tools{background:#fafafa}
 </style>
 </head>
 <body>
@@ -567,10 +568,9 @@ function render(){
   const D = DATA[year];
   const app = document.getElementById("app");
   if(!D){ app.innerHTML='<div class="card empty">這一年的資料還沒填</div>'; return; }
-  const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='gr'?'on':''}" onclick="view='gr';render()">社群成長</button><button class="${view==='pf'?'on':''}" onclick="view='pf';render()">廣告平台</button><button class="${view==='wk'?'on':''}" onclick="view='wk';render()">作品展示</button></div>`;
+  const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='gr'?'on':''}" onclick="view='gr';render()">社群成長</button><button class="${view==='wk'||view==='pf'?'on':''}" onclick="view='wk';render()">廣告與作品</button></div>`;
   if(view==='gr'){ app.innerHTML = sub + renderGrowth(); return; }
-  if(view==='wk'){ app.innerHTML = sub + renderWorks(D); return; }
-  if(view==='pf'){ app.innerHTML = sub + renderPF(D); bindPF(D); labelTables(); return; }
+  if(view==='wk'||view==='pf'){ const [pfTop,pfDet]=renderPF(D).split('<!--SPLIT-->'); app.innerHTML = sub + pfTop + renderWorks(D) + pfDet; bindPF(D); labelTables(); return; }
 
   const pr = D.projects, ad = D.ad;
   const order = [...byStart(pr.filter(p=>!p.carry)), ...byStart(pr.filter(p=>p.carry))].map(p=>p.name);
@@ -748,15 +748,15 @@ function renderPF(D){
     <div class="ptot">${PLATFORMS.map(([k,n,c])=>`<div class="card" style="border-top-color:${c}"><div style="color:var(--mute);font-size:13px">${n}</div>
       <div style="font-size:22px;font-weight:700;margin-top:4px">${tAll?P(totals[k]/tAll):'—'}</div><div style="font-size:12px;color:var(--mute)">NT$ ${fmt(totals[k])}</div></div>`).join('')}</div>
   </div>
-  <div class="card sec">
-    <h2>各投放項目的平台分配</h2>
+  <!--SPLIT--><details class="card sec fund">
+    <summary><h2 style="display:inline">各投放項目的平台明細</h2></summary>
     <div class="sub">${year==="2026"?"來源：CaCaFly 明細（截至 12/15）。":""}</div>
     <div class="tw"><table>
       <tr><th>投放項目</th><th>金額</th>${PLATFORMS.map(([k,n])=>`<th>${n}</th>`).join('')}<th style="text-align:left">分配比例</th></tr>
       ${rows}
       <tr class="total"><td>合計</td><td>${fmt(all)}</td>${PLATFORMS.map(([k])=>`<td>${fmt(totals[k])}</td>`).join('')}<td></td></tr>
     </table></div>
-  </div>`;
+  </details>`;
 }
 function workCard(w){
   const u=w.url||"", yt=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
@@ -782,11 +782,14 @@ function budgetStrip(p){
   const hasSpentField=true;
   const r=p.budget?p.actual/p.budget:0;
   const cell=(l,v,sub,col)=>`<div style="flex:1;min-width:130px"><div style="font-size:12px;color:var(--mute)">${l}</div><div style="font-size:17px;font-weight:700;color:${col||'var(--ink)'}">${v}</div>${sub?`<div style="font-size:12px;color:var(--mute)">${sub}</div>`:''}</div>`;
-  return `<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf6e8;border:1px solid var(--line)">
+  return `<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#fafafa;border:1px solid var(--line)">
     ${cell("原始編列"+(p.carry?`（${Number(year)-1} 餘款）`:""), "NT$ "+fmt(p.budget), p.note&&/廣告/.test(p.note)?p.note:"")}
     ${cell("實際執行", "NT$ "+fmt(p.actual), p.budget?`執行率 ${P(r)}${r>1?(p.realloc?"・含其他專案挪入":"・超支"):""}`:"", r>1?(p.realloc?"#C9772F":"var(--bad)"):"var(--g)")}
     ${cell("廣告原始編列", adAmt?"NT$ "+fmt(adAmt):(p.adInside?"約 NT$ "+fmt(p.adInside):"—"), adAmt?`${ads.length} 檔${ads.some(i=>i.fromPrev)?`（含 ${Number(year)-1} CaCaFly ${wan(ads.filter(i=>i.fromPrev).reduce((s,i)=>s+i.amount,0))}）`:""}・實際執行 ${fmt(adSp)}`:(p.adInside?`含在原始編列內，約 ${wan(p.adInside)}`:(p.note&&/廣告/.test(p.note)?"含在原始編列內":"未編列")), "var(--o)")}
     ${cell("實際執行合計", "NT$ "+fmt((p.actual||0)+adSp), "專案＋廣告")}
+    ${(()=>{const t=Object.fromEntries(PLATFORMS.map(([k])=>[k,0])); ads.forEach(i=>{const pf=pfGet(i.fromPrev?String(Number(year)-1):year,i); PLATFORMS.forEach(([k])=>t[k]+=Number(pf[k])||0)}); const tt=PLATFORMS.reduce((a,[k])=>a+t[k],0); if(!tt) return '';
+      return `<div style="flex-basis:100%"><div style="font-size:12px;color:var(--mute);margin-bottom:5px">廣告平台分配</div><div class="pbar" style="height:12px;max-width:none">${PLATFORMS.map(([k,,c])=>t[k]?`<i style="width:${t[k]/tt*100}%;background:${c}"></i>`:'').join('')}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:5px">${PLATFORMS.filter(([k])=>t[k]).map(([k,n,c])=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${c};margin-right:4px"></i>${n} ${wan(t[k])}（${Math.round(t[k]/tt*100)}%）</span>`).join('')}</div></div>`})()}
   </div>`;
 }
 function renderStops(p){
@@ -810,8 +813,8 @@ function renderStops(p){
 }
 function renderWorks(D){
   const total=D.projects.reduce((s,p)=>s+(p.works||[]).length,0);
-  return `<div class="card"><h2>${year} 作品展示</h2>
-    <div class="sub">共 ${total} 件</div></div>`+
+  return `<div class="card sec"><h2>${year} 作品展示</h2>
+    <div class="sub" style="margin:0">共 ${total} 件・每個專案下方有製作與廣告金額、廣告平台分配</div></div>`+
   D.projects.map(p=>`<div class="card wproj"><div class="hd"><h2 style="margin:0">${esc(p.name)}</h2>
       ${(p.pic||[]).map(x=>`<span class="pic" style="margin:0">👤 ${esc(x)}</span>`).join('')}
       <span style="margin-left:auto;font-size:12px;color:var(--mute)">${p.stops?`已放 ${p.stops.filter(st=>(p.works||[]).some(w=>w.stop===st)).length} / ${p.stops.length}・`:""}${(p.works||[]).length} 件</span></div>
