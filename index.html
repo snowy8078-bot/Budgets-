@@ -183,6 +183,21 @@ details.fund[open] summary::before{content:"▾ "}
   .legend{min-width:0}
 }
 @media(max-width:380px){ .kpis,.ptot{grid-template-columns:1fr} }
+
+/* 手機：專案表轉置（列＝項目、欄＝專案，可左右滑） */
+.tmob{display:none}
+@media(max-width:700px){
+  .tdesk{display:none}
+  .tmob{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.tp{min-width:max-content;border-collapse:separate;border-spacing:0}
+  table.tp tr, table.tp tr:first-child{display:table-row;border:0;padding:0;margin:0;background:none}
+  table.tp th, table.tp td{display:table-cell;padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:14px}
+  table.tp td::before{content:none}
+  table.tp tr:first-child th{background:#f6efdc;color:var(--dg);font-weight:700;text-align:right}
+  table.tp th:first-child{position:sticky;left:0;z-index:1;background:#fff;text-align:left;color:var(--mute);font-size:13px;box-shadow:2px 0 4px rgba(0,0,0,.04)}
+  table.tp tr:first-child th:first-child{background:#f6efdc}
+  table.tp .tt{background:#fbf6e8;font-weight:700}
+}
 </style>
 </head>
 <body>
@@ -381,6 +396,23 @@ function renderGrowth(){
   <div class="card sec"><h2>重點</h2><ul class="gul">${G.notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
   <div class="hint sec">※ 來源：2026 Q2、Q3 季報（台灣帳號）。Q1 為回推、FB Q3 粉絲與 Q4 待補；專案內含廣告為約略數。</div>`;
 }
+const shortName = n => n.replace('讓我伴你飛','伴飛').replace('長榮小小空服營','小空服').replace(' 航點專案','')
+  .replace(/20\d\d ?聖誕節＆20\d\d ?農曆新年/,'聖誕＆新年').replace('＋新 IFE＋網路服務','').replace('2027 節慶月曆拍攝','節慶月曆').replace('Spotlight City Taiwan','SC Taiwan');
+function transposed(pr, pB, pA, prev){
+  const list=[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)];
+  const col=p=>{ const d=p.budget-p.actual, r=p.budget?p.actual/p.budget:0; return {
+    h:`${p.carry?'↻ ':''}${esc(shortName(p.name))}`, pic:(p.pic||[]).join('、'),
+    b:wan(p.budget), a:wan(p.actual), l:d<0?`<span class="${p.realloc?'mv':'over'}">${p.realloc?'挪入':'超支'} ${wan(-d)}</span>`:`<span class="left">${wan(d)}</span>`,
+    r:`<span class="${r>1?(p.realloc?'mv':'over'):''}">${P(r)}</span>` }; };
+  const C=list.map(col);
+  const tot={h:'合計',pic:'',b:wan(pB),a:wan(pA),l:`<span class="left">${wan(pB-pA)}</span>`,r:P(pB?pA/pB:0)};
+  const all=[...C,tot];
+  const row=(lbl,k)=>`<tr><th>${lbl}</th>${all.map((c,i)=>`<td class="${i===all.length-1?'tt':''}">${c[k]}</td>`).join('')}</tr>`;
+  return `<div class="tw tmob"><table class="tp">
+    <tr><th></th>${all.map((c,i)=>`<th class="${i===all.length-1?'tt':''}">${c.h}</th>`).join('')}</tr>
+    ${row('PIC','pic')}${row('原始編列','b')}${row('實際執行','a')}${row('剩餘','l')}${row('執行率','r')}
+  </table></div>${list.some(p=>p.carry)?`<div class="hint" style="margin-top:6px">↻＝用 ${prev} 餘款製作</div>`:''}`;
+}
 function render(){
   nav();
   const D = DATA[year];
@@ -473,7 +505,8 @@ function render(){
   <div class="card sec">
     <h2>專案預算執行</h2>
     
-    <div class="tw"><table>
+    ${transposed(pr, pB, pA, prev)}
+    <div class="tw tdesk"><table>
       <tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th class="barcell">執行率</th><th>${pA>0?"花費占比":"預算占比"}</th></tr>
       ${[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)].map((p,i,arr)=>{ const d=p.budget-p.actual, r=pct(p.actual,p.budget);
         const grp = carryPj && (i===0 || (p.carry && !arr[i-1].carry)) ? `<tr class="grp"><td colspan="6">${p.carry?`↻ 使用 ${prev} 餘款製作（不計入 ${year} 年度預算）`:`${year} 年度預算專案`}</td></tr>` : '';
