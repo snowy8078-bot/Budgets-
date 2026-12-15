@@ -568,7 +568,7 @@ function render(){
   const D = DATA[year];
   const app = document.getElementById("app");
   if(!D){ app.innerHTML='<div class="card empty">這一年的資料還沒填</div>'; return; }
-  const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='gr'?'on':''}" onclick="view='gr';render()">社群成長</button><button class="${view==='wk'||view==='pf'?'on':''}" onclick="view='wk';render()">廣告與作品</button></div>`;
+  const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='gr'?'on':''}" onclick="view='gr';render()">社群成長</button><button class="${view==='wk'||view==='pf'?'on':''}" onclick="view='wk';render()">廣告費與成品</button></div>`;
   if(view==='gr'){ app.innerHTML = sub + renderGrowth(); return; }
   if(view==='wk'||view==='pf'){ const [pfTop,pfDet]=renderPF(D).split('<!--SPLIT-->'); app.innerHTML = sub + pfTop + renderWorks(D) + pfDet; bindPF(D); labelTables(); return; }
 
