@@ -467,15 +467,15 @@ function budgetStrip(p){
   const r=p.budget?p.actual/p.budget:0;
   const cell=(l,v,sub,col)=>`<div style="flex:1;min-width:130px"><div style="font-size:12px;color:var(--mute)">${l}</div><div style="font-size:17px;font-weight:700;color:${col||'var(--ink)'}">${v}</div>${sub?`<div style="font-size:12px;color:var(--mute)">${sub}</div>`:''}</div>`;
   return `<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf6e8;border:1px solid var(--line)">
-    ${cell("製作預算"+(p.carry?`（${Number(year)-1} 餘款）`:""), "NT$ "+fmt(p.budget), p.note&&/廣告/.test(p.note)?p.note:"")}
-    ${cell("製作實際", "NT$ "+fmt(p.actual), p.budget?`執行率 ${P(r)}${r>1?"・超支":""}`:"", r>1?"var(--bad)":"var(--g)")}
-    ${cell("廣告"+(hasSpentField?"分配":""), adAmt?"NT$ "+fmt(adAmt):"—", adAmt?`${ads.length} 檔${ads.some(i=>i.fromPrev)?`（含 ${Number(year)-1} CaCaFly ${wan(ads.filter(i=>i.fromPrev).reduce((s,i)=>s+i.amount,0))}）`:""}${hasSpentField?`・已投放 ${fmt(adSp)}`:""}`:(p.note&&/廣告/.test(p.note)?"含在製作預算內":"未編列"), "var(--o)")}
-    ${cell("合計投入", "NT$ "+fmt((p.actual||0)+(hasSpentField?adSp:adAmt)), "製作實際＋廣告"+(hasSpentField?"已投放":""))}
+    ${cell("原始編列"+(p.carry?`（${Number(year)-1} 餘款）`:""), "NT$ "+fmt(p.budget), p.note&&/廣告/.test(p.note)?p.note:"")}
+    ${cell("實際執行", "NT$ "+fmt(p.actual), p.budget?`執行率 ${P(r)}${r>1?"・超支":""}`:"", r>1?"var(--bad)":"var(--g)")}
+    ${cell("廣告"+(hasSpentField?"分配":""), adAmt?"NT$ "+fmt(adAmt):"—", adAmt?`${ads.length} 檔${ads.some(i=>i.fromPrev)?`（含 ${Number(year)-1} CaCaFly ${wan(ads.filter(i=>i.fromPrev).reduce((s,i)=>s+i.amount,0))}）`:""}${hasSpentField?`・已投放 ${fmt(adSp)}`:""}`:(p.note&&/廣告/.test(p.note)?"含在原始編列內":"未編列"), "var(--o)")}
+    ${cell("合計投入", "NT$ "+fmt((p.actual||0)+(hasSpentField?adSp:adAmt)), "實際執行＋廣告"+(hasSpentField?"已投放":""))}
   </div>`;
 }
 function renderStops(p){
   const ws=p.works||[], other=ws.filter(w=>!p.stops.includes(w.stop));
-  if(p.stops.length>3){   // 航點多 → 風琴夾
+  if(p.stops.length>0){   // 全部用風琴夾
     return `<div class="acc">${p.stops.map(st=>{const list=ws.filter(w=>w.stop===st), sa=stopAds(p,st);
       return `<details${list.length?'':' class="nowk"'}><summary>
           <span class="t">${p.vendor?'📍 ':''}${esc(st)}</span>
