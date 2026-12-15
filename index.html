@@ -137,6 +137,8 @@ details.fund[open] summary::before{content:"▾ "}
 .gad{height:10px;background:#efe9da;border-radius:5px;overflow:hidden}.gad i{display:block;height:100%;background:var(--o)}
 .gl{text-align:center;font-size:13px}.gl span{color:var(--mute);font-size:12px}
 .gul{margin:0;padding-left:20px;line-height:1.9}
+.donut .dn{position:absolute;transform:translate(-50%,-50%);z-index:2;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.legend .ln{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;text-shadow:0 1px 1px rgba(0,0,0,.3)}
 .empty{padding:60px;text-align:center;color:var(--mute)}
 
 /* ===================== RWD：手機 / 平板 ===================== */
@@ -215,6 +217,7 @@ details.fund[open] summary::before{content:"▾ "}
    carry＝使用前一年餘款的專案（不算進當年度預算，另外標示）
    廣告 items：carry:true＝用前一年廣告餘款；amount＝分配金額、spent＝實際投放（沒寫 spent 就當作全數已投放）
    adInside＝專案預算內含的廣告費（約略，不在 CaCaFly 內）
+   start＝開始月份（用來排時序編號；2027-99＝時間未定，排最後）
    realloc:true＝多出來的錢是從其他專案挪入（不算超支）；memo＝備註
    pic＝負責人，可填多位，例如 pic:["怡廷","Y"]
    works＝作品連結，例如 works:[{title:"正式版影片",url:"https://youtu.be/xxxx"}]
@@ -227,11 +230,11 @@ details.fund[open] summary::before{content:"▾ "}
 const DATA = {
   "2026": {
     projects: [
-      { name:"讓我伴你飛", adInside:400000, pic:["Yoyo"], stops:["走過四年的溫柔航線","結案成果影片"], works:[{title:"慢飛天使早療關注支持計畫｜走過四年的溫柔航線",url:"https://youtu.be/1oxNaQ8E9Mw",stop:"走過四年的溫柔航線"},{title:"慢飛天使早療關注支持計畫｜成果影片",url:"https://youtu.be/TPGeOAno0vY",stop:"結案成果影片"}], note:"含廣告費", budget:6500000, actual:3595000 },
-      { name:"長榮小小空服營", adInside:300000, pic:["Abbie"], stops:["聯萌總動員","如果有一天，我真的成為空服員？","孩子眼中的體驗，也是家長眼中的成長"], works:[{title:"2026長榮小小空服員｜聯萌總動員",url:"https://youtube.com/shorts/pg0Io9-buHA",stop:"聯萌總動員"},{title:"如果有一天，我真的成為空服員？",url:"https://youtube.com/shorts/1XKD1wnllkc",stop:"如果有一天，我真的成為空服員？"},{title:"孩子眼中的體驗，也是家長眼中的成長",url:"https://youtube.com/shorts/L1Aa8nnJEPQ",stop:"孩子眼中的體驗，也是家長眼中的成長"}], note:"含廣告費", budget:4000000, actual:3070000 },
-      { name:"EVA Journey 航點專案", pic:["Hower"], stops:["新加坡","阿姆斯特丹","米蘭","華盛頓","布里斯本","維也納","柬埔寨","菲律賓"], works:[{title:"Reels｜Fly with EVA Air - Washington, D.C.",url:"https://youtube.com/shorts/1e1Ev91mmHE",stop:"華盛頓"},{title:"Reels｜Ben\u2019s Chili Bowl | Washington, D.C.",url:"https://youtube.com/shorts/GsdbwXzGqEo",stop:"華盛頓"},{title:"Reels｜Georgetown | Washington, D.C.",url:"https://youtube.com/shorts/7A7c4Rl4mn0",stop:"華盛頓"},{title:"Reels｜The People\u2019s House | Washington, D.C.",url:"https://youtube.com/shorts/e1-s7Hn_Yng",stop:"華盛頓"},{title:"Reels｜Fly with EVA Air - Brisbane",url:"https://youtube.com/shorts/ksXCGBYz4gU",stop:"布里斯本"},{title:"Reels｜澳洲萌友見面會！Meet Australia\u2019s Cutest Locals",url:"https://youtube.com/shorts/c6aAUMESgzA",stop:"布里斯本"},{title:"Reels｜布里斯本最美視角！Brisbane\u2019s Best Skyline",url:"https://youtube.com/shorts/NF8v8Xk-UsI",stop:"布里斯本"},{title:"Reels｜布里斯本的春天是紫色的！Brisbane in Bloom",url:"https://youtube.com/shorts/N2SyFoXTaP4",stop:"布里斯本"},{title:"Reels｜Fly with EVA Air - Amsterdam",url:"https://youtube.com/shorts/dk9tjY3oCQs",stop:"阿姆斯特丹"},{title:"Reels｜Fly with EVA Air - Singapore",url:"https://youtube.com/shorts/FymA7wQdJC0",stop:"新加坡"},{title:"Reels｜Fly with EVA Air - Milan",url:"https://youtube.com/shorts/h4EMVxNgoTg",stop:"米蘭"}], vendor:"Edison", note:"新加坡、阿姆斯特丹、米蘭、華盛頓、布里斯本、維也納、柬埔寨、菲律賓", budget:1000000, actual:1000000, memo:"帳面 1,053,650，含稅／未稅待與 Edison 確認，暫以 100 萬（未稅）計" },
-      { name:"Spotlight City 航點專案", pic:["Hower"], stops:["越南"], works:[{title:"Spotlight City Ep3 - Ho Chi Minh City",url:"https://youtu.be/A66Z9jmu-wI",stop:"越南"},{title:"Reels｜Fly with EVA Air - Ho Chi Minh City",url:"https://youtube.com/shorts/9YQxi0_OJwI",stop:"越南"},{title:"Reels｜Spotlight City | Ho Chi Minh City",url:"https://youtube.com/shorts/SHccEpYxQN0",stop:"越南"}], vendor:"探索星球", note:"越南＋飛行學校（飛行學校未執行）", budget:1800000, actual:651000 },
-      { name:"2026 聖誕節＆2027 農曆新年", pic:["Christy"], stops:["聖誕節","農曆新年"], works:[{title:"正片｜2026 聖誕影片《Believe》Where you believe, magic happens.",url:"https://youtu.be/xoma9uMRZp8",stop:"聖誕節"},{title:"Reels｜機上獨家搶先看！聖誕影片《Believe》12.14 上線",url:"https://youtube.com/shorts/PSV4xkQMZyg",stop:"聖誕節"},{title:"Reels｜有我們在，你只管做夢｜聖誕影片《Believe》",url:"https://youtube.com/shorts/fa83C80Ta4k",stop:"聖誕節"},{title:"Reels｜美好，總在值得相信的地方發生｜《Believe》",url:"https://youtube.com/shorts/VWnAiqBrJNU",stop:"聖誕節"}], budget:1500000, actual:2850600, realloc:true },
+      { name:"讓我伴你飛", start:"2026-04", adInside:400000, pic:["Yoyo"], stops:["走過四年的溫柔航線","結案成果影片"], works:[{title:"慢飛天使早療關注支持計畫｜走過四年的溫柔航線",url:"https://youtu.be/1oxNaQ8E9Mw",stop:"走過四年的溫柔航線"},{title:"慢飛天使早療關注支持計畫｜成果影片",url:"https://youtu.be/TPGeOAno0vY",stop:"結案成果影片"}], note:"含廣告費", budget:6500000, actual:3595000 },
+      { name:"長榮小小空服營", start:"2026-08", adInside:300000, pic:["Abbie"], stops:["聯萌總動員","如果有一天，我真的成為空服員？","孩子眼中的體驗，也是家長眼中的成長"], works:[{title:"2026長榮小小空服員｜聯萌總動員",url:"https://youtube.com/shorts/pg0Io9-buHA",stop:"聯萌總動員"},{title:"如果有一天，我真的成為空服員？",url:"https://youtube.com/shorts/1XKD1wnllkc",stop:"如果有一天，我真的成為空服員？"},{title:"孩子眼中的體驗，也是家長眼中的成長",url:"https://youtube.com/shorts/L1Aa8nnJEPQ",stop:"孩子眼中的體驗，也是家長眼中的成長"}], note:"含廣告費", budget:4000000, actual:3070000 },
+      { name:"EVA Journey 航點專案", start:"2026-05", pic:["Hower"], stops:["新加坡","阿姆斯特丹","米蘭","華盛頓","布里斯本","維也納","柬埔寨","菲律賓"], works:[{title:"Reels｜Fly with EVA Air - Washington, D.C.",url:"https://youtube.com/shorts/1e1Ev91mmHE",stop:"華盛頓"},{title:"Reels｜Ben\u2019s Chili Bowl | Washington, D.C.",url:"https://youtube.com/shorts/GsdbwXzGqEo",stop:"華盛頓"},{title:"Reels｜Georgetown | Washington, D.C.",url:"https://youtube.com/shorts/7A7c4Rl4mn0",stop:"華盛頓"},{title:"Reels｜The People\u2019s House | Washington, D.C.",url:"https://youtube.com/shorts/e1-s7Hn_Yng",stop:"華盛頓"},{title:"Reels｜Fly with EVA Air - Brisbane",url:"https://youtube.com/shorts/ksXCGBYz4gU",stop:"布里斯本"},{title:"Reels｜澳洲萌友見面會！Meet Australia\u2019s Cutest Locals",url:"https://youtube.com/shorts/c6aAUMESgzA",stop:"布里斯本"},{title:"Reels｜布里斯本最美視角！Brisbane\u2019s Best Skyline",url:"https://youtube.com/shorts/NF8v8Xk-UsI",stop:"布里斯本"},{title:"Reels｜布里斯本的春天是紫色的！Brisbane in Bloom",url:"https://youtube.com/shorts/N2SyFoXTaP4",stop:"布里斯本"},{title:"Reels｜Fly with EVA Air - Amsterdam",url:"https://youtube.com/shorts/dk9tjY3oCQs",stop:"阿姆斯特丹"},{title:"Reels｜Fly with EVA Air - Singapore",url:"https://youtube.com/shorts/FymA7wQdJC0",stop:"新加坡"},{title:"Reels｜Fly with EVA Air - Milan",url:"https://youtube.com/shorts/h4EMVxNgoTg",stop:"米蘭"}], vendor:"Edison", note:"新加坡、阿姆斯特丹、米蘭、華盛頓、布里斯本、維也納、柬埔寨、菲律賓", budget:1000000, actual:1000000, memo:"帳面 1,053,650，含稅／未稅待與 Edison 確認，暫以 100 萬（未稅）計" },
+      { name:"Spotlight City 航點專案", start:"2026-09", pic:["Hower"], stops:["越南"], works:[{title:"Spotlight City Ep3 - Ho Chi Minh City",url:"https://youtu.be/A66Z9jmu-wI",stop:"越南"},{title:"Reels｜Fly with EVA Air - Ho Chi Minh City",url:"https://youtube.com/shorts/9YQxi0_OJwI",stop:"越南"},{title:"Reels｜Spotlight City | Ho Chi Minh City",url:"https://youtube.com/shorts/SHccEpYxQN0",stop:"越南"}], vendor:"探索星球", note:"越南＋飛行學校（飛行學校未執行）", budget:1800000, actual:651000 },
+      { name:"2026 聖誕節＆2027 農曆新年", start:"2026-12", pic:["Christy"], stops:["聖誕節","農曆新年"], works:[{title:"正片｜2026 聖誕影片《Believe》Where you believe, magic happens.",url:"https://youtu.be/xoma9uMRZp8",stop:"聖誕節"},{title:"Reels｜機上獨家搶先看！聖誕影片《Believe》12.14 上線",url:"https://youtube.com/shorts/PSV4xkQMZyg",stop:"聖誕節"},{title:"Reels｜有我們在，你只管做夢｜聖誕影片《Believe》",url:"https://youtube.com/shorts/fa83C80Ta4k",stop:"聖誕節"},{title:"Reels｜美好，總在值得相信的地方發生｜《Believe》",url:"https://youtube.com/shorts/VWnAiqBrJNU",stop:"聖誕節"}], budget:1500000, actual:2850600, realloc:true },
     ],
     ad: {
       title:"CaCaFly 廣告預算",
@@ -272,17 +275,17 @@ const DATA = {
   },
   "2027": {
     projects: [
-      { name:"讓我伴你飛", pic:["Yoyo"], note:"含廣告費", budget:3600000, actual:0, works:[] },
-      { name:"長榮小小空服營", pic:["Yoyo"], note:"含廣告費", budget:1500000, actual:0, works:[] },
-      { name:"2027 聖誕節＆2028 農曆新年", pic:["Hower"], budget:2000000, actual:0, works:[] },
-      { name:"節目", isNew:true, pic:["Christy"], note:"航空知識競賽節目", budget:5000000, actual:0, works:[] },
-      { name:"777 改艙＋新 IFE＋網路服務", isNew:true, pic:["Abbie"], budget:1500000, actual:0, works:[] },
-      { name:"A350 新機導入", isNew:true, pic:["Hower"], budget:1000000, actual:0, works:[] },
+      { name:"讓我伴你飛", start:"2027-04", pic:["Yoyo"], note:"含廣告費", budget:3600000, actual:0, works:[] },
+      { name:"長榮小小空服營", start:"2027-06", pic:["Yoyo"], note:"含廣告費", budget:1500000, actual:0, works:[] },
+      { name:"2027 聖誕節＆2028 農曆新年", start:"2027-12", pic:["Hower"], budget:2000000, actual:0, works:[] },
+      { name:"節目", start:"2027-06", isNew:true, pic:["Christy"], note:"航空知識競賽節目", budget:5000000, actual:0, works:[] },
+      { name:"777 改艙＋新 IFE＋網路服務", start:"2027-99", isNew:true, pic:["Abbie"], budget:1500000, actual:0, works:[] },
+      { name:"A350 新機導入", start:"2027-99", isNew:true, pic:["Hower"], budget:1000000, actual:0, works:[] },
       // ↓ 使用 2026 餘款製作（carry:true，不算進 2027 年度預算）
-      { name:"A350 模擬機", carry:true, pic:["Yoyo"], budget:548500, actual:0, works:[] },
-      { name:"2027 節慶月曆拍攝", carry:true, pic:["Christy"], budget:1000000, actual:0, works:[] },
-      { name:"Spotlight City Taiwan", carry:true, pic:["Abbie"], budget:1000000, actual:0, works:[] },
-      { name:"飛行學校", carry:true, pic:["Abbie"], budget:1000000, actual:0, works:[] },
+      { name:"A350 模擬機", start:"2027-01", carry:true, pic:["Yoyo"], budget:548500, actual:0, works:[] },
+      { name:"2027 節慶月曆拍攝", start:"2027-01", carry:true, pic:["Christy"], budget:1000000, actual:0, works:[] },
+      { name:"Spotlight City Taiwan", start:"2027-02", carry:true, pic:["Abbie"], budget:1000000, actual:0, works:[] },
+      { name:"飛行學校", start:"2027-04", carry:true, pic:["Abbie"], budget:1000000, actual:0, works:[] },
     ],
     ad: {
       title:"廣告預算",
@@ -327,15 +330,20 @@ function execBar(r, mv){
           <div class="pct ${r>1?(mv?'mv':'over'):''}">${P(r)}</div></div>`;
 }
 function shareBar(v, o){ return `<div class="share ${o?'o':''}"><div class="sb"><i style="width:${v*100}%"></i></div>${P(v)}</div>`; }
-function donut(items, total, center, sub, restLbl="尚未使用"){
+function donut(items, total, center, sub, restLbl="尚未使用", numbered=true){
   let acc=0;
-  const col=(it,i)=>it.c||PAL[i%PAL.length];
+  const col=(it,i)=>it.c||PAL[((typeof it.no==="number"?it.no:i+1)-1)%PAL.length];
   const stops = items.map((it,i)=>{ const a=acc/total*360; acc+=it.v; return `${col(it,i)} ${a}deg ${acc/total*360}deg`; }).join(",");
+  let a2=0;
+  const labels = numbered ? items.map((it,i)=>{ const st=a2; a2+=it.v; if(it.v/total<0.035) return ''; const mid=(st+it.v/2)/total*2*Math.PI;
+      const x=50+40.5*Math.sin(mid), y=50-40.5*Math.cos(mid);
+      return `<span class="dn" style="left:${x}%;top:${y}%">${it.no??i+1}</span>`; }).join('') : '';
   return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops}${acc<total?`,#efe9da ${acc/total*360}deg 360deg`:''})">
-    <div class="c"><b>${center}</b><span>${sub}</span></div></div>
-    <div class="legend">${items.map((it,i)=>`<div><i style="background:${col(it,i)}"></i>${esc(it.l)}<span>${wan(it.v)}｜${P(it.v/total)}</span></div>`).join("")}
-    ${acc<total?`<div><i style="background:#efe9da"></i>${restLbl}<span>${wan(total-acc)}｜${P((total-acc)/total)}</span></div>`:''}</div></div>`;
+    ${labels}<div class="c"><b>${center}</b><span>${sub}</span></div></div>
+    <div class="legend">${items.map((it,i)=>`<div>${numbered?`<b class="ln" style="background:${col(it,i)}">${it.no??i+1}</b>`:`<i style="background:${col(it,i)}"></i>`}${esc(it.l)}<span>${wan(it.v)}｜${P(it.v/total)}</span></div>`).join("")}
+    ${acc<total?`<div>${numbered?'<b class="ln" style="background:#efe9da;color:#6f6b5e">–</b>':'<i style="background:#efe9da"></i>'}${restLbl}<span>${wan(total-acc)}｜${P((total-acc)/total)}</span></div>`:''}</div></div>`;
 }
+const byStart = arr => [...arr].sort((a,b)=>(a.start||'9999').localeCompare(b.start||'9999'));
 
 function labelTables(){
   document.querySelectorAll("table").forEach(t=>{
@@ -439,6 +447,8 @@ function render(){
   if(view==='pf'){ app.innerHTML = sub + renderPF(D); bindPF(D); labelTables(); return; }
 
   const pr = D.projects, ad = D.ad;
+  const order = [...byStart(pr.filter(p=>!p.carry)), ...byStart(pr.filter(p=>p.carry))].map(p=>p.name);
+  const noOf = n => { const i=order.indexOf(n); return i<0?null:i+1; };
   const pB = pr.reduce((s,p)=>s+p.budget,0), pA = pr.reduce((s,p)=>s+p.actual,0);
   const aB = ad.sources.reduce((s,x)=>s+x[1],0);
   const aAlloc = ad.items.reduce((s,x)=>s+x.amount,0);
@@ -567,13 +577,19 @@ function render(){
       ${(()=>{ const ann=pr.filter(p=>!p.carry), car=pr.filter(p=>p.carry);
         const useA = pA>0, f = p=>useA?p.actual:p.budget;
         const tot = ann.reduce((s,p)=>s+f(p),0);
-        let h = donut(ann.map(p=>({l:p.name,v:f(p)})), tot, wan(tot), carryPj?`${year} 年度專案${useA?"實際花費":"預算"}`:(useA?"專案實際花費":"預算分配（尚未執行）"));
+        let h = donut(byStart(ann).map(p=>({l:p.name,v:f(p),no:noOf(p.name)})), tot, wan(tot), carryPj?`${year} 年度專案${useA?"實際花費":"預算"}`:(useA?"專案實際花費":"預算分配（尚未執行）"));
         if(car.length) h += `<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:#fdf1e6;border:1px dashed #F2B07A;font-size:13px;line-height:1.8">
           <b style="color:#C9772F">↻ 另有 ${prev} 餘款製作 ${wan(car.reduce((s,p)=>s+f(p),0))}（不計入上圖）</b><br>
-          ${car.map(p=>`${esc(p.name)} ${wan(f(p))}`).join("、")}</div>`;
+          ${byStart(car).map(p=>`${esc(p.name)} ${wan(f(p))}`).join("、")}</div>`;
         return h; })()}</div>
     <div class="card"><h2>廣告預算分布</h2>
-      ${donut([...ad.items.map(i=>({l:i.name+(i.carry?`（${prev} 餘款）`:""),v:i.amount})), ...(outAd?[{l:`留給 ${Number(year)+1}`,v:outAd,c:"#F2B07A"}]:[])], aB, wan(aAlloc), "已分給專案 / 共 "+wan(aB), "剩餘")}</div>
+      ${donut((()=>{ const g={}, seq=[];
+        ad.items.forEach(i=>{ const k=i.proj||i.name; if(!(k in g)){g[k]=0;seq.push(k);} g[k]+=i.amount; });
+        let extra=order.length;
+        const arr=seq.map(k=>({l:k+(order.includes(k)?"":`（${Number(year)+1} 執行）`),v:g[k],no:noOf(k)??++extra}));
+        arr.sort((x,y)=>x.no-y.no);
+        if(outAd) arr.push({l:`留給 ${Number(year)+1}`,v:outAd,c:"#F2B07A",no:"→"});
+        return arr; })(), aB, wan(aAlloc), "已分給專案 / 共 "+wan(aB), "剩餘")}</div>
   </div>`;
   labelTables();
 }
