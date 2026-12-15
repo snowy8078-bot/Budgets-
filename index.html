@@ -249,11 +249,10 @@ const DATA = {
     adQ:[0,30,135],                    // CaCaFly 廣告實際執行（萬，依走期起始月歸季）
     adIn:[0,40,30],                    // 專案內含廣告（萬，約略）：伴飛約 40 萬暫列 Q2、小空服約 30 萬列 Q3
     notes:[
-      "Q1 互動高：農曆新年檔期帶動；Q2 檔期結束後 FB、IG 互動同步回落約 4 成",
-      "Q3 互動回升：FB +80%（文末有禮抽獎貼文約占 27%，發文 62→93 篇）、IG +15%",
-      "FB 瀏覽 +84%，但瀏覽人數只多 1%，平均每人看 8.8 次（Q2 4.8 次）→ FB 廣告多半重複推給同一群人",
-      "IG 瀏覽 +158%，瀏覽人數 +64% → IG 廣告有觸及到新的人，粉絲也跟著成長",
-      "IG Reels 占瀏覽 89%、互動 72%；機長亂流知識 Reel 單則帶進 411 位新追蹤，比瀏覽 150 萬的胡志明影片還多",
+      "Q1 互動高是農曆新年檔期帶動",
+      "FB 瀏覽 +84%，但瀏覽人數只 +1% → 廣告重複推給同一群人",
+      "IG 瀏覽人數 +64%、粉絲 +5% → IG 廣告有帶來新的人",
+      "Reels 帶粉最有效：機長亂流 Reel 單則 +411 位追蹤",
     ]
   },
   "2027": {
@@ -345,7 +344,7 @@ function flowChart(D){
       <div class="fnum"><b>${wan(p.actual+r.aA)}</b> / ${wan(B)}<br><span style="color:var(--mute)">${B?P((p.actual+r.aA)/B):""}${over&&p.realloc?`・含挪入 ${wan(p.actual-p.budget)}`:''}</span></div></div>`; };
   const ann=rows.filter(r=>!r.p.carry), car=rows.filter(r=>r.p.carry);
   return `<div class="card sec"><h2>錢花在哪</h2>
-    <div class="sub">虛線框＝原始編列（專案＋廣告），實心＝實際執行。框越滿代表用得越多。</div>
+    
     <div class="keys" style="margin:6px 0 4px"><span><i style="background:var(--g)"></i>專案</span><span><i style="background:var(--o)"></i>廣告</span><span><i style="background:#F2B07A"></i>其他專案挪入</span><span><i style="border:2px dashed #b9c3c8;background:#f6f1e6"></i>原始編列</span></div>
     ${car.length?`<div class="fgrp">${year} 年度預算專案</div>`:''}${ann.map(row).join('')}
     ${car.length?`<div class="fgrp">↻ 用 ${prev} 餘款製作</div>${car.map(row).join('')}`:''}
@@ -358,7 +357,7 @@ function renderGrowth(){
   const w=v=>v==null?"待補":(v>=10000?(v/10000).toLocaleString("zh-TW",{minimumFractionDigits:1,maximumFractionDigits:1})+" 萬":v.toLocaleString("zh-TW"));
   const ch=(a,b)=>a==null||b==null?"":((a-b)/b*100>=0?"+":"")+((a-b)/b*100).toFixed(0)+"%";
   const grp=(title,sub,A,B,la,lb,ca,cb)=>{ const mx=Math.max(...A.filter(Boolean),...B.filter(Boolean)), mxAd=Math.max(...G.adQ.map((v,i)=>v+(G.adIn[i]||0)),1);
-    return `<div class="card sec"><h2>${title}</h2><div class="sub">${sub}</div>
+    return `<div class="card sec"><h2>${title}</h2>
     <div class="keys" style="margin:6px 0 10px"><span><i style="background:${ca}"></i>${la}</span><span><i style="background:${cb}"></i>${lb}</span><span><i style="background:var(--o)"></i>CaCaFly 廣告</span><span><i style="background:#F2B07A"></i>專案內含廣告</span></div>
     <div class="gwrap">${q.map((qq,i)=>`<div class="gq"><div class="gbars">
         <div class="gb" style="height:${(A[i]||0)/mx*100}%;background:${ca}"><span>${A[i]==null?"—":w(A[i])}</span></div>
@@ -379,18 +378,15 @@ function renderGrowth(){
   </div>
   ${grp("每季互動 vs 廣告","柱子＝當季互動次數；下方細條＝當季廣告（CaCaFly＋專案內含）",G.fbEng,G.igEng,"FB 互動","IG 互動","#1877F2","#D62976")}
   ${grp("每季瀏覽 vs 廣告","柱子＝當季瀏覽次數（Q1 無資料）",G.fbView,G.igView,"FB 瀏覽","IG 瀏覽","#1877F2","#D62976")}
-  <div class="card sec"><h2>怎麼解讀</h2><ul class="gul">${G.notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
-  <div class="hint sec" style="line-height:1.8">
-    ※ 資料來源：2026 Q2、Q3 全球社群季報（台灣帳號）。Q1 數字由 Q2 季報的季變動率回推，可能有小數誤差；FB 粉絲 Q3 數字待補；Q4 待 2027/1 季報。<br>
-    ※ 專案內含廣告為約略數字：伴飛約 40 萬（月份待確認，暫列 Q2）、小空服約 30 萬（列 Q3）。<br>※ 有找到 Q3 FB 粉絲數或 Q4 數字，給我就能補上。
-  </div>`;
+  <div class="card sec"><h2>重點</h2><ul class="gul">${G.notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+  <div class="hint sec">※ 來源：2026 Q2、Q3 季報（台灣帳號）。Q1 為回推、FB Q3 粉絲與 Q4 待補；專案內含廣告為約略數。</div>`;
 }
 function render(){
   nav();
   const D = DATA[year];
   const app = document.getElementById("app");
   if(!D){ app.innerHTML='<div class="card empty">這一年的資料還沒填</div>'; return; }
-  const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='pf'?'on':''}" onclick="view='pf';render()">廣告平台分布</button><button class="${view==='wk'?'on':''}" onclick="view='wk';render()">作品展示</button><button class="${view==='gr'?'on':''}" onclick="view='gr';render()">社群成長</button></div>`;
+  const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='gr'?'on':''}" onclick="view='gr';render()">社群成長</button><button class="${view==='pf'?'on':''}" onclick="view='pf';render()">廣告平台</button><button class="${view==='wk'?'on':''}" onclick="view='wk';render()">作品展示</button></div>`;
   if(view==='gr'){ app.innerHTML = sub + renderGrowth(); return; }
   if(view==='wk'){ app.innerHTML = sub + renderWorks(D); return; }
   if(view==='pf'){ app.innerHTML = sub + renderPF(D); bindPF(D); labelTables(); return; }
@@ -446,7 +442,7 @@ function render(){
 
   ${flowChart(D)}
 
-  <details class="card sec fund"><summary><h2 style="display:inline">資金說明</h2><span class="sub" style="margin-left:8px">點開看錢從哪來、到哪去</span></summary>
+  <details class="card sec fund"><summary><h2 style="display:inline">資金說明</h2></summary>
     <div class="sub">${carry?`除了 ${year} 年度預算，另使用 ${prev} 年餘款 ${wan(carry)}（${[carryPj?`專案 ${wan(carryPj)}`:'',carryAd?`廣告 ${wan(carryAd)}`:''].filter(Boolean).join('＋')}）`:'年度預算的使用情形'}</div>
     <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:6px">來源</div>
     <div class="stack" style="margin-top:4px">
@@ -478,7 +474,7 @@ function render(){
 `}
   <div class="card sec">
     <h2>專案預算執行</h2>
-    <div class="sub">執行率＝實際執行 ÷ 原始編列；占比＝${pA>0?"該專案實際花費占":"該專案預算占"}${carryPj?"同一區":"全部"}專案${pA>0?"花費":"預算"}的比例${overs.filter(p=>!p.realloc).length?`｜<span class="over">${overs.filter(p=>!p.realloc).map(p=>p.name).join("、")} 超支</span>`:''}</div>
+    
     <div class="tw"><table>
       <tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th class="barcell">執行率</th><th>${pA>0?"花費占比":"預算占比"}</th></tr>
       ${[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)].map((p,i,arr)=>{ const d=p.budget-p.actual, r=pct(p.actual,p.budget);
@@ -520,7 +516,7 @@ function render(){
   </div>
 
   <div class="grid2 sec">
-    <div class="card"><h2>${pA>0?"專案花費分布":"專案預算分布"}</h2><div class="sub">${pA>0?"實際花在哪個專案":"還沒有實際花費，先顯示預算怎麼分"}${carryPj?`；只算 ${year} 年度預算`:""}</div>
+    <div class="card"><h2>${pA>0?"專案花費分布":"專案預算分布"}</h2>
       ${(()=>{ const ann=pr.filter(p=>!p.carry), car=pr.filter(p=>p.carry);
         const useA = pA>0, f = p=>useA?p.actual:p.budget;
         const tot = ann.reduce((s,p)=>s+f(p),0);
@@ -529,7 +525,7 @@ function render(){
           <b style="color:#C9772F">↻ 另有 ${prev} 餘款製作 ${wan(car.reduce((s,p)=>s+f(p),0))}（不計入上圖）</b><br>
           ${car.map(p=>`${esc(p.name)} ${wan(f(p))}`).join("、")}</div>`;
         return h; })()}</div>
-    <div class="card"><h2>廣告預算分布</h2><div class="sub">可用廣告費分給哪些專案</div>
+    <div class="card"><h2>廣告預算分布</h2>
       ${donut([...ad.items.map(i=>({l:i.name+(i.carry?`（${prev} 餘款）`:""),v:i.amount})), ...(outAd?[{l:`留給 ${Number(year)+1}`,v:outAd,c:"#F2B07A"}]:[])], aB, wan(aAlloc), "已分給專案 / 共 "+wan(aB), "剩餘")}</div>
   </div>`;
   labelTables();
@@ -560,7 +556,7 @@ function renderPF(D){
   </div>
   <div class="card sec">
     <h2>各投放項目的平台分配</h2>
-    <div class="sub">${year==="2026"?"已執行／執行中項目的數字來自 CaCaFly 預算使用明細（截至 2026/12/15，委刊預算）。布里斯本 FB＋IG 合併委刊 12 萬，暫以各半顯示。":""}尚未排定的項目可在黃色格子試填，只會存在這台電腦。</div>
+    <div class="sub">${year==="2026"?"來源：CaCaFly 明細（截至 12/15）。":""}</div>
     <div class="tw"><table>
       <tr><th>投放項目</th><th>金額</th>${PLATFORMS.map(([k,n])=>`<th>${n}</th>`).join('')}<th style="text-align:left">分配比例</th></tr>
       ${rows}
@@ -621,7 +617,7 @@ function renderStops(p){
 function renderWorks(D){
   const total=D.projects.reduce((s,p)=>s+(p.works||[]).length,0);
   return `<div class="card"><h2>${year} 作品展示</h2>
-    <div class="sub">共 ${total} 件作品。點卡片會開啟原始連結（貼文、影片或雲端資料夾）。</div></div>`+
+    <div class="sub">共 ${total} 件</div></div>`+
   D.projects.map(p=>`<div class="card wproj"><div class="hd"><h2 style="margin:0">${esc(p.name)}</h2>
       ${(p.pic||[]).map(x=>`<span class="pic" style="margin:0">👤 ${esc(x)}</span>`).join('')}
       <span style="margin-left:auto;font-size:12px;color:var(--mute)">${p.stops?`已放 ${p.stops.filter(st=>(p.works||[]).some(w=>w.stop===st)).length} / ${p.stops.length}・`:""}${(p.works||[]).length} 件</span></div>
