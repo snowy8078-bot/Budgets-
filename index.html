@@ -129,6 +129,14 @@ details.fund[open] summary::before{content:"▾ "}
 .fnum b{font-size:15px}
 .fgrp{font-size:12px;font-weight:700;color:var(--mute);margin:14px 0 2px}
 @media(max-width:700px){.flow-row{grid-template-columns:1fr;gap:6px}.fnum{text-align:left}}
+.gwrap{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:end}
+.gq{display:flex;flex-direction:column;gap:8px}
+.gbars{height:190px;display:flex;gap:10px;align-items:flex-end;justify-content:center;border-bottom:2px solid var(--line)}
+.gb{width:42%;max-width:70px;border-radius:6px 6px 0 0;position:relative;min-height:2px}
+.gb span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.gad{height:10px;background:#efe9da;border-radius:5px;overflow:hidden}.gad i{display:block;height:100%;background:var(--o)}
+.gl{text-align:center;font-size:13px}.gl span{color:var(--mute);font-size:12px}
+.gul{margin:0;padding-left:20px;line-height:1.9}
 .empty{padding:60px;text-align:center;color:var(--mute)}
 
 /* ===================== RWD：手機 / 平板 ===================== */
@@ -229,6 +237,21 @@ const DATA = {
       ]
     }
   },
+  "2026_growth": {   // 來源：2026 Q3 全球社群季報（網友及粉絲大表），Q4 季報 2027/1 更新
+    quarters:["2025 Q4","2026 Q1","2026 Q2","2026 Q3"],
+    fbFans:[188.8,190.6,193.0,195.3],          // 全球 FB 粉絲（萬）
+    fbNet:[null,18112,23543,23104],
+    igFans:[36.1,38.6,41.1,44.1],              // 全球 IG 粉絲（萬，2025 Q4 已補韓國）
+    igNet:[null,25173,24851,29777],
+    igEng:[80.0,92.5,78.0,75.6],               // 全球 IG 互動（萬次）
+    adQ:[null,0,30,135],                       // CaCaFly 廣告實際執行（萬，依走期起始月歸季；小空服計入 Q3）
+    adQ4:"執行中：華盛頓 40 萬已完成，布里斯本、聖誕進行中",
+    tw:[
+      "台灣 FB：Q3 瀏覽 5,157.6 萬次（+84.3%），但瀏覽人數只多 1%，平均每人看 8.8 次（Q2 4.8 次）→ 廣告多半重複推給同一群人",
+      "台灣 IG：Q3 瀏覽 981.9 萬次（+157.7%），瀏覽人數 +63.9% → IG 廣告有觸及到新的人",
+      "台灣 IG：Reels 占瀏覽 89%、互動 72%；機長亂流知識 Reel 單則帶進 411 位新追蹤",
+    ]
+  },
   "2027": {
     projects: [
       { name:"讓我伴你飛", pic:["Yoyo"], note:"含廣告費", budget:3600000, actual:0, works:[] },
@@ -276,7 +299,7 @@ const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
 
 let year = "2026", view = "sum";
 function nav(){
-  document.getElementById("nav").innerHTML = Object.keys(DATA).map(y =>
+  document.getElementById("nav").innerHTML = Object.keys(DATA).filter(y=>!y.includes("_")).map(y =>
     `<button class="${y===year?'on':''}" ${DATA[y]?'':'disabled title="待補"'} onclick="year='${y}';render()">${y}${DATA[y]?'':'（待補）'}</button>`).join("");
 }
 
@@ -324,12 +347,53 @@ function flowChart(D){
     ${car.length?`<div class="fgrp">↻ 用 ${prev} 餘款製作</div>${car.map(row).join('')}`:''}
   </div>`;
 }
+function renderGrowth(){
+  const G=DATA[year+"_growth"];
+  if(!G) return `<div class="card empty">${year} 的社群數據會在第一季季報完成後加入。<br>目前可以切到 2026 看全年成長。</div>`;
+  const q=G.quarters, n=q.length-1;
+  const fbAdd=(G.fbFans[n]-G.fbFans[0]).toFixed(1), igAdd=(G.igFans[n]-G.igFans[0]).toFixed(1);
+  const pctS=(a,b)=>((a-b)/b*100).toFixed(1)+"%";
+  const maxNet=Math.max(...G.fbNet.filter(Boolean),...G.igNet.filter(Boolean));
+  const maxAd=Math.max(...G.adQ.filter(v=>v!=null),1);
+  const qcol=(i)=>`<div class="gq">
+      <div class="gbars">
+        <div class="gb" style="height:${(G.fbNet[i]||0)/maxNet*100}%;background:#1877F2"><span>${G.fbNet[i]?(G.fbNet[i]/10000).toFixed(1)+"萬":""}</span></div>
+        <div class="gb" style="height:${(G.igNet[i]||0)/maxNet*100}%;background:#D62976"><span>${G.igNet[i]?(G.igNet[i]/10000).toFixed(1)+"萬":""}</span></div>
+      </div>
+      <div class="gad"><i style="width:${(G.adQ[i]||0)/maxAd*100}%"></i></div>
+      <div class="gl"><b>${q[i]}</b><br><span>廣告 ${G.adQ[i]==null?"—":G.adQ[i]+" 萬"}</span></div></div>`;
+  return `
+  <div class="summary card">
+    <b>2026 前三季</b>（2025 年底 → 2026 Q3）：全球 <b>IG 粉絲 ${G.igFans[0]} 萬 → ${G.igFans[n]} 萬（+${igAdd} 萬，+${pctS(G.igFans[n],G.igFans[0])}）</b>，
+    FB 粉絲 ${G.fbFans[0]} 萬 → ${G.fbFans[n]} 萬（+${fbAdd} 萬，+${pctS(G.fbFans[n],G.fbFans[0])}）。<br>
+    兩個平台<b>每一季都在成長</b>，IG 的成長速度約是 FB 的 6 倍，是主要的成長動能。
+  </div>
+  <div class="kpis sec">
+    <div class="card kpi"><div class="l">全球 IG 粉絲</div><div class="v" style="color:#D62976">${G.igFans[n]} 萬</div><div class="s">前三季 +${igAdd} 萬（+${pctS(G.igFans[n],G.igFans[0])}）</div></div>
+    <div class="card kpi"><div class="l">全球 FB 粉絲</div><div class="v" style="color:#1877F2">${G.fbFans[n]} 萬</div><div class="s">前三季 +${fbAdd} 萬（+${pctS(G.fbFans[n],G.fbFans[0])}）</div></div>
+    <div class="card kpi"><div class="l">全球 IG 互動（Q3）</div><div class="v">${G.igEng[n]} 萬次</div><div class="s">Q2 ${G.igEng[n-1]} 萬次；扣除印度，其餘各站 +26.9%</div></div>
+    <div class="card kpi"><div class="l">CaCaFly 廣告（Q2–Q3）</div><div class="v" style="color:var(--o)">${G.adQ.reduce((s,v)=>s+(v||0),0)} 萬</div><div class="s">Q4 ${G.adQ4}</div></div>
+  </div>
+  <div class="card sec"><h2>每季粉絲淨增 vs 廣告</h2>
+    <div class="sub">柱子＝當季新增的粉絲（淨增）；下方細條＝當季 CaCaFly 廣告實際執行</div>
+    <div class="keys" style="margin:6px 0 10px"><span><i style="background:#1877F2"></i>FB 淨增</span><span><i style="background:#D62976"></i>IG 淨增</span><span><i style="background:var(--o)"></i>CaCaFly 廣告</span></div>
+    <div class="gwrap">${q.map((_,i)=>i?qcol(i):"").join("")}</div>
+  </div>
+  <div class="card sec"><h2>台灣帳號 Q3 觀察</h2>
+    <ul class="gul">${G.tw.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+  </div>
+  <div class="hint sec" style="line-height:1.8">
+    ※ 資料來源：2026 Q3 全球社群季報；2025 Q4 全球 IG 已補入韓國帳號。Q4 數字待 2027/1 季報完成後更新。<br>
+    ※ 全球粉絲數包含各外站自己的經營與投放，不能全部歸功於 CaCaFly 廣告；CaCaFly 主要推的是台灣帳號與航點影片。
+  </div>`;
+}
 function render(){
   nav();
   const D = DATA[year];
   const app = document.getElementById("app");
   if(!D){ app.innerHTML='<div class="card empty">這一年的資料還沒填</div>'; return; }
-  const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='pf'?'on':''}" onclick="view='pf';render()">廣告平台分布</button><button class="${view==='wk'?'on':''}" onclick="view='wk';render()">作品展示</button></div>`;
+  const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='pf'?'on':''}" onclick="view='pf';render()">廣告平台分布</button><button class="${view==='wk'?'on':''}" onclick="view='wk';render()">作品展示</button><button class="${view==='gr'?'on':''}" onclick="view='gr';render()">社群成長</button></div>`;
+  if(view==='gr'){ app.innerHTML = sub + renderGrowth(); return; }
   if(view==='wk'){ app.innerHTML = sub + renderWorks(D); return; }
   if(view==='pf'){ app.innerHTML = sub + renderPF(D); bindPF(D); labelTables(); return; }
 
