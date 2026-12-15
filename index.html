@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>社群組 年度預算執行</title>
 <style>
-:root{--g:#3FA6AC;--o:#9E1B1B;--dg:#1E5A5E;--aqua:#85CED1;--ink:#1d2b2c;--mute:#5f7375;--line:#dbe9ea;--bg:#f1f8f8;--bad:#E5484D}
+:root{--g:#5B95A3;--o:#98614A;--dg:#2F5F69;--aqua:#BABF7C;--sage:#BABF7C;--cream:#FFF4D8;--ink:#2b2a26;--mute:#6f6b5e;--line:#ece4cf;--bg:#fbf7ec;--bad:#D2483A}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
-header{background:var(--dg);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:4px solid var(--aqua)}
+header{background:var(--dg);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:4px solid var(--sage)}
 header h1{font-size:18px;margin:0}
 nav{margin-left:auto;display:flex;gap:4px}
-nav button{background:none;border:0;color:#bfe4e5;font:inherit;font-weight:700;padding:8px 16px;border-radius:6px;cursor:pointer}
+nav button{background:none;border:0;color:#FFF4D8;font:inherit;font-weight:700;padding:8px 16px;border-radius:6px;cursor:pointer}
 nav button.on{background:rgba(255,255,255,.15);color:#fff}
 nav button:disabled{opacity:.45;cursor:default}
 main{max-width:1180px;margin:0 auto;padding:22px 20px 50px}
@@ -26,23 +26,23 @@ h2{font-size:16px;color:var(--dg);margin:0 0 4px}
 .sec{margin-top:16px}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:820px}
-th{background:#e8f4f5;color:var(--dg);font-weight:700;font-size:13px;padding:10px;text-align:right;border-bottom:2px solid #cfe4e5;white-space:nowrap}
+th{background:#f6efdc;color:var(--dg);font-weight:700;font-size:13px;padding:10px;text-align:right;border-bottom:2px solid #e6dcc2;white-space:nowrap}
 td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
 th:first-child,td:first-child{text-align:left}
-tr.grp td{background:#f0f7f7;color:var(--dg);font-weight:700;font-size:12px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
-tr.total td{font-weight:700;background:#f3f9f9;border-top:2px solid #cfe4e5}
+tr.grp td{background:#f7f1e1;color:var(--dg);font-weight:700;font-size:12px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+tr.total td{font-weight:700;background:#fbf6e8;border-top:2px solid #e6dcc2}
 .nm{font-weight:700}
 .note{font-size:12px;color:var(--mute);font-weight:400;margin-top:2px}
 .over{color:var(--bad);font-weight:700}
 .left{color:var(--g);font-weight:700}
 .barcell{width:190px}
-.bar{position:relative;height:14px;background:#e7eff0;border-radius:7px;overflow:hidden}
+.bar{position:relative;height:14px;background:#efe9da;border-radius:7px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--g);border-radius:7px}
 .bar i.warn{background:#E8A33D}.bar i.ov{background:var(--bad)}
 .bar b{position:absolute;top:0;bottom:0;width:2px;background:#1f2a24;opacity:.35}
 .pct{font-size:12px;font-weight:700;margin-top:3px;text-align:right}
 .share{display:flex;align-items:center;gap:8px;justify-content:flex-end}
-.share .sb{width:90px;height:10px;background:#e7eff0;border-radius:5px;overflow:hidden}
+.share .sb{width:90px;height:10px;background:#efe9da;border-radius:5px;overflow:hidden}
 .share .sb i{display:block;height:100%;background:var(--dg)}
 .share.o .sb i{background:var(--o)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -60,36 +60,36 @@ tr.total td{font-weight:700;background:#f3f9f9;border-top:2px solid #cfe4e5}
 .stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
 .keys{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
 .keys i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.pic{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:#e3f3f4;color:var(--dg);font-weight:700;margin:4px 4px 0 0}
+.pic{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:#e5f0f2;color:var(--dg);font-weight:700;margin:4px 4px 0 0}
 .pic.none{background:#f3f3f3;color:#aaa;font-weight:400}
-.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#fbe9e8;color:#9E1B1B;margin-left:6px;font-weight:400}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#f5e6df;color:#98614A;margin-left:6px;font-weight:400}
 .subnav{display:flex;gap:6px;margin-bottom:16px}
 .subnav button{border:1px solid var(--line);background:#fff;color:var(--mute);font:inherit;font-weight:700;padding:8px 16px;border-radius:20px;cursor:pointer}
 .subnav button.on{background:var(--dg);color:#fff;border-color:var(--dg)}
-td input.pf{width:96px;text-align:right;padding:6px 8px;border:1px solid #cfe0e1;border-radius:6px;font:inherit;background:#f4fbfb}
-td input.pf:focus{outline:2px solid #a9dcdf;border-color:var(--g)}
-.pbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e7eff0;min-width:150px}
+td input.pf{width:96px;text-align:right;padding:6px 8px;border:1px solid #e3d8bd;border-radius:6px;font:inherit;background:#fffaf0}
+td input.pf:focus{outline:2px solid #cfd3a3;border-color:var(--g)}
+.pbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#efe9da;min-width:150px}
 .pbar i{display:block;height:100%}
 .ptot{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
 @media(max-width:860px){.ptot{grid-template-columns:repeat(2,1fr)}}
 .ptot .card{padding:14px;border-top:4px solid}
-.unassigned{color:#9E1B1B;font-size:12px}
+.unassigned{color:#98614A;font-size:12px}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
 .wk{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--ink);background:#fff;transition:.15s}
 .wk:hover{border-color:var(--g);box-shadow:0 4px 14px rgba(0,80,40,.1);transform:translateY(-2px)}
-.wk .th{aspect-ratio:16/9;background:#e7eff0 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;position:relative}
+.wk .th{aspect-ratio:16/9;background:#efe9da center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;position:relative}
 .wk .th .pl{position:absolute;inset:auto auto 8px 8px;font-size:11px;font-weight:700;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:10px}
 .wk .tt{padding:9px 11px;font-size:13px;font-weight:700;line-height:1.4}
 .wproj{margin-top:16px}
 .wproj .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .stopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
-.stop{border:1px solid var(--line);border-radius:10px;padding:12px;background:#f8fcfc}
+.stop{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fdf9ef}
 .stop .sh{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
 .stop .sh span{font-size:12px;color:var(--mute);font-weight:400}
 .stop .wgrid{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .stop .wk .tt{font-size:12px;padding:6px 8px}
 .stop .wempty{padding:14px;margin-top:10px;font-size:12px}
-.wempty{border:2px dashed #cfe0e1;border-radius:10px;padding:22px;text-align:center;color:#9aa5a0;font-size:13px;margin-top:12px}
+.wempty{border:2px dashed #e3d8bd;border-radius:10px;padding:22px;text-align:center;color:#9aa5a0;font-size:13px;margin-top:12px}
 .empty{padding:60px;text-align:center;color:var(--mute)}
 
 /* ===================== RWD：手機 / 平板 ===================== */
@@ -114,8 +114,8 @@ td input.pf:focus{outline:2px solid #a9dcdf;border-color:var(--g)}
   table{min-width:0}
   table tr:first-child{display:none}
   table tr{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:4px 12px;background:#fff}
-  table tr.total{background:#eef7f7}
-  td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed #e2ecec;text-align:right}
+  table tr.total{background:#f7f1e1}
+  td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed #ece5d3;text-align:right}
   td:last-child{border-bottom:0}
   td::before{content:attr(data-label);color:var(--mute);font-size:12px;font-weight:700;text-align:left;flex:none}
   td:first-child{display:block;text-align:left;font-size:15px;border-bottom:1px solid var(--line);padding:10px 0}
@@ -227,7 +227,7 @@ function pfSave(){ try{ localStorage.setItem(PF_KEY, JSON.stringify(PF)); }catch
 function pfGet(y, item){ return (PF[y]&&PF[y][item.name]) || item.platforms || {}; }
 
 /* ========================= 畫面 ========================= */
-const PAL = ["#3FA6AC","#9E1B1B","#85CED1","#1E5A5E","#D9575A","#BFE4E5","#6E8F91","#E8A6A3","#2E7F84","#C7D9DA","#6B1212","#A3C4C5"];
+const PAL = ["#5B95A3","#98614A","#BABF7C","#2F5F69","#D9A98C","#9CC3CC","#7E8445","#E8D9A8","#6E3F2D","#C8CFA0","#3E7A88","#B98A6E"];
 const fmt = v => Math.round(v).toLocaleString("zh-TW");
 const wan = v => (v/10000).toLocaleString("zh-TW",{maximumFractionDigits:1})+" 萬";
 const pct = (a,b) => b ? a/b : 0;
@@ -249,10 +249,10 @@ function shareBar(v, o){ return `<div class="share ${o?'o':''}"><div class="sb">
 function donut(items, total, center, sub, restLbl="尚未使用"){
   let acc=0;
   const stops = items.map((it,i)=>{ const a=acc/total*360; acc+=it.v; return `${PAL[i%PAL.length]} ${a}deg ${acc/total*360}deg`; }).join(",");
-  return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops}${acc<total?`,#e7eff0 ${acc/total*360}deg 360deg`:''})">
+  return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops}${acc<total?`,#efe9da ${acc/total*360}deg 360deg`:''})">
     <div class="c"><b>${center}</b><span>${sub}</span></div></div>
     <div class="legend">${items.map((it,i)=>`<div><i style="background:${PAL[i%PAL.length]}"></i>${esc(it.l)}<span>${wan(it.v)}｜${P(it.v/total)}</span></div>`).join("")}
-    ${acc<total?`<div><i style="background:#e7eff0"></i>${restLbl}<span>${wan(total-acc)}｜${P((total-acc)/total)}</span></div>`:''}</div></div>`;
+    ${acc<total?`<div><i style="background:#efe9da"></i>${restLbl}<span>${wan(total-acc)}｜${P((total-acc)/total)}</span></div>`:''}</div></div>`;
 }
 
 function labelTables(){
@@ -306,17 +306,17 @@ function render(){
     <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:6px">來源</div>
     <div class="stack" style="margin-top:4px">
       <div style="width:${annual/tB*100}%;background:var(--dg)">${year} 年度預算 ${wan(annual)}</div>
-      ${carry?`<div class="${carry/tB<.18?'sm':''}" style="width:${carry/tB*100}%;background:repeating-linear-gradient(45deg,#9cc9cb,#9cc9cb 6px,#b6dadb 6px,#b6dadb 12px)">${prev} 餘款 ${wan(carry)}</div>`:''}
+      ${carry?`<div class="${carry/tB<.18?'sm':''}" style="width:${carry/tB*100}%;background:repeating-linear-gradient(45deg,#b0b56f,#b0b56f 6px,#c9cd94 6px,#c9cd94 12px)">${prev} 餘款 ${wan(carry)}</div>`:''}
     </div>
-    ${carry?`<div class="keys"><span><i style="background:var(--dg)"></i>${year} 年度預算 ${wan(annual)}</span><span><i style="background:#b6dadb"></i>${prev} 餘款 ${wan(carry)}</span></div>`:''}
+    ${carry?`<div class="keys"><span><i style="background:var(--dg)"></i>${year} 年度預算 ${wan(annual)}</span><span><i style="background:#c9cd94"></i>${prev} 餘款 ${wan(carry)}</span></div>`:''}
     ${tA===0 ? `
     <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:10px">規劃（尚未開始執行）</div>
     <div class="stack" style="margin-top:4px">
       <div style="width:${pB/tB*100}%;background:var(--g)">專案 ${wan(pB)}</div>
       <div class="${aAlloc/tB<.18?'sm':''}" style="width:${aAlloc/tB*100}%;background:var(--o)">廣告已分配 ${wan(aAlloc)}</div>
-      ${aB-aAlloc>0?`<div class="${(aB-aAlloc)/tB<.12?'sm':''}" style="width:${(aB-aAlloc)/tB*100}%;background:#cfdcdd;color:#465a5c">廣告未分配 ${wan(aB-aAlloc)}</div>`:''}
+      ${aB-aAlloc>0?`<div class="${(aB-aAlloc)/tB<.12?'sm':''}" style="width:${(aB-aAlloc)/tB*100}%;background:#e3dccb;color:#5e5a4c">廣告未分配 ${wan(aB-aAlloc)}</div>`:''}
     </div>
-    <div class="keys"><span><i style="background:var(--g)"></i>專案預算 ${wan(pB)}</span><span><i style="background:var(--o)"></i>廣告已分配 ${wan(aAlloc)}</span><span><i style="background:#cfdcdd"></i>廣告未分配 ${wan(aB-aAlloc)}</span></div>
+    <div class="keys"><span><i style="background:var(--g)"></i>專案預算 ${wan(pB)}</span><span><i style="background:var(--o)"></i>廣告已分配 ${wan(aAlloc)}</span><span><i style="background:#e3dccb"></i>廣告未分配 ${wan(aB-aAlloc)}</span></div>
   </div>
 
 ` : `
@@ -324,10 +324,10 @@ function render(){
     <div class="stack" style="margin-top:4px">
       <div style="width:${pA/tB*100}%;background:var(--g)">專案 ${wan(pA)}</div>
       <div class="${aA/tB<.18?'sm':''}" style="width:${aA/tB*100}%;background:var(--o)">廣告 ${wan(aA)}</div>
-      ${outPj+outAd?`<div class="${(outPj+outAd)/tB<.18?'sm':''}" style="width:${Math.min(outPj+outAd,tB-tA)/tB*100}%;background:#6E8F91">轉入 ${Number(year)+1} ${wan(outPj+outAd)}</div>`:''}
-      ${tB-tA-outPj-outAd>0?`<div class="${(tB-tA-outPj-outAd)/tB<.18?'sm':''}" style="width:${(tB-tA-outPj-outAd)/tB*100}%;background:#cfdcdd;color:#465a5c">剩餘 ${wan(tB-tA-outPj-outAd)}</div>`:''}
+      ${outPj+outAd?`<div class="${(outPj+outAd)/tB<.18?'sm':''}" style="width:${Math.min(outPj+outAd,tB-tA)/tB*100}%;background:#9EA35C">轉入 ${Number(year)+1} ${wan(outPj+outAd)}</div>`:''}
+      ${tB-tA-outPj-outAd>0?`<div class="${(tB-tA-outPj-outAd)/tB<.18?'sm':''}" style="width:${(tB-tA-outPj-outAd)/tB*100}%;background:#e3dccb;color:#5e5a4c">剩餘 ${wan(tB-tA-outPj-outAd)}</div>`:''}
     </div>
-    <div class="keys"><span><i style="background:var(--g)"></i>專案已執行 ${wan(pA)}</span><span><i style="background:var(--o)"></i>廣告已投放 ${wan(aA)}</span>${outPj+outAd?`<span><i style="background:#6E8F91"></i>轉入 ${Number(year)+1}（專案 ${wan(outPj)}＋廣告 ${wan(outAd)}）</span>`:''}<span><i style="background:#cfdcdd"></i>${outPj+outAd?`最後剩餘：專案 ${fmt(pB-pA-outPj)}、廣告 ${aB-aA-outAd<0?`<b class="over">不足 ${wan(-(aB-aA-outAd))}</b>`:wan(aB-aA-outAd)}`:`未使用（專案 ${wan(pB-pA)}＋廣告 ${wan(aB-aA)}）`}</span></div>
+    <div class="keys"><span><i style="background:var(--g)"></i>專案已執行 ${wan(pA)}</span><span><i style="background:var(--o)"></i>廣告已投放 ${wan(aA)}</span>${outPj+outAd?`<span><i style="background:#9EA35C"></i>轉入 ${Number(year)+1}（專案 ${wan(outPj)}＋廣告 ${wan(outAd)}）</span>`:''}<span><i style="background:#e3dccb"></i>${outPj+outAd?`最後剩餘：專案 ${fmt(pB-pA-outPj)}、廣告 ${aB-aA-outAd<0?`<b class="over">不足 ${wan(-(aB-aA-outAd))}</b>`:wan(aB-aA-outAd)}`:`未使用（專案 ${wan(pB-pA)}＋廣告 ${wan(aB-aA)}）`}</span></div>
   </div>
 `}
   <div class="card sec">
@@ -338,7 +338,7 @@ function render(){
       ${[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)].map((p,i,arr)=>{ const d=p.budget-p.actual, r=pct(p.actual,p.budget);
         const grp = carryPj && (i===0 || (p.carry && !arr[i-1].carry)) ? `<tr class="grp"><td colspan="6">${p.carry?`↻ 使用 ${prev} 餘款製作（不計入 ${year} 年度預算）`:`${year} 年度預算專案`}</td></tr>` : '';
         return grp + `<tr>
-        <td><div class="nm">${esc(p.name)}${p.carry?`<span class="tag" style="background:#e9eff0;color:#4d6466">${prev} 餘款</span>`:""}${p.isNew?`<span class="tag" style="background:#e3f3f4;color:var(--g)">NEW</span>`:""}${p.vendor?`<span class="tag">by ${esc(p.vendor)}</span>`:''}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}
+        <td><div class="nm">${esc(p.name)}${p.carry?`<span class="tag" style="background:#efe9da;color:#6f6b5e">${prev} 餘款</span>`:""}${p.isNew?`<span class="tag" style="background:#e5f0f2;color:var(--g)">NEW</span>`:""}${p.vendor?`<span class="tag">by ${esc(p.vendor)}</span>`:''}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}
           <div>${(p.pic&&p.pic.length)?p.pic.map(x=>`<span class="pic">👤 ${esc(x)}</span>`).join(''):'<span class="pic none">PIC 未填</span>'}</div></td>
         <td>${fmt(p.budget)}</td><td>${fmt(p.actual)}</td>
         <td class="${d<0?'over':'left'}">${d<0?'超支 '+fmt(-d):fmt(d)}</td>
@@ -362,7 +362,7 @@ function render(){
         h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}</td><td>${fmt(it.amount)}</td>${hasPlan?`<td>${fmt(spentOf(it))}</td>`:''}<td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
         h+=`<tr class="total"><td>${label?label+' ':''}${hasPlan?'已分配':'已投放'}合計</td><td>${fmt(al)}</td>${hasPlan?`<td>${fmt(sp)}</td>`:''}<td>${shareBar(pct(al,cap),1)}</td></tr>`;
         const out = main ? outAd : 0;
-        if(out) h+=`<tr><td class="nm" style="color:#6E8F91">轉入 ${Number(year)+1} 使用</td><td style="color:#6E8F91;font-weight:700">${fmt(out)}</td>${hasPlan?'<td></td>':''}<td>${shareBar(pct(out,cap))}</td></tr>`;
+        if(out) h+=`<tr><td class="nm" style="color:#9EA35C">轉入 ${Number(year)+1} 使用</td><td style="color:#9EA35C;font-weight:700">${fmt(out)}</td>${hasPlan?'<td></td>':''}<td>${shareBar(pct(out,cap))}</td></tr>`;
         const left=cap-al-out;
         h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':hasPlan?'尚未分配':'剩餘'}</td><td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td>${hasPlan?'<td></td>':''}<td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
       });
@@ -415,12 +415,12 @@ function renderPF(D){
 }
 function workCard(w){
   const u=w.url||"", yt=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
-  let bg="", plat="連結", icon="🔗", col="#9cc9cb";
+  let bg="", plat="連結", icon="🔗", col="#b0b56f";
   if(yt){ bg=`background:#c4302b url(https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg) center/cover no-repeat`; plat="YouTube"; icon="▶"; }
   else if(/instagram\.com/.test(u)){ plat="Instagram"; icon="📷"; col="linear-gradient(135deg,#feda75,#d62976,#4f5bd5)"; }
   else if(/facebook\.com|fb\.watch/.test(u)){ plat="Facebook"; icon="f"; col="#1877F2"; }
   else if(/tiktok\.com/.test(u)){ plat="TikTok"; icon="♪"; col="#111"; }
-  else if(/drive\.google|docs\.google/.test(u)){ plat="Google Drive"; icon="📁"; col="#1E5A5E"; }
+  else if(/drive\.google|docs\.google/.test(u)){ plat="Google Drive"; icon="📁"; col="#2F5F69"; }
   else if(/sharepoint|onedrive|1drv\.ms/.test(u)){ plat="OneDrive"; icon="📁"; col="#0F6CBD"; }
   return `<a class="wk" href="${esc(/^https?:/i.test(u)?u:"https://"+u)}" target="_blank" rel="noopener">
     <div class="th" style="${bg||"background:"+col}">${bg?"<span style='font-size:34px;text-shadow:0 2px 8px rgba(0,0,0,.5)'>▶</span>":icon}<span class="pl">${plat}</span></div>
