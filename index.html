@@ -204,11 +204,62 @@ details.fund[open] summary::before{content:"▾ "}
 table.tp th.cy, table.tp tr:first-child th.cy{background:#fbd9bd;color:#8a4a1c}
 table.tp td.cy{background:#fdf0e4}
 tr.cyr td{background:#fdf0e4}
+
+/* ============ 航空主題：登機證＋航班看板 ============ */
+:root{--night:#14254d;--amber:#FFC85C;--mono:"SF Mono","Menlo","Consolas","Roboto Mono",monospace}
+body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(30,58,123,.07) 1px,transparent 0) 0 0/22px 22px}
+header{position:relative;overflow:hidden;background:linear-gradient(120deg,#0f1d3f 0%,var(--night) 55%,#1E3A7B 100%);border-bottom:0;padding:18px 24px 16px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:repeating-linear-gradient(90deg,var(--amber) 0 26px,transparent 26px 40px)}
+header .sky{position:absolute;right:-40px;top:-10px;width:520px;height:120px;opacity:.35;pointer-events:none}
+header h1{display:flex;flex-direction:column;line-height:1.2;z-index:1}
+header h1 small{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--amber);font-weight:700}
+nav{z-index:1}
+nav button{font-family:var(--mono);letter-spacing:.06em;border:1px solid rgba(255,255,255,.25);border-radius:4px}
+nav button.on{background:var(--amber);color:var(--night);border-color:var(--amber)}
+/* 子選單：行李吊牌 */
+.subnav button{border-radius:6px 18px 18px 6px;position:relative;padding-left:24px}
+.subnav button::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;border-radius:50%;transform:translateY(-50%);border:2px solid currentColor;opacity:.6}
+/* 標題：小飛機 */
+h2{display:flex;align-items:center;gap:8px}
+h2::before{content:"✈";font-size:13px;color:var(--g);transform:rotate(-20deg)}
+details.fund summary h2::before{content:none}
+/* 摘要：登機證 */
+.bp{display:grid;grid-template-columns:1fr 230px;background:#fff;border-radius:14px;box-shadow:0 6px 22px rgba(20,37,77,.10);overflow:hidden;position:relative}
+.bp .main{padding:20px 22px 18px;line-height:1.95}
+.bp .main b{color:var(--dg)}
+.bp .top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--mute);border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.bp .top b{color:var(--g)}
+.bp .stub{background:var(--night);color:#fff;padding:18px 18px 16px;position:relative;display:flex;flex-direction:column;gap:6px;border-left:2px dashed rgba(255,255,255,.35)}
+.bp .stub::before,.bp .stub::after{content:"";position:absolute;left:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.bp .stub::before{top:-11px}.bp .stub::after{bottom:-11px}
+.bp .stub .k{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:#9fb0d8}
+.bp .stub .yr{font-family:var(--mono);font-size:34px;font-weight:800;color:var(--amber);line-height:1}
+.bp .route{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:#cdd6ee;margin-top:6px}
+.bp .route .ln{flex:1;height:2px;background:repeating-linear-gradient(90deg,#6f80ad 0 5px,transparent 5px 9px);position:relative}
+.bp .route .ln i{position:absolute;left:0;top:0;height:2px;background:var(--amber)}
+.bp .route .ln em{position:absolute;top:50%;transform:translate(-50%,-55%) rotate(0deg);font-style:normal;color:var(--amber);font-size:15px}
+.bp .rate{font-family:var(--mono);font-size:22px;font-weight:800}
+.bp .rate small{font-size:11px;color:#9fb0d8;font-weight:400;margin-left:4px}
+.bp .barcode{height:26px;margin-top:auto;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 8px,#fff 8px 11px,transparent 11px 12px);opacity:.75}
+@media(max-width:700px){.bp{grid-template-columns:1fr}.bp .stub{border-left:0;border-top:2px dashed rgba(255,255,255,.35)}.bp .stub::before,.bp .stub::after{top:-11px;bottom:auto}.bp .stub::before{left:-11px}.bp .stub::after{left:auto;right:-11px}}
+@media(max-width:700px){header h1 small{letter-spacing:.14em;font-size:10px}header .sky{width:300px}}
+/* KPI：航班看板 */
+.kpi{background:var(--night);border:0;color:#fff;box-shadow:0 6px 18px rgba(20,37,77,.18)}
+.kpi .l{color:#9fb0d8;font-family:var(--mono);letter-spacing:.12em;font-size:12px}
+.kpi .s{color:#b8c3e0}
+.kpi .v{font-family:var(--mono);color:var(--amber)!important;letter-spacing:.02em;display:inline-block;margin-top:8px;padding:4px 8px;border-radius:5px;background:linear-gradient(#0b1530 50%,#101d40 50%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.kpi:nth-child(3) .v{color:#8fe3c2!important}.kpi:nth-child(4) .v{color:#9fd7ff!important}
+/* 數字用等寬 */
+td,.legend span,.fnum{font-variant-numeric:tabular-nums}
+/* 執行率條：跑道 */
+.bar{background:#e7e9ef;background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.9) 10px 16px);background-size:100% 2px;background-repeat:no-repeat;background-position:0 50%;background-color:#e7e9ef}
+.card{border-radius:14px}
 </style>
 </head>
 <body>
 <header>
-  <h1>社群組｜年度預算執行</h1>
+  <svg class="sky" viewBox="0 0 520 120" fill="none"><path d="M10 110 Q 260 -30 510 70" stroke="#FFC85C" stroke-width="1.5" stroke-dasharray="5 7"/><circle cx="10" cy="110" r="4" fill="#FFC85C"/><circle cx="510" cy="70" r="4" fill="#FFC85C"/><text x="300" y="34" fill="#FFC85C" font-size="22" transform="rotate(12 300 34)">✈</text></svg>
+  <h1><small>EVA AIR · SOCIAL TEAM · FLIGHT LOG</small>社群組｜年度預算執行</h1>
   <nav id="nav"></nav>
 </header>
 <main id="app"></main>
@@ -493,7 +544,12 @@ function render(){
   })();
 
   app.innerHTML = sub + `
-  <div class="summary card">${summary}</div>
+  ${(()=>{const r=Math.min(100,Math.round((pct(pA+aDone,tB)||0)*100));return `<div class="bp">
+    <div class="main"><div class="top"><span>BUDGET BOARDING PASS</span><b>${tA===0&&aDone===0?'BOARDING SOON':'IN FLIGHT'}</b></div>${summary}</div>
+    <div class="stub"><span class="k">FLIGHT</span><span class="yr">${year}</span>
+      <span class="k" style="margin-top:8px">執行進度</span><span class="rate">${r}%<small>${wan(pA+aDone)} / ${wan(tB)}</small></span>
+      <div class="route"><span>編列</span><span class="ln"><i style="width:${r}%"></i><em style="left:${r}%">✈</em></span><span>結案</span></div>
+      <div class="barcode"></div></div></div>`})()}
   <div class="kpis sec">
     <div class="card kpi"><div class="l">原始編列</div><div class="v">${wan(annual)}</div><div class="s">專案 ${wan(pB-carryPj)}＋廣告 ${wan(aB-carryAd)}${carry?`<br>另有 ${prev} 餘款 ${wan(carry)}`:''}</div></div>
     <div class="card kpi"><div class="l">實際執行</div><div class="v">${wan(pA+aDone)}</div><div class="s">專案 ${wan(pA)}＋廣告 ${wan(aDone)}<br>執行率 ${P(pct(pA+aDone,tB))}</div></div>
