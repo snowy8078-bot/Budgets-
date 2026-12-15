@@ -114,6 +114,21 @@ details.fund summary{cursor:pointer;list-style:none}
 details.fund summary::-webkit-details-marker{display:none}
 details.fund summary::before{content:"▸ ";color:var(--g)}
 details.fund[open] summary::before{content:"▾ "}
+.mv{color:#C9772F;font-weight:700}
+.bar i.mvb{background:#F2B07A}
+/* 錢花在哪：視覺化長條 */
+.flow-row{display:grid;grid-template-columns:200px 1fr 170px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.flow-row:last-child{border-bottom:0}
+.flow-row .nm{font-weight:700;font-size:14px;line-height:1.35}
+.flow-row .nm small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.ftrack{position:relative;height:26px}
+.ftrack .bud{position:absolute;left:0;top:0;bottom:0;border:2px dashed #b9c3c8;border-radius:6px;background:#f6f1e6}
+.ftrack .act{position:absolute;left:0;top:4px;bottom:4px;border-radius:4px;display:flex;overflow:hidden}
+.ftrack .act i{display:block;height:100%}
+.fnum{text-align:right;font-size:13px;line-height:1.4}
+.fnum b{font-size:15px}
+.fgrp{font-size:12px;font-weight:700;color:var(--mute);margin:14px 0 2px}
+@media(max-width:700px){.flow-row{grid-template-columns:1fr;gap:6px}.fnum{text-align:left}}
 .empty{padding:60px;text-align:center;color:var(--mute)}
 
 /* ===================== RWD：手機 / 平板 ===================== */
@@ -176,6 +191,7 @@ details.fund[open] summary::before{content:"▾ "}
    isNew＝新專案（顯示 NEW 標籤）
    carry＝使用前一年餘款的專案（不算進當年度預算，另外標示）
    廣告 items：carry:true＝用前一年廣告餘款；amount＝分配金額、spent＝實際投放（沒寫 spent 就當作全數已投放）
+   realloc:true＝多出來的錢是從其他專案挪入（不算超支）；memo＝備註
    pic＝負責人，可填多位，例如 pic:["怡廷","Y"]
    works＝作品連結，例如 works:[{title:"正式版影片",url:"https://youtu.be/xxxx"}]
           支援 YouTube（自動抓縮圖）、IG、FB、TikTok、Google Drive、OneDrive/SharePoint、其他網址
@@ -189,9 +205,9 @@ const DATA = {
     projects: [
       { name:"讓我伴你飛", pic:["Yoyo"], stops:["走過四年的溫柔航線","結案成果影片"], works:[{title:"慢飛天使早療關注支持計畫｜走過四年的溫柔航線",url:"https://youtu.be/1oxNaQ8E9Mw",stop:"走過四年的溫柔航線"},{title:"慢飛天使早療關注支持計畫｜成果影片",url:"https://youtu.be/TPGeOAno0vY",stop:"結案成果影片"}], note:"含廣告費", budget:6500000, actual:3595000 },
       { name:"長榮小小空服營", pic:["Abbie"], stops:["聯萌總動員","如果有一天，我真的成為空服員？","孩子眼中的體驗，也是家長眼中的成長"], works:[{title:"2026長榮小小空服員｜聯萌總動員",url:"https://youtube.com/shorts/pg0Io9-buHA",stop:"聯萌總動員"},{title:"如果有一天，我真的成為空服員？",url:"https://youtube.com/shorts/1XKD1wnllkc",stop:"如果有一天，我真的成為空服員？"},{title:"孩子眼中的體驗，也是家長眼中的成長",url:"https://youtube.com/shorts/L1Aa8nnJEPQ",stop:"孩子眼中的體驗，也是家長眼中的成長"}], note:"含廣告費", budget:4000000, actual:3070000 },
-      { name:"EVA Journey 航點專案", pic:["Hower"], stops:["新加坡","阿姆斯特丹","米蘭","華盛頓","布里斯本","維也納","柬埔寨","菲律賓"], works:[{title:"Reels｜Fly with EVA Air - Washington, D.C.",url:"https://youtube.com/shorts/1e1Ev91mmHE",stop:"華盛頓"},{title:"Reels｜Ben\u2019s Chili Bowl | Washington, D.C.",url:"https://youtube.com/shorts/GsdbwXzGqEo",stop:"華盛頓"},{title:"Reels｜Georgetown | Washington, D.C.",url:"https://youtube.com/shorts/7A7c4Rl4mn0",stop:"華盛頓"},{title:"Reels｜The People\u2019s House | Washington, D.C.",url:"https://youtube.com/shorts/e1-s7Hn_Yng",stop:"華盛頓"},{title:"Reels｜Fly with EVA Air - Brisbane",url:"https://youtube.com/shorts/ksXCGBYz4gU",stop:"布里斯本"},{title:"Reels｜澳洲萌友見面會！Meet Australia\u2019s Cutest Locals",url:"https://youtube.com/shorts/c6aAUMESgzA",stop:"布里斯本"},{title:"Reels｜布里斯本最美視角！Brisbane\u2019s Best Skyline",url:"https://youtube.com/shorts/NF8v8Xk-UsI",stop:"布里斯本"},{title:"Reels｜布里斯本的春天是紫色的！Brisbane in Bloom",url:"https://youtube.com/shorts/N2SyFoXTaP4",stop:"布里斯本"},{title:"Reels｜Fly with EVA Air - Amsterdam",url:"https://youtube.com/shorts/dk9tjY3oCQs",stop:"阿姆斯特丹"},{title:"Reels｜Fly with EVA Air - Singapore",url:"https://youtube.com/shorts/FymA7wQdJC0",stop:"新加坡"},{title:"Reels｜Fly with EVA Air - Milan",url:"https://youtube.com/shorts/h4EMVxNgoTg",stop:"米蘭"}], vendor:"Edison", note:"新加坡、阿姆斯特丹、米蘭、華盛頓、布里斯本、維也納、柬埔寨、菲律賓", budget:1000000, actual:1053650 },
+      { name:"EVA Journey 航點專案", pic:["Hower"], stops:["新加坡","阿姆斯特丹","米蘭","華盛頓","布里斯本","維也納","柬埔寨","菲律賓"], works:[{title:"Reels｜Fly with EVA Air - Washington, D.C.",url:"https://youtube.com/shorts/1e1Ev91mmHE",stop:"華盛頓"},{title:"Reels｜Ben\u2019s Chili Bowl | Washington, D.C.",url:"https://youtube.com/shorts/GsdbwXzGqEo",stop:"華盛頓"},{title:"Reels｜Georgetown | Washington, D.C.",url:"https://youtube.com/shorts/7A7c4Rl4mn0",stop:"華盛頓"},{title:"Reels｜The People\u2019s House | Washington, D.C.",url:"https://youtube.com/shorts/e1-s7Hn_Yng",stop:"華盛頓"},{title:"Reels｜Fly with EVA Air - Brisbane",url:"https://youtube.com/shorts/ksXCGBYz4gU",stop:"布里斯本"},{title:"Reels｜澳洲萌友見面會！Meet Australia\u2019s Cutest Locals",url:"https://youtube.com/shorts/c6aAUMESgzA",stop:"布里斯本"},{title:"Reels｜布里斯本最美視角！Brisbane\u2019s Best Skyline",url:"https://youtube.com/shorts/NF8v8Xk-UsI",stop:"布里斯本"},{title:"Reels｜布里斯本的春天是紫色的！Brisbane in Bloom",url:"https://youtube.com/shorts/N2SyFoXTaP4",stop:"布里斯本"},{title:"Reels｜Fly with EVA Air - Amsterdam",url:"https://youtube.com/shorts/dk9tjY3oCQs",stop:"阿姆斯特丹"},{title:"Reels｜Fly with EVA Air - Singapore",url:"https://youtube.com/shorts/FymA7wQdJC0",stop:"新加坡"},{title:"Reels｜Fly with EVA Air - Milan",url:"https://youtube.com/shorts/h4EMVxNgoTg",stop:"米蘭"}], vendor:"Edison", note:"新加坡、阿姆斯特丹、米蘭、華盛頓、布里斯本、維也納、柬埔寨、菲律賓", budget:1000000, actual:1000000, memo:"帳面 1,053,650，含稅／未稅待與 Edison 確認，暫以 100 萬（未稅）計" },
       { name:"Spotlight City 航點專案", pic:["Hower"], stops:["越南"], works:[{title:"Spotlight City Ep3 - Ho Chi Minh City",url:"https://youtu.be/A66Z9jmu-wI",stop:"越南"},{title:"Reels｜Fly with EVA Air - Ho Chi Minh City",url:"https://youtube.com/shorts/9YQxi0_OJwI",stop:"越南"},{title:"Reels｜Spotlight City | Ho Chi Minh City",url:"https://youtube.com/shorts/SHccEpYxQN0",stop:"越南"}], vendor:"探索星球", note:"越南＋飛行學校（飛行學校未執行）", budget:1800000, actual:651000 },
-      { name:"2026 聖誕節＆2027 農曆新年", pic:["Christy"], stops:["聖誕節","農曆新年"], works:[{title:"正片｜2026 聖誕影片《Believe》Where you believe, magic happens.",url:"https://youtu.be/xoma9uMRZp8",stop:"聖誕節"},{title:"Reels｜機上獨家搶先看！聖誕影片《Believe》12.14 上線",url:"https://youtube.com/shorts/PSV4xkQMZyg",stop:"聖誕節"},{title:"Reels｜有我們在，你只管做夢｜聖誕影片《Believe》",url:"https://youtube.com/shorts/fa83C80Ta4k",stop:"聖誕節"},{title:"Reels｜美好，總在值得相信的地方發生｜《Believe》",url:"https://youtube.com/shorts/VWnAiqBrJNU",stop:"聖誕節"}], budget:1500000, actual:2850600 },
+      { name:"2026 聖誕節＆2027 農曆新年", pic:["Christy"], stops:["聖誕節","農曆新年"], works:[{title:"正片｜2026 聖誕影片《Believe》Where you believe, magic happens.",url:"https://youtu.be/xoma9uMRZp8",stop:"聖誕節"},{title:"Reels｜機上獨家搶先看！聖誕影片《Believe》12.14 上線",url:"https://youtube.com/shorts/PSV4xkQMZyg",stop:"聖誕節"},{title:"Reels｜有我們在，你只管做夢｜聖誕影片《Believe》",url:"https://youtube.com/shorts/fa83C80Ta4k",stop:"聖誕節"},{title:"Reels｜美好，總在值得相信的地方發生｜《Believe》",url:"https://youtube.com/shorts/VWnAiqBrJNU",stop:"聖誕節"}], budget:1500000, actual:2850600, realloc:true },
     ],
     ad: {
       title:"CaCaFly 廣告預算",
@@ -264,10 +280,10 @@ function nav(){
     `<button class="${y===year?'on':''}" ${DATA[y]?'':'disabled title="待補"'} onclick="year='${y}';render()">${y}${DATA[y]?'':'（待補）'}</button>`).join("");
 }
 
-function execBar(r){
-  const cls = r>1 ? "ov" : r>=.9 ? "warn" : "";
+function execBar(r, mv){
+  const cls = r>1 ? (mv?"mvb":"ov") : r>=.9 ? "warn" : "";
   return `<div style="flex:1;min-width:120px"><div class="bar"><i class="${cls}" style="width:${Math.min(r,1)*100}%"></i>${r>1?'':'<b style="left:calc(100% - 2px)"></b>'}</div>
-          <div class="pct ${r>1?'over':''}">${P(r)}</div></div>`;
+          <div class="pct ${r>1?(mv?'mv':'over'):''}">${P(r)}</div></div>`;
 }
 function shareBar(v, o){ return `<div class="share ${o?'o':''}"><div class="sb"><i style="width:${v*100}%"></i></div>${P(v)}</div>`; }
 function donut(items, total, center, sub, restLbl="尚未使用"){
@@ -285,6 +301,28 @@ function labelTables(){
     const heads=[...t.rows[0].cells].map(c=>c.textContent.trim());
     [...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.setAttribute("data-label",heads[i]||"")));
   });
+}
+function flowChart(D){
+  const pr=D.projects, prev=Number(year)-1;
+  const ads=p=>D.ad.items.filter(i=>(i.proj||i.name)===p.name);
+  const done=i=>i.paid ?? (i.spent!==undefined?i.spent:i.amount);
+  const rows=pr.map(p=>{ const a=ads(p); return {p, aB:a.reduce((s,i)=>s+i.amount,0), aA:a.reduce((s,i)=>s+done(i),0)}; });
+  const max=Math.max(...rows.map(r=>Math.max(r.p.budget+r.aB, r.p.actual+r.aA)),1);
+  const row=r=>{ const p=r.p, B=p.budget+r.aB, over=p.actual>p.budget;
+    return `<div class="flow-row"><div class="nm">${esc(p.name)}<small>${(p.pic||[]).join("、")}${p.memo?"・含稅待確認":""}</small></div>
+      <div class="ftrack"><div class="bud" style="width:${B/max*100}%"></div>
+        <div class="act" style="width:${(p.actual+r.aA)/max*100}%">
+          <i style="width:${Math.min(p.actual,p.budget)/(p.actual+r.aA||1)*100}%;background:var(--g)"></i>
+          ${over?`<i style="width:${(p.actual-p.budget)/(p.actual+r.aA)*100}%;background:${p.realloc?'#F2B07A':'var(--bad)'}"></i>`:''}
+          <i style="width:${r.aA/(p.actual+r.aA||1)*100}%;background:var(--o)"></i></div></div>
+      <div class="fnum"><b>${wan(p.actual+r.aA)}</b> / ${wan(B)}<br><span style="color:var(--mute)">${B?P((p.actual+r.aA)/B):""}${over&&p.realloc?`・含挪入 ${wan(p.actual-p.budget)}`:''}</span></div></div>`; };
+  const ann=rows.filter(r=>!r.p.carry), car=rows.filter(r=>r.p.carry);
+  return `<div class="card sec"><h2>錢花在哪</h2>
+    <div class="sub">虛線框＝原始編列（專案＋廣告），實心＝實際執行。框越滿代表用得越多。</div>
+    <div class="keys" style="margin:6px 0 4px"><span><i style="background:var(--g)"></i>專案</span><span><i style="background:var(--o)"></i>廣告</span><span><i style="background:#F2B07A"></i>其他專案挪入</span><span><i style="border:2px dashed #b9c3c8;background:#f6f1e6"></i>原始編列</span></div>
+    ${car.length?`<div class="fgrp">${year} 年度預算專案</div>`:''}${ann.map(row).join('')}
+    ${car.length?`<div class="fgrp">↻ 用 ${prev} 餘款製作</div>${car.map(row).join('')}`:''}
+  </div>`;
 }
 function render(){
   nav();
@@ -327,7 +365,9 @@ function render(){
       L.push(`目前<b>還沒開始執行</b>。廣告 ${wan(aB)} 已分給專案 ${wan(aAlloc)}，<b>剩餘 ${wan(adLeft)}</b> 還沒分配。`);
     } else {
       L.push(`<b>實際執行 ${wan(pA+aDone)}</b>：專案 ${wan(pA)}（${P(pct(pA,pB))}）、廣告 ${wan(aDone)}${notRun?`（另有 ${wan(notRun)} 執行中或還沒上）`:''}。`);
-      if(overs.length) L.push(`<span class="over">超支：${overs.map(p=>`${esc(p.name)} ${wan(p.actual-p.budget)}`).join("、")}</span>。`);
+      const mv=overs.filter(p=>p.realloc), ov=overs.filter(p=>!p.realloc);
+      if(mv.length) L.push(`<span class="mv">預算挪移：${mv.map(p=>`${esc(p.name)} 多用 ${wan(p.actual-p.budget)}，由其他專案的剩餘挪入`).join("、")}</span>。`);
+      if(ov.length) L.push(`<span class="over">超支：${ov.map(p=>`${esc(p.name)} ${wan(p.actual-p.budget)}`).join("、")}</span>。`);
       L.push(`<b>剩餘</b>：專案 ${outPj?`${wan(pB-pA)}，其中 ${wan(outPj)} 留給 ${Number(year)+1} 的專案，最後剩 ${fmt(pjLeft)}`:wan(pB-pA)}；廣告 ${adLeft<0?`<span class="over">不足 ${wan(-adLeft)}</span>`:wan(adLeft)}。`);
     }
     return L.join("<br>");
@@ -341,6 +381,8 @@ function render(){
     <div class="card kpi"><div class="l">專案剩餘</div><div class="v" style="color:var(--g)">${outPj?fmt(pjLeft):wan(pB-pA)}</div><div class="s">${outPj?`另有 ${wan(outPj)} 留給 ${Number(year)+1} 的專案`:(pA===0?'還沒開始執行':`執行率 ${P(pct(pA,pB))}`)}</div></div>
     <div class="card kpi"><div class="l">廣告剩餘</div><div class="v" style="color:${adLeft<0?'var(--bad)':'var(--o)'}">${adLeft<0?'−'+wan(-adLeft):wan(adLeft)}</div><div class="s">廣告 ${wan(aB)} 已分給專案 ${wan(aAlloc+outAd)}${outAd?`（含留給 ${Number(year)+1} ${wan(outAd)}）`:''}</div></div>
   </div>
+
+  ${flowChart(D)}
 
   <details class="card sec fund"><summary><h2 style="display:inline">資金說明</h2><span class="sub" style="margin-left:8px">點開看錢從哪來、到哪去</span></summary>
     <div class="sub">${carry?`除了 ${year} 年度預算，另使用 ${prev} 年餘款 ${wan(carry)}（${[carryPj?`專案 ${wan(carryPj)}`:'',carryAd?`廣告 ${wan(carryAd)}`:''].filter(Boolean).join('＋')}）`:'年度預算的使用情形'}</div>
@@ -374,17 +416,17 @@ function render(){
 `}
   <div class="card sec">
     <h2>專案預算執行</h2>
-    <div class="sub">執行率＝實際執行 ÷ 原始編列；占比＝${pA>0?"該專案實際花費占":"該專案預算占"}${carryPj?"同一區":"全部"}專案${pA>0?"花費":"預算"}的比例${overs.length?`｜<span class="over">${overs.map(p=>p.name).join("、")} 超支</span>`:''}</div>
+    <div class="sub">執行率＝實際執行 ÷ 原始編列；占比＝${pA>0?"該專案實際花費占":"該專案預算占"}${carryPj?"同一區":"全部"}專案${pA>0?"花費":"預算"}的比例${overs.filter(p=>!p.realloc).length?`｜<span class="over">${overs.filter(p=>!p.realloc).map(p=>p.name).join("、")} 超支</span>`:''}</div>
     <div class="tw"><table>
       <tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th class="barcell">執行率</th><th>${pA>0?"花費占比":"預算占比"}</th></tr>
       ${[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)].map((p,i,arr)=>{ const d=p.budget-p.actual, r=pct(p.actual,p.budget);
         const grp = carryPj && (i===0 || (p.carry && !arr[i-1].carry)) ? `<tr class="grp"><td colspan="6">${p.carry?`↻ 使用 ${prev} 餘款製作（不計入 ${year} 年度預算）`:`${year} 年度預算專案`}</td></tr>` : '';
         return grp + `<tr>
-        <td><div class="nm">${esc(p.name)}${p.carry?`<span class="tag" style="background:#efe9da;color:#6f6b5e">${prev} 餘款</span>`:""}${p.isNew?`<span class="tag" style="background:#e5f0f2;color:var(--g)">NEW</span>`:""}${p.vendor?`<span class="tag">by ${esc(p.vendor)}</span>`:''}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}
+        <td><div class="nm">${esc(p.name)}${p.carry?`<span class="tag" style="background:#efe9da;color:#6f6b5e">${prev} 餘款</span>`:""}${p.isNew?`<span class="tag" style="background:#e5f0f2;color:var(--g)">NEW</span>`:""}${p.vendor?`<span class="tag">by ${esc(p.vendor)}</span>`:''}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}${p.memo?`<div class="note" style="color:#C9772F">※ ${esc(p.memo)}</div>`:''}
           <div>${(p.pic&&p.pic.length)?p.pic.map(x=>`<span class="pic">👤 ${esc(x)}</span>`).join(''):'<span class="pic none">PIC 未填</span>'}</div></td>
         <td>${fmt(p.budget)}</td><td>${fmt(p.actual)}</td>
-        <td class="${d<0?'over':'left'}">${d<0?'超支 '+fmt(-d):fmt(d)}</td>
-        <td class="barcell">${execBar(r)}</td><td>${(()=>{ const grp=pr.filter(x=>!!x.carry===!!p.carry), ga=grp.reduce((s,x)=>s+x.actual,0), gb=grp.reduce((s,x)=>s+x.budget,0); return shareBar(pA>0?pct(p.actual,ga):pct(p.budget,gb)); })()}</td></tr>`}).join("")}
+        <td class="${d<0?(p.realloc?'mv':'over'):'left'}">${d<0?(p.realloc?'挪入 ':'超支 ')+fmt(-d):fmt(d)}</td>
+        <td class="barcell">${execBar(r,p.realloc)}</td><td>${(()=>{ const grp=pr.filter(x=>!!x.carry===!!p.carry), ga=grp.reduce((s,x)=>s+x.actual,0), gb=grp.reduce((s,x)=>s+x.budget,0); return shareBar(pA>0?pct(p.actual,ga):pct(p.budget,gb)); })()}</td></tr>`}).join("")}
       <tr class="total"><td>合計</td><td>${fmt(pB)}</td><td>${fmt(pA)}</td><td class="left">${fmt(pB-pA)}</td><td class="barcell">${execBar(pct(pA,pB))}</td><td>100%</td></tr>
     </table></div>
   </div>
@@ -490,7 +532,7 @@ function budgetStrip(p){
   const cell=(l,v,sub,col)=>`<div style="flex:1;min-width:130px"><div style="font-size:12px;color:var(--mute)">${l}</div><div style="font-size:17px;font-weight:700;color:${col||'var(--ink)'}">${v}</div>${sub?`<div style="font-size:12px;color:var(--mute)">${sub}</div>`:''}</div>`;
   return `<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf6e8;border:1px solid var(--line)">
     ${cell("原始編列"+(p.carry?`（${Number(year)-1} 餘款）`:""), "NT$ "+fmt(p.budget), p.note&&/廣告/.test(p.note)?p.note:"")}
-    ${cell("實際執行", "NT$ "+fmt(p.actual), p.budget?`執行率 ${P(r)}${r>1?"・超支":""}`:"", r>1?"var(--bad)":"var(--g)")}
+    ${cell("實際執行", "NT$ "+fmt(p.actual), p.budget?`執行率 ${P(r)}${r>1?(p.realloc?"・含其他專案挪入":"・超支"):""}`:"", r>1?(p.realloc?"#C9772F":"var(--bad)"):"var(--g)")}
     ${cell("廣告原始編列", adAmt?"NT$ "+fmt(adAmt):"—", adAmt?`${ads.length} 檔${ads.some(i=>i.fromPrev)?`（含 ${Number(year)-1} CaCaFly ${wan(ads.filter(i=>i.fromPrev).reduce((s,i)=>s+i.amount,0))}）`:""}・實際執行 ${fmt(adSp)}`:(p.note&&/廣告/.test(p.note)?"含在原始編列內":"未編列"), "var(--o)")}
     ${cell("實際執行合計", "NT$ "+fmt((p.actual||0)+adSp), "專案＋廣告")}
   </div>`;
