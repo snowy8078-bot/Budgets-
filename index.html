@@ -174,19 +174,19 @@ const DATA = {
       title:"CaCaFly 廣告預算",
       sources:[ ["2026 廣告費",2500000,false], ["2025 專案餘款",2500000,true] ],   // true＝非當年度預算（前一年餘款併入）
       items:[   // 依 CaCaFly「長榮航空_2026 社群宣傳廣告_預算使用明細」；period＝走期
-        { name:"航點推廣｜新加坡", period:"2026/05/14 – 05/27", amount:300000 },
-        { name:"航點推廣｜米蘭", period:"2026/07/17 – 07/30", amount:300000 },
-        { name:"航點推廣｜阿姆斯特丹", period:"2026/08/08 – 08/21", amount:300000 },
-        { name:"航點推廣｜胡志明（Spotlight City）", period:"2026/09/04 – 09/20", amount:600000 },
-        { name:"小小空服員", period:"2026/09/19 – 10/01", amount:150000, note:"明細原列 20 萬，實際 15 萬" },
-        { name:"航點推廣｜華盛頓", period:"2026/10/16 – 10/29", amount:400000 },
-        { name:"航點推廣｜布里斯本", period:"2026/12（執行中）", amount:250000 },
-        { name:"2026 聖誕節影片", period:"2026/12/03 – 12/25", amount:1000000 },
-        { name:"2027 農曆新年影片", period:"尚未執行", amount:600000 },
-        { name:"航點推廣｜維也納", period:"尚未執行", amount:250000 },
-        { name:"航點推廣｜菲律賓（馬尼拉）", period:"尚未執行", amount:250000 },
-        { name:"航點推廣｜柬埔寨（金邊）", period:"尚未執行", amount:250000 },
-        { name:"航點探索｜台灣篇（Spotlight City Taiwan）", period:"尚未執行（預計 2027/2–3）", amount:300000 },
+        { name:"航點推廣｜新加坡", proj:"EVA Journey 航點專案", period:"2026/05/14 – 05/27", amount:300000 },
+        { name:"航點推廣｜米蘭", proj:"EVA Journey 航點專案", period:"2026/07/17 – 07/30", amount:300000 },
+        { name:"航點推廣｜阿姆斯特丹", proj:"EVA Journey 航點專案", period:"2026/08/08 – 08/21", amount:300000 },
+        { name:"航點推廣｜胡志明（Spotlight City）", proj:"Spotlight City 航點專案", period:"2026/09/04 – 09/20", amount:600000 },
+        { name:"小小空服員", proj:"長榮小小空服營", period:"2026/09/19 – 10/01", amount:150000, note:"明細原列 20 萬，實際 15 萬" },
+        { name:"航點推廣｜華盛頓", proj:"EVA Journey 航點專案", period:"2026/10/16 – 10/29", amount:400000 },
+        { name:"航點推廣｜布里斯本", proj:"EVA Journey 航點專案", period:"2026/12（執行中）", amount:250000 },
+        { name:"2026 聖誕節影片", proj:"2026 聖誕節＆2027 農曆新年", period:"2026/12/03 – 12/25", amount:1000000 },
+        { name:"2027 農曆新年影片", proj:"2026 聖誕節＆2027 農曆新年", period:"尚未執行", amount:600000 },
+        { name:"航點推廣｜維也納", proj:"EVA Journey 航點專案", period:"尚未執行", amount:250000 },
+        { name:"航點推廣｜菲律賓（馬尼拉）", proj:"EVA Journey 航點專案", period:"尚未執行", amount:250000 },
+        { name:"航點推廣｜柬埔寨（金邊）", proj:"EVA Journey 航點專案", period:"尚未執行", amount:250000 },
+        { name:"航點探索｜台灣篇（Spotlight City Taiwan）", proj:"Spotlight City Taiwan", period:"尚未執行（預計 2027/2–3）", amount:300000 },
       ]
     }
   },
@@ -439,10 +439,25 @@ function workCard(w){
     <div class="tt">${esc(w.title||plat)}
       ${(w.also&&w.also.length)||w.views?`<div style="font-size:11px;color:var(--mute);font-weight:400;margin-top:3px">${w.views?`👁 ${Number(w.views).toLocaleString("zh-TW")}　`:""}${w.also&&w.also.length?`同步：${w.also.map(esc).join("・")}`:""}</div>`:""}</div></a>`;
 }
+function projAds(p){ const D=DATA[year]; return D.ad.items.filter(i=>(i.proj||i.name)===p.name); }
+function stopAds(p,st){ const key=st==="越南"?"胡志明":st; return projAds(p).filter(i=>i.name.includes(key)).reduce((s,i)=>s+i.amount,0); }
+function budgetStrip(p){
+  const ads=projAds(p), adAmt=ads.reduce((s,i)=>s+i.amount,0), adSp=ads.reduce((s,i)=>s+(i.spent??i.amount),0);
+  const hasSpentField=ads.some(i=>i.spent!==undefined);
+  const r=p.budget?p.actual/p.budget:0;
+  const cell=(l,v,sub,col)=>`<div style="flex:1;min-width:130px"><div style="font-size:12px;color:var(--mute)">${l}</div><div style="font-size:17px;font-weight:700;color:${col||'var(--ink)'}">${v}</div>${sub?`<div style="font-size:12px;color:var(--mute)">${sub}</div>`:''}</div>`;
+  return `<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf6e8;border:1px solid var(--line)">
+    ${cell("製作預算"+(p.carry?`（${Number(year)-1} 餘款）`:""), "NT$ "+fmt(p.budget), p.note&&/廣告/.test(p.note)?p.note:"")}
+    ${cell("製作實際", "NT$ "+fmt(p.actual), p.budget?`執行率 ${P(r)}${r>1?"・超支":""}`:"", r>1?"var(--bad)":"var(--g)")}
+    ${cell("廣告"+(hasSpentField?"分配":""), adAmt?"NT$ "+fmt(adAmt):"—", adAmt?`${ads.length} 檔${hasSpentField?`・已投放 ${fmt(adSp)}`:""}`:(p.note&&/廣告/.test(p.note)?"含在製作預算內":"未編列"), "var(--o)")}
+    ${cell("合計投入", "NT$ "+fmt((p.actual||0)+(hasSpentField?adSp:adAmt)), "製作實際＋廣告"+(hasSpentField?"已投放":""))}
+  </div>`;
+}
 function renderStops(p){
   const ws=p.works||[], other=ws.filter(w=>!p.stops.includes(w.stop));
   return `<div class="stopgrid">${p.stops.map(st=>{const list=ws.filter(w=>w.stop===st);
-    return `<div class="stop"><div class="sh">${p.vendor?'📍 ':''}${esc(st)}<span>${list.length} 件</span></div>
+    const sa=(stopAds(p,st)); 
+    return `<div class="stop"><div class="sh">${p.vendor?'📍 ':''}${esc(st)}<span>${list.length} 件</span></div>${sa?`<div style="font-size:12px;color:var(--mute);margin-top:2px">廣告 ${wan(sa)}</div>`:''}
       ${list.length?`<div class="wgrid">${list.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}</div>`}).join('')}
     ${other.length?`<div class="stop"><div class="sh">其他<span>${other.length} 件</span></div><div class="wgrid">${other.map(workCard).join('')}</div></div>`:''}</div>`;
 }
@@ -454,6 +469,7 @@ function renderWorks(D){
       ${(p.pic||[]).map(x=>`<span class="pic" style="margin:0">👤 ${esc(x)}</span>`).join('')}
       <span style="margin-left:auto;font-size:12px;color:var(--mute)">${p.stops?`已放 ${p.stops.filter(st=>(p.works||[]).some(w=>w.stop===st)).length} / ${p.stops.length}・`:""}${(p.works||[]).length} 件</span></div>
     ${p.stops ? renderStops(p) : (p.works||[]).length?`<div class="wgrid">${p.works.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}
+    ${budgetStrip(p)}
   </div>`).join('');
 }
 function bindPF(D){
