@@ -410,7 +410,7 @@ function adTransposed(ad, aB, doneOf, outAd){
   const row=(lbl,k)=>`<tr><th>${lbl}</th>${C.map(c=>`<td class="${c.tt?'tt':''}">${c[k]}</td>`).join('')}</tr>`;
   return `<div class="tw tmob"><table class="tp">
     <tr><th></th>${C.map(c=>`<th class="${c.tt?'tt':''}">${c.h}</th>`).join('')}</tr>
-    ${hasPer?row('走期','per'):''}${row('金額','b')}${row('實際執行','a')}${row('占比','r')}
+    ${hasPer?row('走期','per'):''}${row('金額','b')}${row('占比','r')}
   </table></div>`;
 }
 function transposed(pr, pB, pA, prev){
@@ -542,20 +542,20 @@ function render(){
       const split = carryAd && ad.items.some(i=>i.carry);
       const pools = split ? [[`${year} 廣告費`, aB-carryAd, ad.items.filter(i=>!i.carry), true], [`${prev} 廣告餘款`, carryAd, ad.items.filter(i=>i.carry), false]]
                             : [[null, aB, ad.items, true]];
-      const cols = 4 + (ad.items.some(i=>i.period)?1:0);
+      const cols = 3 + (ad.items.some(i=>i.period)?1:0);
       const hasPer = ad.items.some(i=>i.period);
       const pend = it => /尚未/.test(it.period||'');
       const hasPaid = ad.items.some(i=>i.paid!==undefined);
-      let h = `<tr><th>投放項目</th>${hasPer?'<th style="text-align:left">走期</th>':''}<th>金額</th><th>實際執行</th><th>占廣告預算</th></tr>`;
+      let h = `<tr><th>投放項目</th>${hasPer?'<th style="text-align:left">走期</th>':''}<th>金額</th><th>占廣告預算</th></tr>`;
       pools.forEach(([label,cap,list,main])=>{
         const al=list.reduce((s,i)=>s+i.amount,0), sp=list.reduce((s,i)=>s+spentOf(i),0);
         if(label) h+=`<tr class="grp"><td colspan="${cols}">${main?'':'↻ '}${label}（可用 ${wan(cap)}）</td></tr>`;
-        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}${it.note?`<div class="note">${esc(it.note)}</div>`:""}</td>${hasPer?`<td style="text-align:left;font-size:13px;color:${pend(it)?'#C9772F':'var(--mute)'};${pend(it)?'font-weight:700':''}">${esc((it.period||'').replace(/^尚未執行/,'TBA'))}</td>`:''}<td>${fmt(it.amount)}</td><td style="color:${doneOf(it)>=it.amount&&doneOf(it)>0?'var(--g)':'var(--mute)'}">${doneOf(it)?fmt(doneOf(it)):'TBA'}</td><td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
-        h+=`<tr class="total"><td>${label?label+' ':''}合計${hasPer&&list.some(pend)?`<div class="note">其中 TBA ${fmt(list.filter(pend).reduce((s,i)=>s+i.amount,0))}</div>`:''}</td>${hasPer?'<td></td>':''}<td>${fmt(al)}</td><td>${fmt(list.reduce((s,i)=>s+doneOf(i),0))}</td><td>${shareBar(pct(al,cap),1)}</td></tr>`;
+        h+=list.map(it=>`<tr><td class="nm">${esc(it.name)}${it.note?`<div class="note">${esc(it.note)}</div>`:""}</td>${hasPer?`<td style="text-align:left;font-size:13px;color:${pend(it)?'#C9772F':'var(--mute)'};${pend(it)?'font-weight:700':''}">${esc((it.period||'').replace(/^尚未執行/,'TBA'))}</td>`:''}<td>${fmt(it.amount)}</td><td>${shareBar(pct(it.amount,cap),1)}</td></tr>`).join("");
+        h+=`<tr class="total"><td>${label?label+' ':''}合計${hasPer&&list.some(pend)?`<div class="note">其中 TBA ${fmt(list.filter(pend).reduce((s,i)=>s+i.amount,0))}</div>`:''}</td>${hasPer?'<td></td>':''}<td>${fmt(al)}</td><td>${shareBar(pct(al,cap),1)}</td></tr>`;
         const out = main ? outAd : 0;
-        if(out) h+=`<tr><td class="nm" style="color:#C9772F">留給 ${Number(year)+1}${outAdNames?`<div class="note" style="color:#C9772F">${esc(outAdNames)}</div>`:""}</td>${hasPer?'<td></td>':''}<td style="color:#C9772F;font-weight:700">${fmt(out)}</td><td></td><td>${shareBar(pct(out,cap))}</td></tr>`;
+        if(out) h+=`<tr><td class="nm" style="color:#C9772F">留給 ${Number(year)+1}${outAdNames?`<div class="note" style="color:#C9772F">${esc(outAdNames)}</div>`:""}</td>${hasPer?'<td></td>':''}<td style="color:#C9772F;font-weight:700">${fmt(out)}</td><td>${shareBar(pct(out,cap))}</td></tr>`;
         const left=cap-al-out;
-        h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':'剩餘'}${hasPlan?'<div class="note">還沒分給專案</div>':''}</td>${hasPer?'<td></td>':''}<td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td><td></td><td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
+        h+=`<tr><td class="nm" style="color:${left<0?'var(--bad)':'var(--g)'}">${left<0?'不足':'剩餘'}${hasPlan?'<div class="note">還沒分給專案</div>':''}</td>${hasPer?'<td></td>':''}<td class="${left<0?'over':'left'}">${left<0?'−'+fmt(-left):fmt(left)}</td><td>${left<0?'':shareBar(pct(left,cap))}</td></tr>`;
       });
       return `<div class="tw tdesk"><table>${h}</table></div>`;
     })()}
