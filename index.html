@@ -459,7 +459,7 @@ function workCard(w){
 }
 function projAds(p){ const D=DATA[year], pv=DATA[String(Number(year)-1)];
   const own=D.ad.items.filter(i=>(i.proj||i.name)===p.name);
-  const prevItems = pv ? pv.ad.items.filter(i=>i.proj===p.name).map(i=>({...i, fromPrev:true, spent:0})) : [];
+  const prevItems = (pv && p.carry) ? pv.ad.items.filter(i=>i.proj===p.name).map(i=>({...i, fromPrev:true, spent:0})) : [];
   return [...own, ...prevItems]; }
 function stopAds(p,st){ const key=st==="越南"?"胡志明":st; return projAds(p).filter(i=>i.name.includes(key)).reduce((s,i)=>s+i.amount,0); }
 function budgetStrip(p){
