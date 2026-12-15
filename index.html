@@ -751,7 +751,11 @@ function renderPF(D){
   <!--SPLIT--><details class="card sec fund">
     <summary><h2 style="display:inline">各投放項目的平台明細</h2></summary>
     <div class="sub">${year==="2026"?"來源：CaCaFly 明細（截至 12/15）。":""}</div>
-    <div class="tw"><table>
+    ${(()=>{const C=items.map(it=>{const p=pfGet(year,it);return {h:esc(adShort(it.name)),b:wan(it.amount),...Object.fromEntries(PLATFORMS.map(([k])=>[k,Number(p[k])?wan(Number(p[k])):'<span style="color:var(--mute)">—</span>']))}});
+      C.push({h:'合計',b:wan(all),tt:1,...Object.fromEntries(PLATFORMS.map(([k])=>[k,wan(totals[k])]))});
+      const row=(l,k,c)=>`<tr><th>${c?`<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${c};margin-right:5px"></i>`:''}${l}</th>${C.map(x=>`<td class="${x.tt?'tt':''}">${x[k]}</td>`).join('')}</tr>`;
+      return `<div class="tw tmob"><table class="tp"><tr><th></th>${C.map(x=>`<th class="${x.tt?'tt':''}">${x.h}</th>`).join('')}</tr>${row('金額','b')}${PLATFORMS.map(([k,n,c])=>row(n,k,c)).join('')}</table></div>`})()}
+    <div class="tw tdesk"><table>
       <tr><th>投放項目</th><th>金額</th>${PLATFORMS.map(([k,n])=>`<th>${n}</th>`).join('')}<th style="text-align:left">分配比例</th></tr>
       ${rows}
       <tr class="total"><td>合計</td><td>${fmt(all)}</td>${PLATFORMS.map(([k])=>`<td>${fmt(totals[k])}</td>`).join('')}<td></td></tr>
