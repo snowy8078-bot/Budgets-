@@ -91,6 +91,23 @@ td input.pf:focus{outline:2px solid #9fd0d8;border-color:var(--g)}
 .stop .wk .tt{font-size:12px;padding:6px 8px}
 .stop .wempty{padding:14px;margin-top:10px;font-size:12px}
 .wempty{border:2px dashed #e3d8bd;border-radius:10px;padding:22px;text-align:center;color:#9aa5a0;font-size:13px;margin-top:12px}
+.acc{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.acc details{border-bottom:1px solid var(--line)}
+.acc details:last-of-type{border-bottom:0}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;font-weight:700}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::before{content:"▸";color:var(--g);font-size:14px;transition:transform .15s;display:inline-block;width:12px}
+.acc details[open] summary::before{transform:rotate(90deg)}
+.acc details[open] summary{background:#fbf6e8}
+.acc summary:hover{background:#fdf9ef}
+.acc .t{font-size:15px}
+.acc .m{margin-left:auto;font-size:13px;color:var(--mute);font-weight:400;display:flex;gap:12px;align-items:center}
+.acc .m b{color:var(--o);font-weight:700}
+.acc details.nowk .t{color:var(--mute)}
+.acc details > .wgrid,.acc details > .wempty{margin:0;padding:12px 16px 16px}
+.acc .wempty{margin:12px 16px 16px!important;padding:14px}
+.acc-tools{display:flex;gap:8px;justify-content:flex-end;padding:8px 12px;background:#fdf9ef;border-top:1px solid var(--line)}
+.acc-tools button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 12px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer}
 .empty{padding:60px;text-align:center;color:var(--mute)}
 
 /* ===================== RWD：手機 / 平板 ===================== */
@@ -458,6 +475,17 @@ function budgetStrip(p){
 }
 function renderStops(p){
   const ws=p.works||[], other=ws.filter(w=>!p.stops.includes(w.stop));
+  if(p.stops.length>3){   // 航點多 → 風琴夾
+    return `<div class="acc">${p.stops.map(st=>{const list=ws.filter(w=>w.stop===st), sa=stopAds(p,st);
+      return `<details${list.length?'':' class="nowk"'}><summary>
+          <span class="t">${p.vendor?'📍 ':''}${esc(st)}</span>
+          <span class="m">${list.length?`${list.length} 件作品`:'尚未放作品'}${sa?`<b>廣告 ${wan(sa)}</b>`:''}</span>
+        </summary>
+        ${list.length?`<div class="wgrid">${list.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}
+      </details>`}).join('')}
+      ${other.length?`<details><summary><span class="t">其他</span><span class="m">${other.length} 件作品</span></summary><div class="wgrid">${other.map(workCard).join('')}</div></details>`:''}
+      <div class="acc-tools"><button onclick="this.closest('.acc').querySelectorAll('details').forEach(d=>d.open=true)">全部展開</button><button onclick="this.closest('.acc').querySelectorAll('details').forEach(d=>d.open=false)">全部收合</button></div></div>`;
+  }
   return `<div class="stopgrid">${p.stops.map(st=>{const list=ws.filter(w=>w.stop===st);
     const sa=(stopAds(p,st)); 
     return `<div class="stop"><div class="sh">${p.vendor?'📍 ':''}${esc(st)}<span>${list.length} 件</span></div>${sa?`<div style="font-size:12px;color:var(--mute);margin-top:2px">廣告 ${wan(sa)}</div>`:''}
