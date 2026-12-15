@@ -199,6 +199,7 @@ details.fund[open] summary::before{content:"▾ "}
    isNew＝新專案（顯示 NEW 標籤）
    carry＝使用前一年餘款的專案（不算進當年度預算，另外標示）
    廣告 items：carry:true＝用前一年廣告餘款；amount＝分配金額、spent＝實際投放（沒寫 spent 就當作全數已投放）
+   adInside＝專案預算內含的廣告費（約略，不在 CaCaFly 內）
    realloc:true＝多出來的錢是從其他專案挪入（不算超支）；memo＝備註
    pic＝負責人，可填多位，例如 pic:["怡廷","Y"]
    works＝作品連結，例如 works:[{title:"正式版影片",url:"https://youtu.be/xxxx"}]
@@ -211,8 +212,8 @@ details.fund[open] summary::before{content:"▾ "}
 const DATA = {
   "2026": {
     projects: [
-      { name:"讓我伴你飛", pic:["Yoyo"], stops:["走過四年的溫柔航線","結案成果影片"], works:[{title:"慢飛天使早療關注支持計畫｜走過四年的溫柔航線",url:"https://youtu.be/1oxNaQ8E9Mw",stop:"走過四年的溫柔航線"},{title:"慢飛天使早療關注支持計畫｜成果影片",url:"https://youtu.be/TPGeOAno0vY",stop:"結案成果影片"}], note:"含廣告費", budget:6500000, actual:3595000 },
-      { name:"長榮小小空服營", pic:["Abbie"], stops:["聯萌總動員","如果有一天，我真的成為空服員？","孩子眼中的體驗，也是家長眼中的成長"], works:[{title:"2026長榮小小空服員｜聯萌總動員",url:"https://youtube.com/shorts/pg0Io9-buHA",stop:"聯萌總動員"},{title:"如果有一天，我真的成為空服員？",url:"https://youtube.com/shorts/1XKD1wnllkc",stop:"如果有一天，我真的成為空服員？"},{title:"孩子眼中的體驗，也是家長眼中的成長",url:"https://youtube.com/shorts/L1Aa8nnJEPQ",stop:"孩子眼中的體驗，也是家長眼中的成長"}], note:"含廣告費", budget:4000000, actual:3070000 },
+      { name:"讓我伴你飛", adInside:400000, pic:["Yoyo"], stops:["走過四年的溫柔航線","結案成果影片"], works:[{title:"慢飛天使早療關注支持計畫｜走過四年的溫柔航線",url:"https://youtu.be/1oxNaQ8E9Mw",stop:"走過四年的溫柔航線"},{title:"慢飛天使早療關注支持計畫｜成果影片",url:"https://youtu.be/TPGeOAno0vY",stop:"結案成果影片"}], note:"含廣告費", budget:6500000, actual:3595000 },
+      { name:"長榮小小空服營", adInside:300000, pic:["Abbie"], stops:["聯萌總動員","如果有一天，我真的成為空服員？","孩子眼中的體驗，也是家長眼中的成長"], works:[{title:"2026長榮小小空服員｜聯萌總動員",url:"https://youtube.com/shorts/pg0Io9-buHA",stop:"聯萌總動員"},{title:"如果有一天，我真的成為空服員？",url:"https://youtube.com/shorts/1XKD1wnllkc",stop:"如果有一天，我真的成為空服員？"},{title:"孩子眼中的體驗，也是家長眼中的成長",url:"https://youtube.com/shorts/L1Aa8nnJEPQ",stop:"孩子眼中的體驗，也是家長眼中的成長"}], note:"含廣告費", budget:4000000, actual:3070000 },
       { name:"EVA Journey 航點專案", pic:["Hower"], stops:["新加坡","阿姆斯特丹","米蘭","華盛頓","布里斯本","維也納","柬埔寨","菲律賓"], works:[{title:"Reels｜Fly with EVA Air - Washington, D.C.",url:"https://youtube.com/shorts/1e1Ev91mmHE",stop:"華盛頓"},{title:"Reels｜Ben\u2019s Chili Bowl | Washington, D.C.",url:"https://youtube.com/shorts/GsdbwXzGqEo",stop:"華盛頓"},{title:"Reels｜Georgetown | Washington, D.C.",url:"https://youtube.com/shorts/7A7c4Rl4mn0",stop:"華盛頓"},{title:"Reels｜The People\u2019s House | Washington, D.C.",url:"https://youtube.com/shorts/e1-s7Hn_Yng",stop:"華盛頓"},{title:"Reels｜Fly with EVA Air - Brisbane",url:"https://youtube.com/shorts/ksXCGBYz4gU",stop:"布里斯本"},{title:"Reels｜澳洲萌友見面會！Meet Australia\u2019s Cutest Locals",url:"https://youtube.com/shorts/c6aAUMESgzA",stop:"布里斯本"},{title:"Reels｜布里斯本最美視角！Brisbane\u2019s Best Skyline",url:"https://youtube.com/shorts/NF8v8Xk-UsI",stop:"布里斯本"},{title:"Reels｜布里斯本的春天是紫色的！Brisbane in Bloom",url:"https://youtube.com/shorts/N2SyFoXTaP4",stop:"布里斯本"},{title:"Reels｜Fly with EVA Air - Amsterdam",url:"https://youtube.com/shorts/dk9tjY3oCQs",stop:"阿姆斯特丹"},{title:"Reels｜Fly with EVA Air - Singapore",url:"https://youtube.com/shorts/FymA7wQdJC0",stop:"新加坡"},{title:"Reels｜Fly with EVA Air - Milan",url:"https://youtube.com/shorts/h4EMVxNgoTg",stop:"米蘭"}], vendor:"Edison", note:"新加坡、阿姆斯特丹、米蘭、華盛頓、布里斯本、維也納、柬埔寨、菲律賓", budget:1000000, actual:1000000, memo:"帳面 1,053,650，含稅／未稅待與 Edison 確認，暫以 100 萬（未稅）計" },
       { name:"Spotlight City 航點專案", pic:["Hower"], stops:["越南"], works:[{title:"Spotlight City Ep3 - Ho Chi Minh City",url:"https://youtu.be/A66Z9jmu-wI",stop:"越南"},{title:"Reels｜Fly with EVA Air - Ho Chi Minh City",url:"https://youtube.com/shorts/9YQxi0_OJwI",stop:"越南"},{title:"Reels｜Spotlight City | Ho Chi Minh City",url:"https://youtube.com/shorts/SHccEpYxQN0",stop:"越南"}], vendor:"探索星球", note:"越南＋飛行學校（飛行學校未執行）", budget:1800000, actual:651000 },
       { name:"2026 聖誕節＆2027 農曆新年", pic:["Christy"], stops:["聖誕節","農曆新年"], works:[{title:"正片｜2026 聖誕影片《Believe》Where you believe, magic happens.",url:"https://youtu.be/xoma9uMRZp8",stop:"聖誕節"},{title:"Reels｜機上獨家搶先看！聖誕影片《Believe》12.14 上線",url:"https://youtube.com/shorts/PSV4xkQMZyg",stop:"聖誕節"},{title:"Reels｜有我們在，你只管做夢｜聖誕影片《Believe》",url:"https://youtube.com/shorts/fa83C80Ta4k",stop:"聖誕節"},{title:"Reels｜美好，總在值得相信的地方發生｜《Believe》",url:"https://youtube.com/shorts/VWnAiqBrJNU",stop:"聖誕節"}], budget:1500000, actual:2850600, realloc:true },
@@ -246,6 +247,7 @@ const DATA = {
     fbView:[null,27980000,51576000],
     igView:[null,3810000,9819000],
     adQ:[0,30,135],                    // CaCaFly 廣告實際執行（萬，依走期起始月歸季）
+    adIn:[0,40,30],                    // 專案內含廣告（萬，約略）：伴飛約 40 萬暫列 Q2、小空服約 30 萬列 Q3
     notes:[
       "Q1 互動高：農曆新年檔期帶動；Q2 檔期結束後 FB、IG 互動同步回落約 4 成",
       "Q3 互動回升：FB +80%（文末有禮抽獎貼文約占 27%，發文 62→93 篇）、IG +15%",
@@ -355,19 +357,19 @@ function renderGrowth(){
   const q=G.quarters, n=q.length-1;
   const w=v=>v==null?"待補":(v>=10000?(v/10000).toLocaleString("zh-TW",{minimumFractionDigits:1,maximumFractionDigits:1})+" 萬":v.toLocaleString("zh-TW"));
   const ch=(a,b)=>a==null||b==null?"":((a-b)/b*100>=0?"+":"")+((a-b)/b*100).toFixed(0)+"%";
-  const grp=(title,sub,A,B,la,lb,ca,cb)=>{ const mx=Math.max(...A.filter(Boolean),...B.filter(Boolean)), mxAd=Math.max(...G.adQ,1);
+  const grp=(title,sub,A,B,la,lb,ca,cb)=>{ const mx=Math.max(...A.filter(Boolean),...B.filter(Boolean)), mxAd=Math.max(...G.adQ.map((v,i)=>v+(G.adIn[i]||0)),1);
     return `<div class="card sec"><h2>${title}</h2><div class="sub">${sub}</div>
-    <div class="keys" style="margin:6px 0 10px"><span><i style="background:${ca}"></i>${la}</span><span><i style="background:${cb}"></i>${lb}</span><span><i style="background:var(--o)"></i>CaCaFly 廣告</span></div>
+    <div class="keys" style="margin:6px 0 10px"><span><i style="background:${ca}"></i>${la}</span><span><i style="background:${cb}"></i>${lb}</span><span><i style="background:var(--o)"></i>CaCaFly 廣告</span><span><i style="background:#F2B07A"></i>專案內含廣告</span></div>
     <div class="gwrap">${q.map((qq,i)=>`<div class="gq"><div class="gbars">
         <div class="gb" style="height:${(A[i]||0)/mx*100}%;background:${ca}"><span>${A[i]==null?"—":w(A[i])}</span></div>
         <div class="gb" style="height:${(B[i]||0)/mx*100}%;background:${cb}"><span>${B[i]==null?"—":w(B[i])}</span></div></div>
-      <div class="gad"><i style="width:${G.adQ[i]/mxAd*100}%"></i></div>
-      <div class="gl"><b>2026 ${qq}</b><br><span>廣告 ${G.adQ[i]} 萬</span></div></div>`).join("")}</div></div>`; };
+      <div class="gad" style="display:flex"><i style="width:${G.adQ[i]/mxAd*100}%"></i><i style="width:${(G.adIn[i]||0)/mxAd*100}%;background:#F2B07A"></i></div>
+      <div class="gl"><b>2026 ${qq}</b><br><span>廣告 ${G.adQ[i]+(G.adIn[i]||0)} 萬${G.adIn[i]?`（CaCaFly ${G.adQ[i]}＋專案內 ${G.adIn[i]}）`:""}</span></div></div>`).join("")}</div></div>`; };
   return `
   <div class="summary card">
     <b>台灣帳號 2026 Q3</b>：互動回升（FB <b>${ch(G.fbEng[n],G.fbEng[n-1])}</b>、IG <b>${ch(G.igEng[n],G.igEng[n-1])}</b>），瀏覽大增（FB ${ch(G.fbView[n],G.fbView[n-1])}、IG ${ch(G.igView[n],G.igView[n-1])}），
     IG 粉絲 ${w(G.igFans[n-1])} → 約 ${w(G.igFans[n])}（${ch(G.igFans[n],G.igFans[n-1])}）。<br>
-    同一季 CaCaFly 廣告執行 ${G.adQ[n]} 萬。<b>IG 廣告帶來新的人和新粉絲；FB 粉絲持平、廣告多半重複觸及同一群人。</b>
+    同一季廣告約 ${G.adQ[n]+(G.adIn[n]||0)} 萬（CaCaFly ${G.adQ[n]} 萬＋小空服專案內 ${G.adIn[n]} 萬）。<b>IG 廣告帶來新的人和新粉絲；FB 粉絲持平、廣告多半重複觸及同一群人。</b>
   </div>
   <div class="kpis sec">
     <div class="card kpi"><div class="l">IG 粉絲（Q3）</div><div class="v" style="color:#D62976">約 ${w(G.igFans[n])}</div><div class="s">Q2 ${G.igFans[n-1].toLocaleString("zh-TW")}，${ch(G.igFans[n],G.igFans[n-1])}</div></div>
@@ -375,12 +377,12 @@ function renderGrowth(){
     <div class="card kpi"><div class="l">Q3 互動</div><div class="v">${w(G.fbEng[n]+G.igEng[n])}</div><div class="s">FB ${w(G.fbEng[n])}（${ch(G.fbEng[n],G.fbEng[n-1])}）・IG ${w(G.igEng[n])}（${ch(G.igEng[n],G.igEng[n-1])}）</div></div>
     <div class="card kpi"><div class="l">Q3 瀏覽</div><div class="v">${w(G.fbView[n]+G.igView[n])}</div><div class="s">FB ${w(G.fbView[n])}（${ch(G.fbView[n],G.fbView[n-1])}）・IG ${w(G.igView[n])}（${ch(G.igView[n],G.igView[n-1])}）</div></div>
   </div>
-  ${grp("每季互動 vs 廣告","柱子＝當季互動次數；下方細條＝當季 CaCaFly 廣告實際執行",G.fbEng,G.igEng,"FB 互動","IG 互動","#1877F2","#D62976")}
+  ${grp("每季互動 vs 廣告","柱子＝當季互動次數；下方細條＝當季廣告（CaCaFly＋專案內含）",G.fbEng,G.igEng,"FB 互動","IG 互動","#1877F2","#D62976")}
   ${grp("每季瀏覽 vs 廣告","柱子＝當季瀏覽次數（Q1 無資料）",G.fbView,G.igView,"FB 瀏覽","IG 瀏覽","#1877F2","#D62976")}
   <div class="card sec"><h2>怎麼解讀</h2><ul class="gul">${G.notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
   <div class="hint sec" style="line-height:1.8">
     ※ 資料來源：2026 Q2、Q3 全球社群季報（台灣帳號）。Q1 數字由 Q2 季報的季變動率回推，可能有小數誤差；FB 粉絲 Q3 數字待補；Q4 待 2027/1 季報。<br>
-    ※ 有找到 Q3 FB 粉絲數或 Q4 數字，給我就能補上。
+    ※ 專案內含廣告為約略數字：伴飛約 40 萬（月份待確認，暫列 Q2）、小空服約 30 萬（列 Q3）。<br>※ 有找到 Q3 FB 粉絲數或 Q4 數字，給我就能補上。
   </div>`;
 }
 function render(){
@@ -593,7 +595,7 @@ function budgetStrip(p){
   return `<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf6e8;border:1px solid var(--line)">
     ${cell("原始編列"+(p.carry?`（${Number(year)-1} 餘款）`:""), "NT$ "+fmt(p.budget), p.note&&/廣告/.test(p.note)?p.note:"")}
     ${cell("實際執行", "NT$ "+fmt(p.actual), p.budget?`執行率 ${P(r)}${r>1?(p.realloc?"・含其他專案挪入":"・超支"):""}`:"", r>1?(p.realloc?"#C9772F":"var(--bad)"):"var(--g)")}
-    ${cell("廣告原始編列", adAmt?"NT$ "+fmt(adAmt):"—", adAmt?`${ads.length} 檔${ads.some(i=>i.fromPrev)?`（含 ${Number(year)-1} CaCaFly ${wan(ads.filter(i=>i.fromPrev).reduce((s,i)=>s+i.amount,0))}）`:""}・實際執行 ${fmt(adSp)}`:(p.note&&/廣告/.test(p.note)?"含在原始編列內":"未編列"), "var(--o)")}
+    ${cell("廣告原始編列", adAmt?"NT$ "+fmt(adAmt):(p.adInside?"約 NT$ "+fmt(p.adInside):"—"), adAmt?`${ads.length} 檔${ads.some(i=>i.fromPrev)?`（含 ${Number(year)-1} CaCaFly ${wan(ads.filter(i=>i.fromPrev).reduce((s,i)=>s+i.amount,0))}）`:""}・實際執行 ${fmt(adSp)}`:(p.adInside?`含在原始編列內，約 ${wan(p.adInside)}`:(p.note&&/廣告/.test(p.note)?"含在原始編列內":"未編列")), "var(--o)")}
     ${cell("實際執行合計", "NT$ "+fmt((p.actual||0)+adSp), "專案＋廣告")}
   </div>`;
 }
