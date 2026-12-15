@@ -440,8 +440,6 @@ function render(){
     <div class="card kpi"><div class="l">廣告剩餘</div><div class="v" style="color:${adLeft<0?'var(--bad)':'var(--o)'}">${adLeft<0?'−'+wan(-adLeft):wan(adLeft)}</div><div class="s">廣告 ${wan(aB)} 已分給專案 ${wan(aAlloc+outAd)}${outAd?`（含留給 ${Number(year)+1} ${wan(outAd)}）`:''}</div></div>
   </div>
 
-  ${flowChart(D)}
-
   <details class="card sec fund"><summary><h2 style="display:inline">資金說明</h2></summary>
     <div class="sub">${carry?`除了 ${year} 年度預算，另使用 ${prev} 年餘款 ${wan(carry)}（${[carryPj?`專案 ${wan(carryPj)}`:'',carryAd?`廣告 ${wan(carryAd)}`:''].filter(Boolean).join('＋')}）`:'年度預算的使用情形'}</div>
     <div style="font-size:12px;color:var(--mute);font-weight:700;margin-top:6px">來源</div>
