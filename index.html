@@ -428,8 +428,8 @@ const DATA = {
   },
   "2026_growth": {   // 台灣帳號（長榮航空官方 FB／IG）；來源：2026 Q2、Q3 全球社群季報。Q1 由 Q2 季報變動率回推；Q4 待 2027/1 季報
     quarters:["Q1","Q2","Q3"],
-    igFans:[125345,129481,136000],     // Q3 為「約 13.6 萬」
-    fbFans:[646451,646386,null],       // FB Q3 待補
+    igFans:[125345,129481,135953],     // Q3 為「約 13.6 萬」
+    fbFans:[646451,646386,646781],
     fbEng:[86680,49580,89300],      // Q3 依季報 +80.1% 推算（約 9 萬）
     igEng:[132980,79656,91800],     // Q3 依季報 +15.2% 推算（約 9.1 萬）
     fbView:[null,27980000,51576000],
@@ -564,19 +564,19 @@ function renderGrowth(){
   return `
   <div class="summary card">
     <b>台灣帳號 2026 Q3</b>：互動回升（FB <b>${ch(G.fbEng[n],G.fbEng[n-1])}</b>、IG <b>${ch(G.igEng[n],G.igEng[n-1])}</b>），瀏覽大增（FB ${ch(G.fbView[n],G.fbView[n-1])}、IG ${ch(G.igView[n],G.igView[n-1])}），
-    IG 粉絲 ${w(G.igFans[n-1])} → 約 ${w(G.igFans[n])}（${ch(G.igFans[n],G.igFans[n-1])}）。<br>
+    IG 粉絲 ${w(G.igFans[n-1])} → ${w(G.igFans[n])}（${ch(G.igFans[n],G.igFans[n-1])}），FB 粉絲 ${w(G.fbFans[n])}（${ch(G.fbFans[n],G.fbFans[n-1])}）。<br>
     同一季廣告約 ${G.adQ[n]+(G.adIn[n]||0)} 萬（CaCaFly ${G.adQ[n]} 萬＋小空服專案內 ${G.adIn[n]} 萬）。<b>IG 廣告帶來新的人和新粉絲；FB 粉絲持平、廣告多半重複觸及同一群人。</b>
   </div>
   <div class="kpis sec">
-    <div class="card kpi"><div class="l">IG 粉絲（Q3）</div><div class="v" style="color:#D62976">約 ${w(G.igFans[n])}</div><div class="s">Q2 ${G.igFans[n-1].toLocaleString("zh-TW")}，${ch(G.igFans[n],G.igFans[n-1])}</div></div>
-    <div class="card kpi"><div class="l">FB 粉絲（Q2）</div><div class="v" style="color:#1877F2">${w(G.fbFans[1])}</div><div class="s">全球最大單一市場，持平（Q3 待補）</div></div>
+    <div class="card kpi"><div class="l">IG 粉絲（Q3）</div><div class="v" style="color:#D62976">${w(G.igFans[n])}</div><div class="s">Q2 ${G.igFans[n-1].toLocaleString("zh-TW")}，${ch(G.igFans[n],G.igFans[n-1])}</div></div>
+    <div class="card kpi"><div class="l">FB 粉絲（Q3）</div><div class="v" style="color:#1877F2">${w(G.fbFans[n])}</div><div class="s">Q2 ${G.fbFans[n-1].toLocaleString("zh-TW")}，+${(G.fbFans[n]-G.fbFans[n-1]).toLocaleString("zh-TW")}（持平）</div></div>
     <div class="card kpi"><div class="l">Q3 互動</div><div class="v">${w(G.fbEng[n]+G.igEng[n])}</div><div class="s">FB ${w(G.fbEng[n])}（${ch(G.fbEng[n],G.fbEng[n-1])}）・IG ${w(G.igEng[n])}（${ch(G.igEng[n],G.igEng[n-1])}）</div></div>
     <div class="card kpi"><div class="l">Q3 瀏覽</div><div class="v">${w(G.fbView[n]+G.igView[n])}</div><div class="s">FB ${w(G.fbView[n])}（${ch(G.fbView[n],G.fbView[n-1])}）・IG ${w(G.igView[n])}（${ch(G.igView[n],G.igView[n-1])}）</div></div>
   </div>
   ${grp("每季互動 vs 廣告","柱子＝當季互動次數；下方細條＝當季廣告（CaCaFly＋專案內含）",G.fbEng,G.igEng,"FB 互動","IG 互動","#1877F2","#D62976")}
   ${grp("每季瀏覽 vs 廣告","柱子＝當季瀏覽次數（Q1 無資料）",G.fbView,G.igView,"FB 瀏覽","IG 瀏覽","#1877F2","#D62976")}
   <div class="card sec"><h2>重點</h2><ul class="gul">${G.notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
-  <div class="hint sec">※ 來源：2026 Q2、Q3 季報（台灣帳號）。Q1 為回推、FB Q3 粉絲與 Q4 待補；專案內含廣告為約略數。</div>`;
+  <div class="hint sec">※ 來源：2026 Q2、Q3 季報（台灣帳號）。Q1 為回推、Q4 待補；專案內含廣告為約略數。</div>`;
 }
 const shortName = n => n.replace('讓我伴你飛','伴飛').replace('長榮小小空服營','小空服').replace(' 航點專案','')
   .replace(/20\d\d ?聖誕節＆20\d\d ?農曆新年/,'聖誕＆新年').replace('＋新 IFE＋網路服務','').replace('2027 節慶月曆拍攝','節慶月曆').replace('Spotlight City Taiwan','SC Taiwan');
