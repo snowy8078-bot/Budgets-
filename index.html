@@ -397,6 +397,30 @@ h2.noicon::before{display:none}
 .cbar .cvl{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:baseline;justify-content:flex-end}.cbar .cvl b{font-size:14px;color:var(--ink)}.cbar .cvl em{font-style:normal;font-size:11px}
 .cleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:10px}.cleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.cleg i.a{background:#d62976}.cleg i.o{background:#4f5bd5}
 @media(max-width:700px){.cbar{grid-template-columns:44px 1fr;row-gap:2px}.cbar .cvl{grid-column:2;justify-content:flex-start}.adcmp .csum>div{min-width:40%}.adcmp .csum .big{min-width:100%}.adcmp .csum>div.vs{display:none}}
+
+.gvs3{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.gv{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:#fafafa}
+.gv.up{background:#effaf4;border-color:#cdeedd}.gv.flat{background:#f4f5f7}.gv.warn{background:#fff6ec;border-color:#fbdcb7}
+.gvi{font-size:20px}.gvt{font-size:12px;color:var(--mute)}.gvb{font-size:24px;font-weight:800;line-height:1.2}.gvs{font-size:12px;color:var(--mute);margin-top:2px}
+.gv.up .gvb{color:#0a8a5a}.gv.warn .gvb{color:#c76a10}
+table.gt th{text-align:center}table.gt td{text-align:center}table.gt td:first-child{text-align:left;color:var(--mute);font-weight:600}
+table.gt td.pos{color:#0a8a5a;font-weight:700}table.gt td.neg{color:var(--mute)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.gsub{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin:12px 0 4px}.gsub i{width:9px;height:9px;border-radius:3px}.gsub span{margin-left:auto;font-weight:400;color:var(--mute)}
+.spk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sp{text-align:center}.spb{height:56px;display:flex;align-items:flex-end;justify-content:center;background:#f6f7f9;border-radius:8px}.spb i{display:block;width:40%;border-radius:6px 6px 0 0}
+.sp b{display:block;font-size:13px;margin-top:4px}
+.bmw .spb{position:relative}.bmw .spb::after{content:"";position:absolute;left:4px;right:4px;top:var(--bm);border-top:2px dashed #999}.sp span{font-size:11px;color:var(--mute)}
+@media(max-width:860px){.gvs3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+@media(max-width:700px){table.gt{display:table!important}table.gt tr{display:table-row!important;border:0!important;padding:0!important;background:none!important}table.gt td,table.gt th{display:table-cell!important;padding:7px 5px!important;font-size:12px}table.gt td::before{display:none!important}}
+
+.agsum{background:#fff6ec;border:1px solid #fbdcb7;border-radius:12px;padding:12px 14px;margin:10px 0 12px;font-size:14px;line-height:1.7}
+.agsum b{color:#b25a00;margin-right:4px}
+.agl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.agi{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.agi span{font-size:18px}.agi b{font-size:14px}.agi p{margin:3px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.agi.ok{border-left:4px solid #0a8a5a}.agi.bad{border-left:4px solid #e08a1e}.agi.wait{border-left:4px solid #9aa3b5}
+@media(max-width:700px){.agl{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -580,32 +604,57 @@ function renderGrowth(){
   const G=DATA[year+"_growth"];
   if(!G) return `<div class="card empty">${year} 的社群數據會在第一季季報完成後加入。<br>目前可以切到 2026 看。</div>`;
   const q=G.quarters, n=q.length-1;
-  const w=v=>v==null?"待補":(v>=10000?(v/10000).toLocaleString("zh-TW",{minimumFractionDigits:1,maximumFractionDigits:1})+" 萬":v.toLocaleString("zh-TW"));
-  const ch=(a,b)=>a==null||b==null?"":((a-b)/b*100>=0?"+":"")+((a-b)/b*100).toFixed(0)+"%";
-  const grp=(title,sub,A,B,la,lb,ca,cb)=>{ const mx=Math.max(...A.filter(Boolean),...B.filter(Boolean)), mxAd=Math.max(...G.adQ.map((v,i)=>v+(G.adIn[i]||0)),1);
-    return `<div class="card sec"><h2>${title}</h2>
-    <div class="keys" style="margin:6px 0 10px"><span><i style="background:${ca}"></i>${la}</span><span><i style="background:${cb}"></i>${lb}</span><span><i style="background:var(--o)"></i>CaCaFly 廣告</span><span><i style="background:#F2B07A"></i>專案內含廣告</span></div>
-    <div class="gwrap">${q.map((qq,i)=>`<div class="gq"><div class="gbars">
-        <div class="gb" style="height:${(A[i]||0)/mx*100}%;background:${ca}"><span>${A[i]==null?"—":w(A[i])}</span></div>
-        <div class="gb" style="height:${(B[i]||0)/mx*100}%;background:${cb}"><span>${B[i]==null?"—":w(B[i])}</span></div></div>
-      <div class="gad" style="display:flex"><i style="width:${G.adQ[i]/mxAd*100}%"></i><i style="width:${(G.adIn[i]||0)/mxAd*100}%;background:#F2B07A"></i></div>
-      <div class="gl"><b>2026 ${qq}</b><br><span>廣告 ${G.adQ[i]+(G.adIn[i]||0)} 萬${G.adIn[i]?`（CaCaFly ${G.adQ[i]}＋專案內 ${G.adIn[i]}）`:""}</span></div></div>`).join("")}</div></div>`; };
+  const w=v=>v==null?"—":(v>=10000?(v/10000).toLocaleString("zh-TW",{minimumFractionDigits:1,maximumFractionDigits:1})+" 萬":v.toLocaleString("zh-TW"));
+  const sg=v=>(v>=0?"+":"")+v.toLocaleString("zh-TW");
+  const ad=i=>G.adQ[i]+(G.adIn[i]||0);
+  const er=(e,v)=>e!=null&&v?e/v:null, pc=r=>r==null?"—":(r*100).toFixed(2)+"%";
+  const igAdd=G.igFans.map((v,i)=>i?v-G.igFans[i-1]:null), fbAdd=G.fbFans.map((v,i)=>i?v-G.fbFans[i-1]:null);
+  const igR=q.map((_,i)=>er(G.igEng[i],G.igView[i])), fbR=q.map((_,i)=>er(G.fbEng[i],G.fbView[i]));
+  const BM=0.0188; // 航空業 IG 中位數互動率（Emplifi Q3 2026，以曝光計）
+  const verdict=(cls,ic,t,big,sub)=>`<div class="gv ${cls}"><div class="gvi">${ic}</div><div><div class="gvt">${t}</div><div class="gvb">${big}</div><div class="gvs">${sub}</div></div></div>`;
+  const spark=(arr,c,fmt,mxo)=>{const vals=arr.map(v=>Math.max(0,v??0)), mx=mxo||Math.max(...vals)||1; return `<div class="spk">${arr.map((v,i)=>`<div class="sp"><div class="spb"><i style="height:${v==null?0:Math.max(4,v/mx*100)}%;background:${c}"></i></div><b>${v==null?"—":fmt(v)}</b><span>${q[i]}</span></div>`).join("")}</div>`};
   return `
-  <div class="summary card">
-    <b>台灣帳號 2026 Q3</b>：互動回升（FB <b>${ch(G.fbEng[n],G.fbEng[n-1])}</b>、IG <b>${ch(G.igEng[n],G.igEng[n-1])}</b>），瀏覽大增（FB ${ch(G.fbView[n],G.fbView[n-1])}、IG ${ch(G.igView[n],G.igView[n-1])}），
-    IG 粉絲 ${w(G.igFans[n-1])} → ${w(G.igFans[n])}（${ch(G.igFans[n],G.igFans[n-1])}），FB 粉絲 ${w(G.fbFans[n])}（${ch(G.fbFans[n],G.fbFans[n-1])}）。<br>
-    同一季廣告約 ${G.adQ[n]+(G.adIn[n]||0)} 萬（CaCaFly ${G.adQ[n]} 萬＋專案內含 ${G.adIn[n]} 萬：伴飛、小空服）。<b>IG 廣告帶來新的人和新粉絲；FB 粉絲持平、廣告多半重複觸及同一群人。</b>
+  <div class="card sec"><h2>2026 台灣帳號：有沒有成長？</h2>
+    <div class="gvs3">
+      ${verdict("up","📈","IG 粉絲",`+${(G.igFans[n]-G.igFans[n-1]).toLocaleString("zh-TW")}`,`Q3 共 ${w(G.igFans[n])}，季增 ${((G.igFans[n]/G.igFans[n-1]-1)*100).toFixed(1)}%・有在長`)}
+      ${verdict("flat","➖","FB 粉絲",`+${(G.fbFans[n]-G.fbFans[n-1]).toLocaleString("zh-TW")}`,`Q3 共 ${w(G.fbFans[n])}，幾乎沒動`)}
+      ${verdict("up","👀","瀏覽",`${w(G.fbView[n]+G.igView[n])}`,`比 Q2 多 ${Math.round(((G.fbView[n]+G.igView[n])/(G.fbView[n-1]+G.igView[n-1])-1)*100)}%・主要是廣告推的`)}
+      ${verdict("warn","⚠️","IG 互動率",pc(igR[n]),`Q2 是 ${pc(igR[n-1])}・瀏覽變多，互動沒跟上`)}
+    </div>
   </div>
-  <div class="kpis sec">
-    <div class="card kpi"><div class="l">IG 粉絲（Q3）</div><div class="v" style="color:#D62976">${w(G.igFans[n])}</div><div class="s">Q2 ${G.igFans[n-1].toLocaleString("zh-TW")}，${ch(G.igFans[n],G.igFans[n-1])}</div></div>
-    <div class="card kpi"><div class="l">FB 粉絲（Q3）</div><div class="v" style="color:#1877F2">${w(G.fbFans[n])}</div><div class="s">Q2 ${G.fbFans[n-1].toLocaleString("zh-TW")}，+${(G.fbFans[n]-G.fbFans[n-1]).toLocaleString("zh-TW")}（持平）</div></div>
-    <div class="card kpi"><div class="l">Q3 互動</div><div class="v">${w(G.fbEng[n]+G.igEng[n])}</div><div class="s">FB ${w(G.fbEng[n])}（${ch(G.fbEng[n],G.fbEng[n-1])}）・IG ${w(G.igEng[n])}（${ch(G.igEng[n],G.igEng[n-1])}）</div></div>
-    <div class="card kpi"><div class="l">Q3 瀏覽</div><div class="v">${w(G.fbView[n]+G.igView[n])}</div><div class="s">FB ${w(G.fbView[n])}（${ch(G.fbView[n],G.fbView[n-1])}）・IG ${w(G.igView[n])}（${ch(G.igView[n],G.igView[n-1])}）</div></div>
+
+  <div class="card sec"><h2>每季廣告換到什麼</h2>
+    <div class="sub">廣告＝CaCaFly＋專案內含（伴飛、小空服），單位萬元。</div>
+    <div class="tw"><table class="gt">
+      <tr><th></th>${q.map(x=>`<th>2026 ${x}</th>`).join("")}</tr>
+      <tr><td>廣告</td>${q.map((_,i)=>`<td><b>${ad(i)} 萬</b></td>`).join("")}</tr>
+      <tr><td>IG 新增粉絲</td>${q.map((_,i)=>`<td class="${igAdd[i]>0?"pos":""}">${igAdd[i]==null?"—":sg(igAdd[i])}</td>`).join("")}</tr>
+      <tr><td>FB 新增粉絲</td>${q.map((_,i)=>`<td class="${fbAdd[i]>0?"":"neg"}">${fbAdd[i]==null?"—":sg(fbAdd[i])}</td>`).join("")}</tr>
+      <tr><td>瀏覽（FB＋IG）</td>${q.map((_,i)=>`<td>${G.fbView[i]==null?"—":w(G.fbView[i]+G.igView[i])}</td>`).join("")}</tr>
+      <tr><td>互動（FB＋IG）</td>${q.map((_,i)=>`<td>${w(G.fbEng[i]+G.igEng[i])}</td>`).join("")}</tr>
+    </table></div>
   </div>
-  ${grp("每季互動 vs 廣告","柱子＝當季互動次數；下方細條＝當季廣告（CaCaFly＋專案內含）",G.fbEng,G.igEng,"FB 互動","IG 互動","#1877F2","#D62976")}
-  ${grp("每季瀏覽 vs 廣告","柱子＝當季瀏覽次數（Q1 無資料）",G.fbView,G.igView,"FB 瀏覽","IG 瀏覽","#1877F2","#D62976")}
-  <div class="card sec"><h2>重點</h2><ul class="gul">${G.notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
-  <div class="hint sec">※ 來源：2026 Q2、Q3 季報（台灣帳號）。Q1 為回推、Q4 待補；專案內含廣告為約略數。</div>`;
+
+  <div class="g2">
+    <div class="card"><h2>每季新增粉絲</h2>
+      <div class="gsub"><i style="background:#D62976"></i>IG</div>${spark(igAdd,"#D62976",sg,Math.max(...igAdd.filter(v=>v!=null),...fbAdd.filter(v=>v!=null)))}
+      <div class="gsub"><i style="background:#1877F2"></i>FB</div>${spark(fbAdd,"#1877F2",sg,Math.max(...igAdd.filter(v=>v!=null),...fbAdd.filter(v=>v!=null)))}
+      <div class="note">同一把尺：IG 每季多幾千人，FB 只有幾百、Q2 還倒退。Q1 沒有 Q4 的數字，算不出新增。</div>
+    </div>
+    <div class="card"><h2>互動率（互動 ÷ 瀏覽）</h2>
+      <div class="gsub"><i style="background:#D62976"></i>IG<span>虛線＝航空業 IG 中位數 ${pc(BM)}</span></div><div class="bmw" style="--bm:${(1-BM/0.025)*100}%">${spark(igR,"#D62976",pc,0.025)}</div>
+      <div class="gsub"><i style="background:#1877F2"></i>FB</div>${spark(fbR,"#1877F2",pc,0.025)}
+      <div class="note">Q1 沒有瀏覽數，算不出來。IG Q3 瀏覽翻倍，互動率卻掉一半。</div>
+    </div>
+  </div>
+
+  <div class="card sec"><h2>重點</h2><ul class="gul">
+    <li><b>內容本身不差：</b>沒投廣的航點 Reels 互動率約 2～3%，高於航空業 IG 中位數 ${pc(BM)}。</li>
+    <li><b>廣告買到的是瀏覽，不是粉絲：</b>Q3 廣告 ${ad(n)} 萬，瀏覽翻倍，但 FB 只多 ${fbAdd[n]} 位粉絲。</li>
+    <li><b>IG 是會長的平台：</b>粉絲連兩季成長；FB 瀏覽 +84% 但看的人只多 1%，廣告一直推給同一群人。</li>
+    ${G.notes.filter(t=>/Reels 帶粉/.test(t)).map(t=>`<li>${esc(t)}</li>`).join("")}
+  </ul></div>
+  <div class="hint sec">※ 來源：2026 Q2、Q3 季報（台灣帳號）。Q1 為回推、Q4 待補；專案內含廣告為約略數。航空業中位數：Emplifi 2026 Q3 Airlines Worldwide。</div>`;
 }
 const shortName = n => n.replace('讓我伴你飛','伴飛').replace('長榮小小空服營','小空服').replace(' 航點專案','')
   .replace(/20\d\d ?聖誕節＆20\d\d ?農曆新年/,'聖誕＆新年').replace('＋新 IFE＋網路服務','').replace('2027 節慶月曆拍攝','節慶月曆').replace('Spotlight City Taiwan','SC Taiwan');
@@ -646,7 +695,7 @@ function render(){
   if(!D){ app.innerHTML='<div class="card empty">這一年的資料還沒填</div>'; return; }
   const sub = `<div class="subnav"><button class="${view==='sum'?'on':''}" onclick="view='sum';render()">預算總覽</button><button class="${view==='gr'?'on':''}" onclick="view='gr';render()">社群成長</button><button class="${view==='wk'||view==='pf'?'on':''}" onclick="view='wk';render()">廣告費與成品</button></div>`;
   if(view==='gr'){ app.innerHTML = sub + renderGrowth(); return; }
-  if(view==='wk'||view==='pf'){ const [pfTop,pfDet]=renderPF(D).split('<!--SPLIT-->'); app.innerHTML = sub + pfTop + renderWorks(D) + pfDet; const js=document.querySelector('.jm-scroll'); if(js) js.scrollLeft=(js.scrollWidth-js.clientWidth)*0.42; bindPF(D); labelTables(); return; }
+  if(view==='wk'||view==='pf'){ const [pfTop,pfDet]=renderPF(D).split('<!--SPLIT-->'); app.innerHTML = sub + agencyEval() + pfTop + renderWorks(D) + pfDet; const js=document.querySelector('.jm-scroll'); if(js) js.scrollLeft=(js.scrollWidth-js.clientWidth)*0.42; bindPF(D); labelTables(); return; }
 
   const pr = D.projects, ad = D.ad;
   const order = [...byStart(pr.filter(p=>!p.carry)), ...byStart(pr.filter(p=>p.carry))].map(p=>p.name);
@@ -915,6 +964,23 @@ function renderStops(p){
     return `<div class="stop"><div class="sh">${p.vendor?'📍 ':''}${esc(st)}<span>${list.length} 件</span></div>${sa?`<div style="font-size:12px;color:var(--mute);margin-top:2px">廣告 ${wan(sa)}</div>`:''}
       ${list.length?`<div class="wgrid">${list.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}</div>`}).join('')}
     ${other.length?`<div class="stop"><div class="sh">其他<span>${other.length} 件</span></div><div class="wgrid">${other.map(workCard).join('')}</div></div>`:''}</div>`;
+}
+function agencyEval(){
+  if(year!=="2026") return "";
+  const it=[
+    ["ok","執行到位","已執行 7 檔（含聖誕進行中），2026 廣告預算 500 萬已分配 495 萬，剩 5 萬。"],
+    ["ok","觀看有放大","EVA Journey 主片投廣後，觀看是沒投 Reels 的 37～55 倍。"],
+    ["bad","互動品質低","投廣主片互動率 0.16～0.24%，沒投的 Reels 是 2% 以上，也低於航空業 IG 中位數 1.88%。看起來是用「觀看」當目標、受眾抓很廣，買到的是看兩秒就滑走的人。"],
+    ["bad","沒有帶粉","Q3 廣告 178 萬，FB 粉絲只多 395 人。FB 瀏覽 +84%，看的人卻只多 1%，廣告一直推給同一群人。"],
+    ["bad","分配沒有優化","新加坡、米蘭、阿姆斯特丹都用同一套 FB 22.5%／IG 22.5%／YT 35%／TikTok 20%，沒有依上一檔成效調整。聖誕仍把最多的 40 萬放在不長粉的 FB。"],
+    ["wait","報告透明度","還沒看到結案報告：廣告觀看、完整觀看率、頻率、受眾設定、優化紀錄。這幾項決定他們專不專業。"],
+  ];
+  const ic={ok:"✅",bad:"⚠️",wait:"⏳"};
+  return `<div class="card sec agv"><h2>CaCaFly 代理商評估（2026）</h2>
+    <div class="agsum"><b>目前判斷：會投，但不太會優化。</b>廣告有把影片推出去，但沒有轉成互動和粉絲，而且每檔套同一個公式。等結案報告再下定論。</div>
+    <div class="agl">${it.map(([k,t,d])=>`<div class="agi ${k}"><span>${ic[k]}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
+    <div class="hint">下一步：跟 CaCaFly 要每檔的廣告目標、受眾設定、頻率、完整觀看率、廣告帶來的追蹤數，以及投放期間的優化紀錄。</div>
+  </div>`;
 }
 function isAdW(p,w){ return !!w.ad || (!!p.map && /Fly with EVA Air/i.test(w.title) && stopPaid(p,w.stop)>0); }
 function adCompare(p){
