@@ -327,8 +327,10 @@ tr.total td{background:#fafafa;border-top:1px solid var(--line)}
 .subnav button:hover{color:var(--ink)}
 .acc-tools{background:#fafafa}
 h2.noicon::before{display:none}
-.wproj .kv{margin:-18px -18px 14px;aspect-ratio:16/6;background:#eee center/cover no-repeat;border-radius:16px 16px 0 0}
-@media(max-width:700px){.wproj .kv{margin:-14px -14px 12px;aspect-ratio:16/8}}
+.wproj .kv{margin:-18px -18px 14px;height:360px;position:relative;overflow:hidden;border-radius:16px 16px 0 0;background:#dfe9f3}
+.wproj .kv::before{content:"";position:absolute;inset:-30px;background:var(--img) center/cover no-repeat;filter:blur(22px) saturate(1.2);opacity:.85}
+.wproj .kv i{position:absolute;inset:14px 0;background:var(--img) center/contain no-repeat;filter:drop-shadow(0 6px 16px rgba(0,0,0,.25))}
+@media(max-width:700px){.wproj .kv{margin:-14px -14px 12px;height:300px}}
 </style>
 </head>
 <body>
@@ -360,7 +362,7 @@ h2.noicon::before{display:none}
 const DATA = {
   "2026": {
     projects: [
-      { name:"讓我伴你飛", start:"2026-04", adInside:400000, pic:["Yoyo"], stops:["走過四年的溫柔航線","結案成果影片"], works:[{title:"慢飛天使早療關注支持計畫｜走過四年的溫柔航線",url:"https://youtu.be/1oxNaQ8E9Mw",stop:"走過四年的溫柔航線"},{title:"慢飛天使早療關注支持計畫｜成果影片",url:"https://youtu.be/TPGeOAno0vY",stop:"結案成果影片"}], note:"含廣告費", budget:6500000, actual:3595000 },
+      { name:"讓我伴你飛", kv:"kv/fly-with-you.jpg", start:"2026-04", adInside:400000, pic:["Yoyo"], stops:["走過四年的溫柔航線","結案成果影片"], works:[{title:"慢飛天使早療關注支持計畫｜走過四年的溫柔航線",url:"https://youtu.be/1oxNaQ8E9Mw",stop:"走過四年的溫柔航線"},{title:"慢飛天使早療關注支持計畫｜成果影片",url:"https://youtu.be/TPGeOAno0vY",stop:"結案成果影片"}], note:"含廣告費", budget:6500000, actual:3595000 },
       { name:"長榮小小空服營", start:"2026-08", adInside:300000, pic:["Abbie"], stops:["聯萌總動員","如果有一天，我真的成為空服員？","孩子眼中的體驗，也是家長眼中的成長"], works:[{title:"2026長榮小小空服員｜聯萌總動員",url:"https://youtube.com/shorts/pg0Io9-buHA",stop:"聯萌總動員"},{title:"如果有一天，我真的成為空服員？",url:"https://youtube.com/shorts/1XKD1wnllkc",stop:"如果有一天，我真的成為空服員？"},{title:"孩子眼中的體驗，也是家長眼中的成長",url:"https://youtube.com/shorts/L1Aa8nnJEPQ",stop:"孩子眼中的體驗，也是家長眼中的成長"}], note:"含廣告費", budget:4000000, actual:3070000 },
       { name:"EVA Journey 航點專案", start:"2026-05", pic:["Hower"], stops:["新加坡","阿姆斯特丹","米蘭","華盛頓","布里斯本","維也納","柬埔寨","菲律賓"], works:[{title:"Reels｜Fly with EVA Air - Washington, D.C.",url:"https://youtube.com/shorts/1e1Ev91mmHE",stop:"華盛頓"},{title:"Reels｜Ben\u2019s Chili Bowl | Washington, D.C.",url:"https://youtube.com/shorts/GsdbwXzGqEo",stop:"華盛頓"},{title:"Reels｜Georgetown | Washington, D.C.",url:"https://youtube.com/shorts/7A7c4Rl4mn0",stop:"華盛頓"},{title:"Reels｜The People\u2019s House | Washington, D.C.",url:"https://youtube.com/shorts/e1-s7Hn_Yng",stop:"華盛頓"},{title:"Reels｜Fly with EVA Air - Brisbane",url:"https://youtube.com/shorts/ksXCGBYz4gU",stop:"布里斯本"},{title:"Reels｜澳洲萌友見面會！Meet Australia\u2019s Cutest Locals",url:"https://youtube.com/shorts/c6aAUMESgzA",stop:"布里斯本"},{title:"Reels｜布里斯本最美視角！Brisbane\u2019s Best Skyline",url:"https://youtube.com/shorts/NF8v8Xk-UsI",stop:"布里斯本"},{title:"Reels｜布里斯本的春天是紫色的！Brisbane in Bloom",url:"https://youtube.com/shorts/N2SyFoXTaP4",stop:"布里斯本"},{title:"Reels｜Fly with EVA Air - Amsterdam",url:"https://youtube.com/shorts/dk9tjY3oCQs",stop:"阿姆斯特丹"},{title:"Reels｜Fly with EVA Air - Singapore",url:"https://youtube.com/shorts/FymA7wQdJC0",stop:"新加坡"},{title:"Reels｜Fly with EVA Air - Milan",url:"https://youtube.com/shorts/h4EMVxNgoTg",stop:"米蘭"}], vendor:"Edison", note:"新加坡、阿姆斯特丹、米蘭、華盛頓、布里斯本、維也納、柬埔寨、菲律賓", budget:1000000, actual:1000000, memo:"帳面 1,053,650，含稅／未稅待與 Edison 確認，暫以 100 萬（未稅）計" },
       { name:"Spotlight City 航點專案", start:"2026-09", pic:["Hower"], stops:["越南"], works:[{title:"Spotlight City Ep3 - Ho Chi Minh City",url:"https://youtu.be/A66Z9jmu-wI",stop:"越南"},{title:"Reels｜Fly with EVA Air - Ho Chi Minh City",url:"https://youtube.com/shorts/9YQxi0_OJwI",stop:"越南"},{title:"Reels｜Spotlight City | Ho Chi Minh City",url:"https://youtube.com/shorts/SHccEpYxQN0",stop:"越南"}], vendor:"探索星球", note:"越南＋飛行學校（飛行學校未執行）", budget:1800000, actual:651000 },
@@ -822,7 +824,7 @@ function renderWorks(D){
   const total=D.projects.reduce((s,p)=>s+(p.works||[]).length,0);
   return `<div class="card sec"><h2>${year} 作品展示</h2>
     <div class="sub" style="margin:0">共 ${total} 件・每個專案下方有製作與廣告金額、廣告平台分配</div></div>`+
-  (()=>{const ord=[...byStart(D.projects.filter(p=>!p.carry)), ...byStart(D.projects.filter(p=>p.carry))]; return ord.map((p,ix)=>({p,no:ix+1}));})().map(({p,no})=>`<div class="card wproj">${p.kv?`<div class="kv" style="background-image:url('${esc(p.kv)}')"></div>`:''}<div class="hd"><span class="ln" style="flex:none;width:26px;height:26px;border-radius:50%;background:${PAL[(no-1)%PAL.length]};color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d62976;text-shadow:0 1px 1px rgba(0,0,0,.3)">${no}</span><h2 class="noicon" style="margin:0">${p.carry?'↻ ':''}${esc(p.name)}</h2>
+  (()=>{const ord=[...byStart(D.projects.filter(p=>!p.carry)), ...byStart(D.projects.filter(p=>p.carry))]; return ord.map((p,ix)=>({p,no:ix+1}));})().map(({p,no})=>`<div class="card wproj">${p.kv?`<div class="kv" style="--img:url('${esc(p.kv)}')"><i></i></div>`:''}<div class="hd"><span class="ln" style="flex:none;width:26px;height:26px;border-radius:50%;background:${PAL[(no-1)%PAL.length]};color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d62976;text-shadow:0 1px 1px rgba(0,0,0,.3)">${no}</span><h2 class="noicon" style="margin:0">${p.carry?'↻ ':''}${esc(p.name)}</h2>
       ${(p.pic||[]).map(x=>`<span class="pic" style="margin:0">👤 ${esc(x)}</span>`).join('')}
       <span style="margin-left:auto;font-size:12px;color:var(--mute)">${p.stops?`已放 ${p.stops.filter(st=>(p.works||[]).some(w=>w.stop===st)).length} / ${p.stops.length}・`:""}${(p.works||[]).length} 件</span></div>
     ${p.stops ? renderStops(p) : (p.works||[]).length?`<div class="wgrid">${p.works.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}
