@@ -376,6 +376,13 @@ h2.noicon::before{display:none}
 .acc .m .roi b{color:#4f5bd5;font-size:14px;background:none;padding:0}
 .acc .m .roi i{font-style:normal;font-size:11.5px;color:#d62976;font-weight:700;margin-left:4px}
 @media(max-width:700px){.acc summary{flex-wrap:wrap;gap:6px 10px;padding:12px 14px}.acc .m{margin-left:22px;width:100%;justify-content:flex-start;gap:8px}.acc .m .roi{justify-content:flex-start}}
+
+table.cmp td{vertical-align:middle}
+table.cmp td .cv{font-size:12px;color:var(--mute);margin-top:4px}
+table.cmp td .cv b{color:var(--ink);font-size:14px}
+table.cmp tr.nopaid td{background:#fafafa}
+@media(max-width:700px){table.cmp td[data-label]{display:flex;flex-direction:column;align-items:stretch;text-align:left}table.cmp td[data-label]::before{content:attr(data-label);font-size:11px;color:var(--mute);margin-bottom:4px}table.cmp td[data-label="航點"]::before{display:none}table.cmp td .cv{text-align:left}}
+table.cmp th:nth-child(3),table.cmp th:nth-child(4){min-width:180px}
 </style>
 </head>
 <body>
@@ -583,6 +590,7 @@ function renderGrowth(){
   </div>
   ${grp("每季互動 vs 廣告","柱子＝當季互動次數；下方細條＝當季廣告（CaCaFly＋專案內含）",G.fbEng,G.igEng,"FB 互動","IG 互動","#1877F2","#D62976")}
   ${grp("每季瀏覽 vs 廣告","柱子＝當季瀏覽次數（Q1 無資料）",G.fbView,G.igView,"FB 瀏覽","IG 瀏覽","#1877F2","#D62976")}
+  ${adCompare()}
   <div class="card sec"><h2>重點</h2><ul class="gul">${G.notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
   <div class="hint sec">※ 來源：2026 Q2、Q3 季報（台灣帳號）。Q1 為回推、Q4 待補；專案內含廣告為約略數。</div>`;
 }
@@ -894,6 +902,42 @@ function renderStops(p){
     return `<div class="stop"><div class="sh">${p.vendor?'📍 ':''}${esc(st)}<span>${list.length} 件</span></div>${sa?`<div style="font-size:12px;color:var(--mute);margin-top:2px">廣告 ${wan(sa)}</div>`:''}
       ${list.length?`<div class="wgrid">${list.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}</div>`}).join('')}
     ${other.length?`<div class="stop"><div class="sh">其他<span>${other.length} 件</span></div><div class="wgrid">${other.map(workCard).join('')}</div></div>`:''}</div>`;
+}
+function adCompare(){
+  const D=DATA["2026"]; const p=D.projects.find(x=>x.name==="EVA Journey 航點專案"); if(!p) return "";
+  const er=(ws)=>{const v=ws.reduce((a,w)=>a+wSum(w,"v"),0), e=ws.reduce((a,w)=>a+wSum(w,"e"),0); return {v, e, r:v?e/v:0, n:ws.length}};
+  const rows=p.stops.map(st=>{const ws=(p.works||[]).filter(w=>w.stop===st&&!w.pending&&w.p); if(!ws.length) return null;
+    const main=ws.filter(w=>/Fly with EVA Air/i.test(w.title)), rest=ws.filter(w=>!/Fly with EVA Air/i.test(w.title));
+    return {st, paid:stopPaid(p,st), m:er(main), o:er(rest)}}).filter(Boolean);
+  const ad=rows.filter(r=>r.paid&&r.m.n&&r.o.n);
+  const M=er((p.works||[]).filter(w=>ad.some(r=>r.st===w.stop)&&/Fly with EVA Air/i.test(w.title)));
+  const O=er((p.works||[]).filter(w=>ad.some(r=>r.st===w.stop)&&!/Fly with EVA Air/i.test(w.title)&&!w.pending&&w.p));
+  const mAvg=M.v/M.n, oAvg=O.v/O.n, x=Math.round(mAvg/oAvg);
+  const pct=r=>(r*100).toFixed(r<0.01?2:1)+"%";
+  const bar=(v,max,c)=>`<div style="height:8px;background:#eff0f3;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(2,v/max*100)}%;background:${c}"></i></div>`;
+  const maxV=Math.max(...rows.map(r=>r.m.n?r.m.v/r.m.n:0));
+  return `<div class="card sec"><h2>有投廣 vs 沒投廣（EVA Journey）</h2>
+    <div class="sub">同一個航點、同一批素材：主片有投 CaCaFly 廣告，其他 Reels 沒投。看廣告放大了多少、換到的是什麼。</div>
+    <div class="kpis" style="margin:12px 0 4px">
+      <div class="kpi"><div class="v">${vfmt(Math.round(mAvg))}</div><div class="l">有投廣・每支平均觀看</div><div class="s">主片 ${M.n} 支</div></div>
+      <div class="kpi"><div class="v">${vfmt(Math.round(oAvg))}</div><div class="l">沒投廣・每支平均觀看</div><div class="s">其他 Reels ${O.n} 支</div></div>
+      <div class="kpi"><div class="v" style="color:#d62976!important">約 ${x} 倍</div><div class="l">廣告放大觀看</div><div class="s">有投 ÷ 沒投</div></div>
+      <div class="kpi"><div class="v">${pct(M.r)} <span style="font-size:15px;color:var(--mute)">vs</span> ${pct(O.r)}</div><div class="l">互動率（有投 vs 沒投）</div><div class="s">沒投廣的反而高</div></div>
+    </div>
+    <div class="tw"><table class="cmp"><tr><th>航點</th><th>廣告</th><th>主片・有投廣</th><th>其他 Reels・沒投廣（每支平均）</th><th>放大</th></tr>
+      ${rows.map(r=>{const mv=r.m.n?r.m.v/r.m.n:0, ov=r.o.n?r.o.v/r.o.n:0; return `<tr${r.paid?"":' class="nopaid"'}><td data-label="航點"><b>${esc(r.st)}</b></td><td data-label="廣告">${r.paid?wan(r.paid):'<span style="color:var(--mute)">尚未投</span>'}</td>
+        <td data-label="主片・有投廣">${r.m.n?`${bar(mv,maxV,"var(--ig)")}<div class="cv"><b>${vfmt(mv)}</b>　互動率 ${pct(r.m.r)}</div>`:"—"}</td>
+        <td data-label="其他 Reels・沒投廣">${r.o.n?`${bar(ov,maxV,"#4f5bd5")}<div class="cv"><b>${vfmt(Math.round(ov))}</b>　互動率 ${pct(r.o.r)}</div>`:'<span style="color:var(--mute)">還沒上</span>'}</td>
+        <td data-label="放大">${r.paid&&ov?`<b style="color:#d62976">${Math.round(mv/ov)} 倍</b>`:"—"}</td></tr>`}).join("")}
+    </table></div>
+    <ul class="gul" style="margin-top:12px">
+      <li>廣告確實把影片推出去：有投廣的主片，觀看約是沒投的 ${x} 倍。</li>
+      <li>但互動率反而比較低（${pct(M.r)} vs ${pct(O.r)}）。廣告買到的多半是滑過的人，沒有轉成互動或粉絲。</li>
+      <li>布里斯本主片還沒投廣就有 ${vfmt(rows.find(r=>r.st==="布里斯本")?.m.v||0)} 觀看，可以當作「主片自然流量」的參考。</li>
+      <li>建議：廣告目標除了觀看，也加上互動或追蹤，預算往粉絲有在成長的 IG 傾斜。</li>
+    </ul>
+    <div class="hint">※ 觀看＝FB＋IG＋YT 總播放（含自然流量），TikTok 待補。真正的「廣告每次觀看成本」要等 CaCaFly 結案報告的廣告觀看數。</div>
+  </div>`;
 }
 function renderWorks(D){
   const total=D.projects.reduce((s,p)=>s+(p.works||[]).length,0), tvAll=D.projects.reduce((s,p)=>s+(p.works||[]).reduce((a,w)=>a+wSum(w,'v'),0),0);
