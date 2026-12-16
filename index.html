@@ -378,12 +378,23 @@ h2.noicon::before{display:none}
 @media(max-width:700px){.acc summary{flex-wrap:wrap;gap:6px 10px;padding:12px 14px}.acc .m{margin-left:22px;width:100%;justify-content:flex-start;gap:8px}.acc .m .roi{justify-content:flex-start}}
 
 .adcmp{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
-table.cmp td{vertical-align:middle}
-table.cmp td .cv{font-size:12px;color:var(--mute);margin-top:4px}
-table.cmp td .cv b{color:var(--ink);font-size:14px}
-table.cmp tr.nopaid td{background:#fafafa}
-@media(max-width:700px){table.cmp td[data-label]{display:flex;flex-direction:column;align-items:stretch;text-align:left}table.cmp td[data-label]::before{content:attr(data-label);font-size:11px;color:var(--mute);margin-bottom:4px}table.cmp td[data-label="航點"]::before{display:none}table.cmp td .cv{text-align:left}}
-table.cmp th:nth-child(3),table.cmp th:nth-child(4){min-width:180px}
+.adcmp .csum{display:flex;align-items:stretch;gap:10px;margin:12px 0;flex-wrap:wrap}
+.adcmp .csum>div{flex:1;min-width:120px;background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.adcmp .csum>div.vs{flex:none;min-width:0;background:none;border:0;justify-content:center;color:var(--mute);font-weight:700;padding:0}
+.adcmp .csum span{font-size:12px;color:var(--mute)}.adcmp .csum em{font-style:normal;font-size:12px;color:var(--mute)}
+.adcmp .csum b{font-size:24px;font-weight:800}.adcmp .csum b.a{color:#d62976}.adcmp .csum b.o{color:#4f5bd5}
+.adcmp .csum .big{background:var(--ig)!important;border:0!important;color:#fff}.adcmp .csum .big span,.adcmp .csum .big em{color:rgba(255,255,255,.9)}.adcmp .csum .big b{color:#fff;font-size:28px}
+.crows{display:flex;flex-direction:column;gap:12px}
+.crow{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.crow .cn{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.crow .cn small{font-size:12px;color:var(--mute)}
+.crow .cx{margin-left:auto;font-weight:800;color:#d62976;font-size:15px}
+.cbar{display:grid;grid-template-columns:52px 1fr 150px;align-items:center;gap:8px;margin:3px 0}
+.cbar .cl{font-size:11.5px;color:var(--mute)}
+.cbar .ct{height:14px;background:#f1f2f5;border-radius:7px;overflow:hidden}.cbar .ct i{display:block;height:100%;border-radius:7px}
+.cbar.a .ct i{background:var(--ig)}.cbar.o .ct i{background:#4f5bd5}
+.cbar .cvl{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:baseline;justify-content:flex-end}.cbar .cvl b{font-size:14px;color:var(--ink)}.cbar .cvl em{font-style:normal;font-size:11px}
+.cleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:10px}.cleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.cleg i.a{background:#d62976}.cleg i.o{background:#4f5bd5}
+@media(max-width:700px){.cbar{grid-template-columns:44px 1fr;row-gap:2px}.cbar .cvl{grid-column:2;justify-content:flex-start}.adcmp .csum>div{min-width:40%}.adcmp .csum .big{min-width:100%}.adcmp .csum>div.vs{display:none}}
 </style>
 </head>
 <body>
@@ -415,7 +426,7 @@ table.cmp th:nth-child(3),table.cmp th:nth-child(4){min-width:180px}
 const DATA = {
   "2026": {
     projects: [
-      { name:"讓我伴你飛", kv:"kv/fly-with-you.jpg", start:"2026-04", adInside:400000, adPeriod:"2026/04/30 – 07/31・只投主片", pic:["Yoyo"], stops:["走過四年的溫柔航線","結案成果影片"], works:[{"stop":"走過四年的溫柔航線","title":"慢飛天使早療關注支持計畫｜走過四年的溫柔航線","p":{"fb":{"u":"https://facebook.com/reel/986746793827829/","v":1195320,"e":670},"yt":{"u":"https://youtu.be/1oxNaQ8E9Mw","v":1054000,"sub":10}}},{"stop":"結案成果影片","title":"慢飛天使早療關注支持計畫｜成果影片","p":{"fb":{"u":"https://facebook.com/reel/1911556979832754/","v":5411,"e":138},"ig":{"u":"https://www.instagram.com/reel/DeQa-wRBBqS/?jplx=cG5vcWdnd3E2NGQ4","v":24318,"e":601},"yt":{"u":"https://youtu.be/TPGeOAno0vY","v":2418}}}], note:"含廣告費", budget:6500000, actual:3595000 },
+      { name:"讓我伴你飛", kv:"kv/fly-with-you.jpg", start:"2026-04", adInside:400000, adPeriod:"2026/04/30 – 07/31・只投主片", pic:["Yoyo"], stops:["走過四年的溫柔航線","結案成果影片"], works:[{"stop":"走過四年的溫柔航線","title":"慢飛天使早療關注支持計畫｜走過四年的溫柔航線","ad":1,"p":{"fb":{"u":"https://facebook.com/reel/986746793827829/","v":1195320,"e":670},"yt":{"u":"https://youtu.be/1oxNaQ8E9Mw","v":1054000,"sub":10}}},{"stop":"結案成果影片","title":"慢飛天使早療關注支持計畫｜成果影片","p":{"fb":{"u":"https://facebook.com/reel/1911556979832754/","v":5411,"e":138},"ig":{"u":"https://www.instagram.com/reel/DeQa-wRBBqS/?jplx=cG5vcWdnd3E2NGQ4","v":24318,"e":601},"yt":{"u":"https://youtu.be/TPGeOAno0vY","v":2418}}}], note:"含廣告費", budget:6500000, actual:3595000 },
       { name:"長榮小小空服營", kv:"kv/junior-crew.jpg", start:"2026-08", adInside:300000, pic:["Abbie"], stops:["FOOH","聯萌總動員","如果有一天，我真的成為空服員？","孩子眼中的體驗，也是家長眼中的成長","報獎影片"], works:[{"stop":"FOOH","title":"FOOH","p":{"fb":{"u":"https://facebook.com/reel/1750081409499681/","v":225007,"e":720},"ig":{"u":"https://www.instagram.com/reels/DaW1Z3WTCSt/","v":117277,"e":1475},"yt":{"u":"https://www.youtube.com/shorts/-BDn6NlbxvM","v":161000,"e":221}}},{"stop":"聯萌總動員","title":"2026長榮小小空服員｜聯萌總動員","p":{"fb":{"u":"https://facebook.com/reel/4647900875480084/","v":93878,"e":648},"ig":{"u":"https://www.instagram.com/reel/DdIgPgHTsVv/?bqrl=MW43ZWk2ZXZwOXkwaQ==","v":315244,"e":2697},"yt":{"u":"https://youtube.com/shorts/pg0Io9-buHA","v":24000,"e":55,"sub":1}}},{"stop":"如果有一天，我真的成為空服員？","title":"如果有一天，我真的成為空服員？","p":{"fb":{"u":"https://facebook.com/reel/1811912736819459/","v":143172,"e":356},"ig":{"u":"https://www.instagram.com/reels/DdVYJIOzus6/","v":235060,"e":627},"yt":{"u":"https://youtube.com/shorts/1XKD1wnllkc","v":26000,"e":80,"sub":3}}},{"stop":"孩子眼中的體驗，也是家長眼中的成長","title":"孩子眼中的體驗，也是家長眼中的成長","p":{"fb":{"u":"https://facebook.com/reel/2149442942645148/","v":35762,"e":202},"ig":{"u":"https://www.instagram.com/reels/Ddah0oDT_SL/","v":318888,"e":1008},"yt":{"u":"https://youtube.com/shorts/L1Aa8nnJEPQ","v":25000,"e":150,"sub":1}}},{"stop":"報獎影片","title":"報獎影片","pending":1,"p":{}}], note:"含廣告費", budget:4000000, actual:3070000 },
       { name:"EVA Journey 航點專案", map:true, start:"2026-05", pic:["Hower"], stops:["新加坡","阿姆斯特丹","米蘭","華盛頓","布里斯本","維也納","柬埔寨","菲律賓"], works:[{"stop":"華盛頓","title":"Reels｜Fly with EVA Air - Washington, D.C.","p":{"fb":{"u":"https://facebook.com/reel/2304233093742118/","v":2041769,"e":4124},"ig":{"u":"https://www.instagram.com/reels/Dea5qZODP-e/","v":1311913,"e":2728},"yt":{"u":"https://youtube.com/shorts/1e1Ev91mmHE","v":1041000,"e":2218,"sub":7}}},{"stop":"華盛頓","title":"Reels｜Ben’s Chili Bowl | Washington, D.C.","p":{"fb":{"u":"https://facebook.com/reel/1086242217366577/","v":67362,"e":790},"ig":{"u":"https://www.instagram.com/reels/DeioDJuiuoa/","v":117167,"e":4186},"yt":{"u":"https://youtube.com/shorts/GsdbwXzGqEo","v":2501,"e":43,"sub":1}}},{"stop":"華盛頓","title":"Reels｜Georgetown | Washington, D.C.","p":{"fb":{"u":"https://facebook.com/reel/1684029609737166/","v":21357,"e":382},"ig":{"u":"https://www.instagram.com/reels/Des7M2zAAqh/","v":35239,"e":1223},"yt":{"u":"https://youtube.com/shorts/7A7c4Rl4mn0","v":1971,"e":40}}},{"stop":"華盛頓","title":"Reels｜The People’s House | Washington, D.C.","p":{"fb":{"u":"https://facebook.com/reel/1630697155391635/","v":50159,"e":572},"ig":{"u":"https://www.instagram.com/p/De0png8iI3H/","v":56429,"e":1843},"yt":{"u":"https://youtube.com/shorts/e1-s7Hn_Yng","v":2451,"e":48,"sub":1}}},{"stop":"布里斯本","title":"Reels｜Fly with EVA Air - Brisbane","p":{"fb":{"u":"https://facebook.com/reel/1156358647007898/","v":480712,"e":849},"ig":{"u":"https://www.instagram.com/reels/DgPXkYeipBf/","v":304684,"e":1406},"yt":{"u":"https://youtube.com/shorts/ksXCGBYz4gU","v":292000,"e":406}}},{"stop":"布里斯本","title":"Reels｜澳洲萌友見面會！Meet Australia’s Cutest Locals","pending":1,"p":{"yt":{"u":"https://youtube.com/shorts/c6aAUMESgzA"}}},{"stop":"布里斯本","title":"Reels｜布里斯本最美視角！Brisbane’s Best Skyline","pending":1,"p":{"yt":{"u":"https://youtube.com/shorts/NF8v8Xk-UsI"}}},{"stop":"布里斯本","title":"Reels｜布里斯本的春天是紫色的！Brisbane in Bloom","pending":1,"p":{"yt":{"u":"https://youtube.com/shorts/N2SyFoXTaP4"}}},{"stop":"阿姆斯特丹","title":"Reels｜Fly with EVA Air - Amsterdam","p":{"fb":{"u":"https://facebook.com/reel/883833617781647/","v":1473700,"e":2428},"ig":{"u":"https://www.instagram.com/reels/DbpO2a_gh8i/","v":914757,"e":2209},"yt":{"u":"https://youtube.com/shorts/dk9tjY3oCQs","v":962000,"e":1541,"sub":5}}},{"stop":"阿姆斯特丹","title":"Reels｜阿姆斯特丹 #2","p":{"fb":{"u":"https://facebook.com/reel/1057923493272894/","v":41080,"e":464},"ig":{"u":"https://www.instagram.com/reels/Db2GwfJFkj_/","v":40900,"e":1345}}},{"stop":"阿姆斯特丹","title":"Reels｜阿姆斯特丹 #3","p":{"fb":{"u":"https://facebook.com/reel/1378482391140635/","v":31503,"e":401},"ig":{"u":"https://www.instagram.com/reels/Db91NmKFvcm/","v":63071,"e":1682}}},{"stop":"新加坡","title":"Reels｜Fly with EVA Air - Singapore","p":{"fb":{"u":"https://facebook.com/reel/2636549270074168/","v":1570967,"e":2552},"ig":{"u":"https://www.instagram.com/reels/DYLyiLvD2wZ/","v":895877,"e":4390},"yt":{"u":"https://youtube.com/shorts/FymA7wQdJC0","v":1229000,"e":1821,"sub":7}}},{"stop":"新加坡","title":"Reels｜新加坡 #2","p":{"fb":{"u":"https://facebook.com/reel/993772506671044/","v":28014,"e":461},"ig":{"u":"https://www.instagram.com/reels/DYTg7F7idfu/","v":44488,"e":1910}}},{"stop":"新加坡","title":"Reels｜新加坡 #3","p":{"fb":{"u":"https://facebook.com/reel/1662818924921836/","v":25051,"e":305},"ig":{"u":"https://www.instagram.com/reels/DYgY0w5kt2Y/","v":25576,"e":888}}},{"stop":"新加坡","title":"Reels｜新加坡 #4","p":{"fb":{"u":"https://facebook.com/reel/1543549754083047/","v":41682,"e":462},"ig":{"u":"https://www.instagram.com/reels/DYoHSnQkoDf/","v":35997,"e":1440}}},{"stop":"米蘭","title":"Reels｜Fly with EVA Air - Milan","p":{"fb":{"u":"https://facebook.com/reel/1546494146925537/","v":1480007,"e":2212},"ig":{"u":"https://www.instagram.com/reels/DawlVr9FN0-/","v":950048,"e":1903},"yt":{"u":"https://youtube.com/shorts/h4EMVxNgoTg","v":1056000,"e":1634,"sub":3}}},{"stop":"米蘭","title":"Reels｜米蘭 #2","p":{"fb":{"u":"https://facebook.com/reel/26762671506739961/","v":51435,"e":407},"ig":{"u":"https://www.instagram.com/reels/Da4TsexFcrK/","v":31964,"e":1132}}},{"stop":"米蘭","title":"Reels｜米蘭 #3","p":{"fb":{"u":"https://facebook.com/reel/2104473630487650/","v":44607,"e":284},"ig":{"u":"https://www.instagram.com/reels/DbCm8KcnaO6/","v":30140,"e":880}}}], vendor:"Edison", note:"新加坡、阿姆斯特丹、米蘭、華盛頓、布里斯本、維也納、柬埔寨、菲律賓", budget:1000000, actual:1000000, memo:"帳面 1,053,650，含稅／未稅待與 Edison 確認，暫以 100 萬（未稅）計" },
       { name:"Spotlight City 航點專案", kv:"kv/spotlight-vietnam.jpg", start:"2026-09", pic:["Hower"], stops:["越南"], works:[{"stop":"越南","title":"Spotlight City Ep3 - Ho Chi Minh City","p":{"fb":{"u":"https://facebook.com/reel/1092550130163298/","v":2559325,"e":1756},"ig":{"u":"https://www.instagram.com/reels/Dc2enp3gam0/","v":1514903,"e":4679},"yt":{"u":"https://youtu.be/A66Z9jmu-wI","v":1194000,"e":168,"sub":32}}},{"stop":"越南","title":"Reels｜Fly with EVA Air - Ho Chi Minh City","p":{"fb":{"u":"https://facebook.com/reel/1053924440876444/","v":13119,"e":379},"ig":{"u":"https://www.instagram.com/reels/Dc-NDlxCVRi/","v":1541185,"e":3363},"yt":{"u":"https://youtube.com/shorts/9YQxi0_OJwI","v":2717,"e":35,"sub":2}}},{"stop":"越南","title":"Reels｜Spotlight City | Ho Chi Minh City","p":{"fb":{"u":"https://facebook.com/reel/1643307707212468/","v":26227,"e":438},"ig":{"u":"https://www.instagram.com/reels/DcxVDsZjO0I/","v":525263,"e":2066},"yt":{"u":"https://youtube.com/shorts/SHccEpYxQN0","v":2636,"e":45,"sub":2}}}], vendor:"探索星球", note:"越南＋飛行學校（飛行學校未執行）", budget:1800000, actual:651000 },
@@ -903,40 +914,28 @@ function renderStops(p){
       ${list.length?`<div class="wgrid">${list.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}</div>`}).join('')}
     ${other.length?`<div class="stop"><div class="sh">其他<span>${other.length} 件</span></div><div class="wgrid">${other.map(workCard).join('')}</div></div>`:''}</div>`;
 }
-function adCompare(){
-  const D=DATA["2026"]; const p=D.projects.find(x=>x.name==="EVA Journey 航點專案"); if(!p) return "";
-  const er=(ws)=>{const v=ws.reduce((a,w)=>a+wSum(w,"v"),0), e=ws.reduce((a,w)=>a+wSum(w,"e"),0); return {v, e, r:v?e/v:0, n:ws.length}};
-  const rows=p.stops.map(st=>{const ws=(p.works||[]).filter(w=>w.stop===st&&!w.pending&&w.p); if(!ws.length) return null;
-    const main=ws.filter(w=>/Fly with EVA Air/i.test(w.title)), rest=ws.filter(w=>!/Fly with EVA Air/i.test(w.title));
-    return {st, paid:stopPaid(p,st), m:er(main), o:er(rest)}}).filter(Boolean);
-  const ad=rows.filter(r=>r.paid&&r.m.n&&r.o.n);
-  const M=er((p.works||[]).filter(w=>ad.some(r=>r.st===w.stop)&&/Fly with EVA Air/i.test(w.title)));
-  const O=er((p.works||[]).filter(w=>ad.some(r=>r.st===w.stop)&&!/Fly with EVA Air/i.test(w.title)&&!w.pending&&w.p));
-  const mAvg=M.v/M.n, oAvg=O.v/O.n, x=Math.round(mAvg/oAvg);
+function isAdW(p,w){ return !!w.ad || (!!p.map && /Fly with EVA Air/i.test(w.title) && stopPaid(p,w.stop)>0); }
+function adCompare(p){
+  const ws=(p.works||[]).filter(w=>!w.pending&&w.p);
+  const er=a=>{const v=a.reduce((x,w)=>x+wSum(w,"v"),0), e=a.reduce((x,w)=>x+wSum(w,"e"),0); return {v,e,n:a.length,avg:a.length?v/a.length:0,r:v?e/v:0}};
+  const groups = p.map ? p.stops.map(st=>({label:st, sub:stopPaid(p,st)?`廣告 ${wan(stopPaid(p,st))}`:"", list:ws.filter(w=>w.stop===st)})) : [{label:"全部作品", sub:"", list:ws}];
+  const rows=groups.map(g=>({...g, A:er(g.list.filter(w=>isAdW(p,w))), O:er(g.list.filter(w=>!isAdW(p,w)))})).filter(r=>r.A.n&&r.O.n);
+  if(!rows.length) return "";
+  const A=er(ws.filter(w=>isAdW(p,w)&&rows.some(r=>r.list.includes(w)))), O=er(ws.filter(w=>!isAdW(p,w)&&rows.some(r=>r.list.includes(w))));
+  const x=Math.round(A.avg/O.avg), max=Math.max(...rows.map(r=>r.A.avg));
   const pct=r=>(r*100).toFixed(r<0.01?2:1)+"%";
-  const bar=(v,max,c)=>`<div style="height:8px;background:#eff0f3;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(2,v/max*100)}%;background:${c}"></i></div>`;
-  const maxV=Math.max(...rows.map(r=>r.m.n?r.m.v/r.m.n:0));
+  const bar=(g,cls,lab)=>`<div class="cbar ${cls}"><span class="cl">${lab}</span><div class="ct"><i style="width:${Math.max(1.5,g.avg/max*100)}%"></i></div><span class="cvl"><b>${vfmt(Math.round(g.avg))}</b><em>互動率 ${pct(g.r)}</em></span></div>`;
   return `<div class="adcmp"><h2>有投廣 vs 沒投廣</h2>
-    <div class="sub">同一個航點、同一批素材：主片有投 CaCaFly 廣告，其他 Reels 沒投。看廣告放大了多少、換到的是什麼。</div>
-    <div class="kpis" style="margin:12px 0 4px">
-      <div class="kpi"><div class="v">${vfmt(Math.round(mAvg))}</div><div class="l">有投廣・每支平均觀看</div><div class="s">主片 ${M.n} 支</div></div>
-      <div class="kpi"><div class="v">${vfmt(Math.round(oAvg))}</div><div class="l">沒投廣・每支平均觀看</div><div class="s">其他 Reels ${O.n} 支</div></div>
-      <div class="kpi"><div class="v" style="color:#d62976!important">約 ${x} 倍</div><div class="l">廣告放大觀看</div><div class="s">有投 ÷ 沒投</div></div>
-      <div class="kpi"><div class="v">${pct(M.r)} <span style="font-size:15px;color:var(--mute)">vs</span> ${pct(O.r)}</div><div class="l">互動率（有投 vs 沒投）</div><div class="s">沒投廣的反而高</div></div>
+    <div class="sub">${p.map?"同一個航點、同一批素材：主片有投廣告，其他 Reels 沒投。":"同一個專案裡，有投廣告的作品 vs 沒投的作品。"}數字是每支平均觀看。</div>
+    <div class="csum">
+      <div><span>有投廣・${A.n} 支</span><b class="a">${vfmt(Math.round(A.avg))}</b><em>互動率 ${pct(A.r)}</em></div>
+      <div class="vs">vs</div>
+      <div><span>沒投廣・${O.n} 支</span><b class="o">${vfmt(Math.round(O.avg))}</b><em>互動率 ${pct(O.r)}</em></div>
+      <div class="big"><span>廣告放大觀看</span><b>${x} 倍</b><em>互動率卻低 ${Math.round(O.r/A.r)} 倍</em></div>
     </div>
-    <div class="tw"><table class="cmp"><tr><th>航點</th><th>廣告</th><th>主片・有投廣</th><th>其他 Reels・沒投廣（每支平均）</th><th>放大</th></tr>
-      ${rows.map(r=>{const mv=r.m.n?r.m.v/r.m.n:0, ov=r.o.n?r.o.v/r.o.n:0; return `<tr${r.paid?"":' class="nopaid"'}><td data-label="航點"><b>${esc(r.st)}</b></td><td data-label="廣告">${r.paid?wan(r.paid):'<span style="color:var(--mute)">尚未投</span>'}</td>
-        <td data-label="主片・有投廣">${r.m.n?`${bar(mv,maxV,"var(--ig)")}<div class="cv"><b>${vfmt(mv)}</b>　互動率 ${pct(r.m.r)}</div>`:"—"}</td>
-        <td data-label="其他 Reels・沒投廣">${r.o.n?`${bar(ov,maxV,"#4f5bd5")}<div class="cv"><b>${vfmt(Math.round(ov))}</b>　互動率 ${pct(r.o.r)}</div>`:'<span style="color:var(--mute)">還沒上</span>'}</td>
-        <td data-label="放大">${r.paid&&ov?`<b style="color:#d62976">${Math.round(mv/ov)} 倍</b>`:"—"}</td></tr>`}).join("")}
-    </table></div>
-    <ul class="gul" style="margin-top:12px">
-      <li>廣告確實把影片推出去：有投廣的主片，觀看約是沒投的 ${x} 倍。</li>
-      <li>但互動率反而比較低（${pct(M.r)} vs ${pct(O.r)}）。廣告買到的多半是滑過的人，沒有轉成互動或粉絲。</li>
-      <li>布里斯本主片還沒投廣就有 ${vfmt(rows.find(r=>r.st==="布里斯本")?.m.v||0)} 觀看，可以當作「主片自然流量」的參考。</li>
-      <li>建議：廣告目標除了觀看，也加上互動或追蹤，預算往粉絲有在成長的 IG 傾斜。</li>
-    </ul>
-    <div class="hint">※ 觀看＝FB＋IG＋YT 總播放（含自然流量），TikTok 待補。真正的「廣告每次觀看成本」要等 CaCaFly 結案報告的廣告觀看數。</div>
+    ${rows.length>1||p.map?`<div class="crows">${rows.map(r=>`<div class="crow"><div class="cn"><b>${esc(r.label)}</b>${r.sub?`<small>${r.sub}</small>`:""}<span class="cx">${Math.round(r.A.avg/r.O.avg)} 倍</span></div>
+      ${bar(r.A,"a","有投廣")}${bar(r.O,"o","沒投廣")}</div>`).join("")}</div>`:""}
+    <div class="cleg"><span><i class="a"></i>有投廣</span><span><i class="o"></i>沒投廣</span>${p.map?`<span>布里斯本主片還沒投廣就有 ${vfmt(wSum((p.works||[]).find(w=>w.stop==="布里斯本"&&/Fly with/.test(w.title))||{},"v"))}，可當自然流量參考</span>`:""}</div>
   </div>`;
 }
 function renderWorks(D){
@@ -948,7 +947,7 @@ function renderWorks(D){
       <span style="margin-left:auto;font-size:12px;color:var(--mute)">${p.stops?`已放 ${p.stops.filter(st=>(p.works||[]).some(w=>w.stop===st)).length} / ${p.stops.length}・`:""}${(p.works||[]).length} 件</span></div>
     ${p.stops ? renderStops(p) : (p.works||[]).length?`<div class="wgrid">${p.works.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}
     ${budgetStrip(p)}
-    ${p.map&&year==='2026'?adCompare():''}
+    ${adCompare(p)}
   </div>`).join('')+(D.legacy||[]).map(p=>{const tv=p.works.reduce((a,w)=>a+wSum(w,"v"),0), te=p.works.reduce((a,w)=>a+wSum(w,"e"),0);
     return `<div class="card wproj legacy"><div class="hd"><span class="pic" style="margin:0;background:#fff4e5;color:#b5651d">2025 專案・2026 上線</span><h2 class="noicon" style="margin:0">${esc(p.name)}</h2><span style="margin-left:auto;font-size:12px;color:var(--mute)">${p.works.length} 件</span></div>
       <div class="sub" style="margin:6px 0 0">${esc(p.note)}</div>
