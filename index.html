@@ -369,6 +369,13 @@ h2.noicon::before{display:none}
 .wsum{margin-top:auto;padding:7px 11px 9px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 .wsum b{color:var(--ink)}
 @media(max-width:700px){.wgrid{grid-template-columns:1fr 1fr!important;gap:8px}.wk .tt{font-size:12px;padding:7px 8px}.wst{padding:0 8px 6px;gap:4px}.wst a{font-size:10.5px}.wsum{padding:6px 8px;font-size:11px}.acc summary .m{flex-wrap:wrap;justify-content:flex-end}}
+
+.acc summary .t{white-space:nowrap;flex:none}
+.acc .m .cnt{white-space:nowrap}
+.acc .m .roi{display:inline-flex;align-items:baseline;gap:5px;flex-wrap:wrap;justify-content:flex-end;background:#f5f3ff;border:1px solid #e4e1fb;border-radius:10px;padding:4px 10px;color:var(--mute);font-size:12.5px}
+.acc .m .roi b{color:#4f5bd5;font-size:14px;background:none;padding:0}
+.acc .m .roi i{font-style:normal;font-size:11.5px;color:#d62976;font-weight:700;margin-left:4px}
+@media(max-width:700px){.acc summary{flex-wrap:wrap;gap:6px 10px;padding:12px 14px}.acc .m{margin-left:22px;width:100%;justify-content:flex-start;gap:8px}.acc .m .roi{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -846,6 +853,7 @@ function projAds(p){ const D=DATA[year], pv=DATA[String(Number(year)-1)];
   const prevItems = (pv && p.carry) ? pv.ad.items.filter(i=>i.proj===p.name).map(i=>({...i, fromPrev:true, spent:0})) : [];
   return [...own, ...prevItems]; }
 function stopAds(p,st){ const key=st==="越南"?"胡志明":st; return projAds(p).filter(i=>i.name.includes(key)).reduce((s,i)=>s+i.amount,0); }
+function stopPaid(p,st){ const key=st==="越南"?"胡志明":st; return projAds(p).filter(i=>i.name.includes(key)).reduce((s,i)=>s+(i.paid??0),0); }
 function budgetStrip(p){
   const ads=projAds(p), adAmt=ads.reduce((s,i)=>s+i.amount,0), adSp=ads.reduce((s,i)=>s+(i.paid ?? (i.spent!==undefined?i.spent:i.amount)),0);
   const hasSpentField=true;
@@ -874,7 +882,7 @@ function renderStops(p){
     return `<div class="acc">${p.stops.map(st=>{const list=ws.filter(w=>w.stop===st), sa=stopAds(p,st);
       return `<details${list.length?'':' class="nowk"'}><summary>
           <span class="t">${p.vendor?'📍 ':''}${esc(st)}</span>
-          <span class="m">${list.length?`${list.length} 件作品`:'尚未放作品'}${(()=>{const v=list.reduce((a,w)=>a+wSum(w,'v'),0);return v?`<b style="background:#eef2ff;color:#4f5bd5">👁 ${vfmt(v)}</b>`:''})()}${sa?`<b>廣告 ${wan(sa)}</b>`:''}</span>
+          <span class="m"><span class="cnt">${list.length?`${list.length} 件`:'尚未放作品'}</span>${(()=>{const v=list.reduce((a,w)=>a+wSum(w,'v'),0); if(!v&&!sa) return ''; if(!v) return `<span class="roi">廣告 <b>${wan(sa)}</b></span>`; if(!sa) return `<span class="roi">👁 <b>${vfmt(v)}</b></span>`; const sp=stopPaid(p,st); if(!sp) return `<span class="roi">👁 <b>${vfmt(v)}</b><i style="color:var(--mute)">廣告 ${wan(sa)} 尚未投放</i></span>`; return `<span class="roi">廣告 <b>${wan(sp)}</b> → 👁 <b>${vfmt(v)}</b><i>每次觀看 NT$ ${(sp/v).toFixed(2)}</i></span>`})()}</span>
         </summary>
         ${list.length?`<div class="wgrid">${list.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}
       </details>`}).join('')}
