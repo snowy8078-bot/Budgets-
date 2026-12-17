@@ -376,11 +376,15 @@
   table.tp .tpn{ display:block; }
   table.tp .status{ font-size:11px; }
   .ast{ font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; } .ast.done{ background:#e7f6ef; color:var(--green); } .ast.run{ background:#fff4e0; color:var(--amber); } .ast.tba{ background:#eef0f4; color:var(--muted); }
-  .tp-note{ font-size:12px; color:var(--muted); margin-top:6px; }
-  @media (max-width:700px){ .tdesk{ display:none; } .tmob{ display:block; } .timeline, .tba-zone{ display:none!important; } }
+  .tp-note{ display:none; font-size:12px; color:var(--muted); margin-top:6px; }
+  @media (max-width:700px){ .tdesk{ display:none; } .tmob{ display:block; } .tp-note{ display:block; } .timeline, .tba-zone{ display:none!important; } }
 
   .sumline{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 18px; margin:0 0 12px; font-size:15px; line-height:1.7; }
   .sumline p{ margin:0; } .sumline p.warn{ color:var(--amber); font-weight:700; font-size:14px; margin-top:4px; }
+
+  .dist-in{ margin-top:18px; padding-top:16px; border-top:1px dashed var(--line); }
+  .dist-in h3{ margin:0 0 10px; font-size:15px; font-weight:900; } .dist-in h3 span{ font-size:12px; font-weight:500; color:var(--muted); margin-left:8px; }
+  .dist-in .donut-flex{ max-width:760px; }
 </style>
 </head>
 <body>
@@ -716,7 +720,7 @@ function renderOverview(y){
 
   var jumpNav = '<nav class="jumpnav" aria-label="本頁快速跳轉"><span class="jn-lab">本頁：</span>'+
     '<a href="#ov-funds">資金說明</a><a href="#ov-projects">專案明細</a>'+
-    '<a href="#ov-ads">廣告</a><a href="#ov-dist">分布圖</a></nav>';
+    '<a href="#ov-ads">廣告</a></nav>';
   return jumpNav+
   '<div class="kpis">'+kpis.map(function(k){
       return '<div class="kpi"><div class="num '+k[2]+'">'+k[1]+'</div><div class="lab">'+k[0]+'</div><div class="sub">'+k[3]+'</div></div>';
@@ -731,7 +735,8 @@ function renderOverview(y){
 
   '<section class="card" id="ov-projects"><div class="sec-head"><h2>專案預算執行</h2><span class="sec-sub">'+(EDIT?'原始編列與實際執行可直接修改（單位：元）':'單位：元')+'</span></div>'+
     '<div class="tdesk"><table><thead><tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th>執行率</th></tr></thead><tbody>'+
-    projectRows(y,c)+'</tbody></table></div>'+projTP(y,c)+'</section>'+
+    projectRows(y,c)+'</tbody></table></div>'+projTP(y,c)+
+    '<div class="dist-in"><h3>'+(is26||c.projActual?"專案花費分布":"專案編列分布")+'</h3>'+donut(projDonutItems, sum(projDonutItems,function(x){return x.v;}), wan(sum(projDonutItems,function(x){return x.v;})), is26||c.projActual?"專案實際花費":"專案編列")+'</div></section>'+
 
   '<section class="card" id="ov-ads"><div class="sec-head"><h2>'+esc(D.adTitle)+'</h2><span class="sec-sub">'+(is26?"航資策字第E2025-0032號・":"")+'可用 '+wan(c.adTotal)+'＝'+D.sources.map(function(s){return s.label+" "+wan(s.amount);}).join("＋")+'</span></div>'+
     '<div class="seg-bar" aria-label="廣告預算分段">'+
@@ -741,12 +746,10 @@ function renderOverview(y){
       seg(Math.max(0,c.adLeft),"seg-left","未分配 "+wan(Math.max(0,c.adLeft)))+
     '</div>'+
     '<div class="tdesk"><table><thead><tr><th>投放項目</th><th style="text-align:left">走期</th><th>金額</th><th>占廣告預算</th></tr></thead><tbody>'+
-    adRows(y,c)+'</tbody></table></div>'+adTP(y,c)+'</section>'+
+    adRows(y,c)+'</tbody></table></div>'+adTP(y,c)+
+    '<div class="dist-in"><h3>廣告預算分布<span>依所屬專案歸戶</span></h3>'+donut(adDonutItems, c.adTotal, wan(c.adAlloc), "已分配 / 共 "+wan(c.adTotal))+'</div></section>'+
 
-  '<div class="donuts" id="ov-dist"><div class="donut-card"><div class="sec-head"><h2>'+(is26||c.projActual?"專案花費分布":"專案編列分布")+'</h2></div>'+
-      donut(projDonutItems, sum(projDonutItems,function(x){return x.v;}), wan(sum(projDonutItems,function(x){return x.v;})), is26||c.projActual?"專案實際花費":"2027 專案編列（含餘款專案）")+'</div>'+
-    '<div class="donut-card"><div class="sec-head"><h2>廣告預算分布</h2><span class="sec-sub">依所屬專案歸戶</span></div>'+
-      donut(adDonutItems, c.adTotal, wan(c.adAlloc), "已分配 / 共 "+wan(c.adTotal))+'</div></div>'+
+
 
   '';
 }
