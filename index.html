@@ -581,20 +581,10 @@ function donut(items,total,center,sub){
     '<div class="donut-center"><div class="big">'+center+'</div><div class="small">'+sub+'</div></div></div>'+
     '<ul class="donut-legend">'+legend+'</ul></div>';
 }
-function cmpBars(y,D){
-  var P = D.projects.slice().sort(function(a,b){ return (!!a.carry-!!b.carry)||(projNo(y,a.name)-projNo(y,b.name)); });
-  var tb = sum(P,function(p){return p.budget;}), ta = sum(P,function(p){return p.actual;}), mx = Math.max(tb,ta,1);
-  var bar = function(k,t){ return '<div class="flow-bar" style="width:'+(t/mx*100)+'%">'+P.map(function(p){ return p[k]?'<div style="width:'+(p[k]/t*100)+'%;background:'+noColor(projNo(y,p.name))+'"></div>':''; }).join("")+'</div>'; };
-  return '<div class="cmp2"><div class="cmp2-l">原始編列 <b>'+wan(tb)+'</b></div>'+bar("budget",tb)+
-    '<div class="cmp2-l">實際執行 <b>'+wan(ta)+'</b></div>'+bar("actual",ta)+'</div>'+
-    '<ul class="legend">'+P.map(function(p){ var n=projNo(y,p.name);
-      return '<li><span class="dot" style="background:'+noColor(n)+'"></span>'+esc(p.name)+'<span class="amt'+(p.actual>p.budget?' over':'')+'">'+wan(p.actual)+' <span class="cmp-of">/ '+wan(p.budget)+'</span></span></li>'; }).join("")+'</ul>';
-}
-function stackBar(items,total){
-  var used = sum(items,function(x){return x.v;});
-  return '<div class="pbar" style="height:22px;margin-top:4px">'+items.map(function(it){ return '<i style="width:'+(it.v/total*100)+'%;background:'+it.c+'"></i>'; }).join("")+'</div>'+
-    '<ul class="stk-leg">'+items.map(function(it){ return '<li>'+(it.n?'<span class="pnm" style="--pc:'+it.c+'">'+esc(it.l)+'</span>':'<span class="dot" style="background:'+it.c+'"></span>'+esc(it.l))+' <b>'+wan(it.v)+'</b></li>'; }).join("")+
-    (total>used?'<li><span class="dot" style="background:#e3e3e8"></span>未分配 <b>'+wan(total-used)+'</b></li>':'')+'</ul>';
+function distBar(items,total){
+  var used = sum(items,function(x){return x.v;}); if(total>used) items = items.concat([{l:"未分配",v:total-used,c:"#e3e3e8"}]);
+  return '<div class="flow-bar">'+items.map(function(it){ return '<div style="width:'+(it.v/total*100)+'%;background:'+it.c+'"></div>'; }).join("")+'</div>'+
+    '<ul class="legend">'+items.map(function(it){ return '<li><span class="dot" style="background:'+it.c+'"></span>'+esc(it.l)+'<span class="amt">'+wan(it.v)+'</span><span class="pct">'+pct(it.v,total)+'</span></li>'; }).join("")+'</ul>';
 }
 function projStatus(p){
   if(p.status) return '<span class="status '+p.st+'">'+esc(p.status)+'</span>';
@@ -775,7 +765,7 @@ function renderOverview(y){
   '<section class="card" id="ov-projects"><div class="sec-head"><h2>專案預算執行</h2><span class="sec-sub">'+(EDIT?'原始編列與實際執行可直接修改（單位：元）':'單位：元')+'</span></div>'+
     '<div class="tdesk"><table><thead><tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th>執行率</th></tr></thead><tbody>'+
     projectRows(y,c)+'</tbody></table></div>'+projTP(y,c)+
-    '<div class="dist-in"><h3>編列 vs 實際<span>右邊為 實際 / 編列</span></h3>'+cmpBars(y,D)+'</div></section>'+
+    '<div class="dist-in"><h3>'+(is26||c.projActual?"實際花費分布":"專案編列分布")+'</h3>'+distBar(projDonutItems.map(function(it){it.c=it.c||"#9aa0a6";return it;}), sum(projDonutItems,function(x){return x.v;}))+'</div></section>'+
 
   '<section class="card" id="ov-ads"><div class="sec-head"><h2>'+esc(D.adTitle)+'</h2><span class="sec-sub">'+(is26?"航資策字第E2025-0032號・":"")+'可用 '+wan(c.adTotal)+'＝'+D.sources.map(function(s){return s.label+" "+wan(s.amount);}).join("＋")+'</span></div>'+
     '<div class="seg-bar" aria-label="廣告預算分段">'+
@@ -786,7 +776,7 @@ function renderOverview(y){
     '</div>'+
     '<div class="tdesk"><table><thead><tr><th>投放項目</th><th style="text-align:left">走期</th><th>金額</th><th>占廣告預算</th></tr></thead><tbody>'+
     adRows(y,c)+'</tbody></table></div>'+adTP(y,c)+
-    '<div class="dist-in"><h3>廣告預算分布<span>依所屬專案歸戶</span></h3>'+stackBar(adDonutItems.map(function(it){ it.c=it.c||"#9aa0a6"; return it; }), c.adTotal)+'</div></section>'+
+    '<div class="dist-in"><h3>廣告預算分布<span>依所屬專案歸戶</span></h3>'+distBar(adDonutItems.map(function(it){ it.c=it.c||"#9aa0a6"; return it; }), c.adTotal)+'</div></section>'+
 
 
 
