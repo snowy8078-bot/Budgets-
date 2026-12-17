@@ -218,6 +218,23 @@
   .eval-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
   .eval{ border:1px solid var(--line); border-radius:14px; padding:16px 18px; font-size:13.5px; line-height:1.75; color:#3c3d45; }
   .eval b{ display:block; font-size:14.5px; margin-bottom:4px; color:var(--ink); }
+  .wacc-card{ padding:0!important; overflow:hidden; }
+  .wacc > summary{ list-style:none; cursor:pointer; padding:20px 28px; } .wacc > summary::-webkit-details-marker{ display:none; }
+  .wacc > summary:hover{ background:#fafafc; }
+  .acc-ic{ font-size:14px; color:var(--muted); transition:transform .2s; } .wacc[open] .acc-ic{ transform:rotate(180deg); }
+  .wacc-body{ padding:0 28px 24px; }
+  .wmore{ margin-top:16px; } .wmore > summary{ cursor:pointer; font-size:13.5px; font-weight:800; color:var(--blue); padding:8px 0; }
+  .jcal{ margin-top:18px; } .jcal h3{ margin:0 0 10px; font-size:15px; font-weight:900; } .jcal h3 span{ font-size:12px; font-weight:500; color:var(--muted); margin-left:8px; }
+  .jc-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .jc-m{ border:1px solid var(--line); border-radius:12px; padding:8px 10px; min-height:62px; background:#fff; }
+  .jc-m.empty{ background:#f7f7f9; } .jc-m.empty .jc-h{ color:#c3c3cc; } .jc-m.pend{ background:#fffaf0; }
+  .jc-h{ font-size:13px; font-weight:900; margin-bottom:4px; display:flex; } .jc-h span{ margin-left:auto; font-size:11px; font-weight:600; color:var(--faint); }
+  .jc-it{ display:flex; align-items:flex-start; gap:6px; padding:3px 0; font-size:12px; line-height:1.35; color:inherit; text-decoration:none; }
+  a.jc-it:hover .jc-t{ text-decoration:underline; }
+  .jc-d{ flex:none; min-width:22px; text-align:center; font-size:11px; font-weight:800; background:#f0f0f4; border-radius:6px; padding:1px 3px; }
+  .jc-it.ad .jc-d{ background:#ffe3ec; color:#d6336c; }
+  .jc-t b{ margin-right:4px; } .jc-ad{ flex:none; font-size:10px; font-weight:800; color:#d6336c; }
+  @media (max-width:700px){ .jc-grid{ grid-template-columns:1fr 1fr; } .wacc > summary{ padding:18px; } .wacc-body{ padding:0 18px 20px; } }
   .wproj-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   .wproj-head .cnt{ margin-left:auto; font-size:12.5px; color:var(--muted); }
   .wgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px; }
@@ -891,6 +908,23 @@ function workCard(w){
     (w.adNote?'<div class="wsum">'+esc(w.adNote)+'</div>':"")+
     (links?'<div class="plat-row">'+links+'</div>':"")+'</div>';
 }
+function jCal(g){
+  var by={}, pend=[];
+  g.works.forEach(function(w){
+    if(w.pending||!w.date){ pend.push(w); return; }
+    var m=w.date.match(/^(\d{4})\/(\d{2})(?:\/(\d{2}))?/); if(!m) return;
+    var k=m[1]+"/"+m[2]; (by[k]=by[k]||[]).push({w:w,d:m[3]?String(Number(m[3])):(/下旬/.test(w.date)?"下旬":"")});
+  });
+  var link=function(w){ var o=w.p||{}; var u=["ig","fb","yt","tt"].map(function(k){return o[k]&&(o[k].u||o[k]);}).filter(function(x){return typeof x==="string"&&!/@evaairways$/.test(x);})[0]; return u||""; };
+  var item=function(x){ var w=x.w, t=w.title.replace(/^Reels｜/,"").replace(/\s*[|｜]\s*[^|｜]*$/,"").replace(/Fly with EVA Air - .*/,"Fly with EVA Air"); var u=link(w);
+    return '<'+(u?'a href="'+esc(u)+'" target="_blank" rel="noopener"':'div')+' class="jc-it'+(w.ad?' ad':'')+'"><span class="jc-d">'+(x.d||"·")+'</span><span class="jc-t"><b>'+esc(w.stop)+'</b>'+esc(t)+'</span>'+(w.ad?'<span class="jc-ad">廣</span>':'')+'</'+(u?'a':'div')+'>'; };
+  var html='';
+  var ms=Object.keys(by).map(function(k){return Number(k.slice(5));}), m0=Math.min.apply(null,ms.concat([12])), m1=Math.max.apply(null,ms.concat([1]));
+  for(var mo=m0;mo<=m1;mo++){ var k="2026/"+(mo<10?"0":"")+mo, L=(by[k]||[]).sort(function(a,b){return (parseInt(a.d)||25)-(parseInt(b.d)||25);});
+    html+='<div class="jc-m'+(L.length?'':' empty')+'"><div class="jc-h">'+mo+' 月'+(L.length?'<span>'+L.length+' 支</span>':'')+'</div>'+L.map(item).join("")+'</div>'; }
+  if(pend.length) html+='<div class="jc-m pend"><div class="jc-h">尚未發布<span>'+pend.length+' 支</span></div>'+pend.map(function(w){return item({w:w,d:"—"});}).join("")+'</div>';
+  return '<div class="jcal"><h3>2026 發布月曆 <span>點作品開啟連結・「廣」＝有投廣告</span></h3><div class="jc-grid">'+html+'</div></div>';
+}
 function renderWorksTab(y){
   var c = calc(y), D = c.D;
   var totals = {}; PLATFORMS.forEach(function(p){ totals[p[0]] = 0; });
@@ -987,11 +1021,16 @@ function renderWorksTab(y){
       '</section>'+
       groups.map(function(g){
         var tv = 0; g.works.forEach(function(w){ ["fb","ig","yt","tt"].forEach(function(k){ if(w.p&&w.p[k]) tv += w.p[k].v||0; }); });
-        return '<section class="card">'+kvBlock(g)+(g.name.indexOf("EVA Journey")===0&&y==="2026"?jmapBlock():"")+'<div class="wproj-head"><h2 style="font-size:17px;font-weight:900;margin:0">'+(projNo(y,g.name)?nameTag(y,g.name,esc(g.name)):esc(g.name))+'</h2>'+
+        var isJ = g.name.indexOf("EVA Journey")===0;
+        var sorted = isJ?g.works.slice().sort(function(a,b){ var ka=a.pending?"9999":(a.date||"0000").replace(" 下旬","/25"), kb=b.pending?"9999":(b.date||"0000").replace(" 下旬","/25"); return ka<kb?1:ka>kb?-1:0; }):g.works;
+        var head = '<div class="wproj-head"><h2 style="font-size:17px;font-weight:900;margin:0">'+(projNo(y,g.name)?nameTag(y,g.name,esc(g.name)):esc(g.name))+'</h2>'+
           (g.pic?'<span class="pic" style="margin-top:0">👤 '+esc(g.pic)+'</span>':"")+
-          (g.note?'<span class="sec-sub" style="font-size:12.5px;color:var(--muted)">'+esc(g.note)+'</span>':"")+
-          '<span class="cnt">'+g.works.length+' 件'+(tv?'・觀看 '+vfmt(tv):"")+'</span></div>'+
-          '<div class="wgrid">'+(g.name.indexOf("EVA Journey")===0?g.works.slice().sort(function(a,b){ var ka=a.pending?"9999":(a.date||"0000").replace(" 下旬","/25"), kb=b.pending?"9999":(b.date||"0000").replace(" 下旬","/25"); return ka<kb?1:ka>kb?-1:0; }):g.works).map(workCard).join("")+'</div>'+budgetStrip(g)+adReportBlock(g)+'</section>';
+          '<span class="cnt">'+g.works.length+' 件'+(tv?'・觀看 '+vfmt(tv):"")+'</span><span class="acc-ic">▾</span></div>'+
+          (g.note?'<div class="sec-sub" style="font-size:12.5px;color:var(--muted);margin-top:4px">'+esc(g.note)+'</div>':"");
+        var cards = '<div class="wgrid">'+sorted.map(workCard).join("")+'</div>';
+        var body = kvBlock(g)+(isJ&&y==="2026"?jmapBlock()+jCal(g):"")+
+          (isJ?'<details class="wmore"><summary>看每支成效（'+g.works.length+' 支）</summary>'+cards+'</details>':cards)+budgetStrip(g)+adReportBlock(g);
+        return '<section class="card wacc-card"><details class="wacc"><summary>'+head+'</summary><div class="wacc-body">'+body+'</div></details></section>';
       }).join("");
   }
   var jumpNav = '<nav class="jumpnav" aria-label="本頁快速跳轉"><span class="jn-lab">本頁：</span>'+
