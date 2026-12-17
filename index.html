@@ -356,6 +356,28 @@
 .nob.sm{min-width:18px;height:18px;font-size:10.5px;margin-right:6px}
 .wproj-head .nob{min-width:26px;height:26px;font-size:13px}
 .jm{margin:0 0 14px!important;border-radius:14px!important;border:1px solid var(--line)}
+  body.view #resetbtn, body.view .edit-hint, body.view .edit-only{ display:none!important; }
+
+  .numv{ font-variant-numeric:tabular-nums; }
+  .tmob{ display:none; }
+  .tpw{ overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -4px; }
+  table.tp{ border-collapse:separate; border-spacing:0; width:auto; min-width:100%; font-size:13px; }
+  table.tp th, table.tp td{ padding:8px 10px; white-space:nowrap; text-align:right; border-bottom:1px solid var(--line); display:table-cell!important; }
+  table.tp tr{ display:table-row!important; background:none!important; border:0!important; box-shadow:none!important; padding:0!important; margin:0!important; }
+  table.tp td::before{ content:none!important; display:none!important; }
+  table.tp tr:first-child th{ background:#f6f6f8; font-weight:800; color:var(--ink); text-align:center; vertical-align:bottom; white-space:normal; min-width:84px; max-width:110px; line-height:1.35; }
+  table.tp th:first-child{ position:sticky; left:0; z-index:2; background:#fff; text-align:left; color:var(--muted); font-weight:700; min-width:64px; box-shadow:1px 0 0 var(--line); }
+  table.tp tr:first-child th:first-child{ background:#f6f6f8; }
+  table.tp .tt{ background:#fafafc; font-weight:800; }
+  table.tp .cy{ background:#fdf0e4; } table.tp tr:first-child th.cy{ background:#fbd9bd; color:#8a4a1c; }
+  table.tp .tbac{ color:var(--muted); }
+  table.tp .pos{ color:var(--green); font-weight:700; } table.tp .over{ color:var(--red); font-weight:700; } table.tp .mut{ color:var(--faint); }
+  table.tp .nob{ display:inline-flex; margin:0 0 4px; }
+  table.tp .tpn{ display:block; }
+  table.tp .status{ font-size:11px; }
+  .ast{ font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; } .ast.done{ background:#e7f6ef; color:var(--green); } .ast.run{ background:#fff4e0; color:var(--amber); } .ast.tba{ background:#eef0f4; color:var(--muted); }
+  .tp-note{ font-size:12px; color:var(--muted); margin-top:6px; }
+  @media (max-width:700px){ .tdesk{ display:none; } .tmob{ display:block; } .timeline, .tba-zone{ display:none!important; } }
 </style>
 </head>
 <body>
@@ -448,6 +470,7 @@ var year = "2026", tab = "sum";
 var state = load();
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function load(){
+  if(!EDIT) return clone(DEFAULTS);
   var s = clone(DEFAULTS);
   try{
     var raw = localStorage.getItem(LS_KEY);
@@ -469,7 +492,9 @@ function wan2(v){ v=Number(v)||0; return (v/10000).toLocaleString("zh-TW",{maxim
 function pct(a,b){ return b ? (a/b*100).toFixed(1) + "%" : "—"; }
 function sum(arr,f){ return arr.reduce(function(s,x){ return s + (Number(f(x))||0); },0); }
 function vfmt(n){ n = Number(n)||0; return n>=10000 ? (Math.round(n/1000)/10).toLocaleString("zh-TW")+" 萬" : n.toLocaleString("zh-TW"); }
+var EDIT = /[?&]edit\b/.test(location.search);
 function numInput(path,val,cls){
+  if(!EDIT) return '<span class="numv">'+(val==null||val===""?"—":fmt(val))+'</span>';
   return '<input class="num '+(cls||"")+'" type="number" min="0" step="any" inputmode="numeric" data-bind="'+path+'" value="'+(val==null?"":val)+'" aria-label="可編輯金額">';
 }
 function calc(y){
@@ -535,7 +560,7 @@ function projStatus(p){
 }
 function projectRows(y,c){
   var D = c.D, html = "", lastCarry = null;
-  D.projects.forEach(function(p,i){
+  D.projects.map(function(p,i){return [p,i];}).sort(function(a,b){ return (!!a[0].carry-!!b[0].carry) || (projNo(y,a[0].name)-projNo(y,b[0].name)); }).forEach(function(pi){ var p=pi[0], i=pi[1];
     if(!!p.carry !== lastCarry){
       lastCarry = !!p.carry;
       var grp = D.projects.filter(function(x){return !!x.carry===lastCarry;});
@@ -564,6 +589,28 @@ function projectRows(y,c){
     '<td data-lab="執行率" class="bar-cell"><div class="bar"><i style="width:'+Math.min(totB?c.projActual/totB:0,1)*100+'%"></i></div><div class="bar-num">'+pct(c.projActual,totB)+'</div></td>'+
     '<td data-lab="占比" class="share-cell">100%</td></tr>';
   return html;
+}
+function shortNm(n){ return n.replace(" 航點專案","").replace("長榮小小空服營","小空服").replace("2026 聖誕節＆2027 農曆新年","聖誕＆新年").replace("2027 聖誕節＆2028 農曆新年","聖誕＆新年").replace("777 改艙＋新 IFE＋網路服務","777 改艙").replace("2027 節慶月曆拍攝","節慶月曆").replace("Spotlight City Taiwan","SC Taiwan").replace("Spotlight City","Spotlight").replace("航點推廣｜","").replace("航點探索｜台灣篇（Spotlight City Taiwan）","台灣篇").replace("（Spotlight City）","").replace("菲律賓（馬尼拉）","馬尼拉").replace("柬埔寨（金邊）","金邊").replace("2026 聖誕節影片","聖誕影片").replace("2027 農曆新年影片","新年影片"); }
+function tpTable(cols,rows){
+  return '<div class="tmob"><div class="tpw"><table class="tp"><tr><th></th>'+cols.map(function(c){return '<th class="'+(c.cls||"")+'">'+c.h+'</th>';}).join("")+'</tr>'+
+    rows.map(function(r){ return '<tr><th>'+r[0]+'</th>'+cols.map(function(c){return '<td class="'+(c.cls||"")+'">'+(c[r[1]]==null?"":c[r[1]])+'</td>';}).join("")+'</tr>'; }).join("")+'</table></div></div>';
+}
+function projTP(y,c){
+  var D=c.D, list=D.projects.slice().sort(function(a,b){ return (!!a.carry-!!b.carry)||(projNo(y,a.name)-projNo(y,b.name)); });
+  var cols=list.map(function(p){ var d=p.budget-p.actual, r=p.budget?p.actual/p.budget:0;
+    return {cls:p.carry?"cy":"", h:noBadge(y,p.name)+'<span class="tpn">'+(p.carry?"↻ ":"")+esc(shortNm(p.name))+'</span>', pic:esc(p.pic||""), doc:p.doc?esc(p.doc.replace("航資策字第","").replace("號","")):'<span class="mut">—</span>',
+      st:projStatus(p), b:wan(p.budget), a:wan(p.actual), l:d<0?'<span class="over">挪入 '+wan(-d)+'</span>':'<span class="pos">'+wan(d)+'</span>', r:'<span class="'+(r>1?"over":"")+'">'+pct(p.actual,p.budget)+'</span>'}; });
+  var tb=sum(D.projects,function(p){return p.budget;});
+  cols.push({cls:"tt",h:"合計",pic:"",doc:"",st:"",b:wan(tb),a:wan(c.projActual),l:'<span class="pos">'+wan(tb-c.projActual)+'</span>',r:pct(c.projActual,tb)});
+  return tpTable(cols,[["PIC","pic"],["申議書","doc"],["狀態","st"],["原始編列","b"],["實際執行","a"],["剩餘","l"],["執行率","r"]])+
+    (list.some(function(p){return p.carry;})?'<div class="tp-note">↻ 橘底＝用 '+(Number(y)-1)+' 餘款製作・左右滑看更多</div>':'<div class="tp-note">左右滑看更多</div>');
+}
+function adTP(y,c){
+  var stl={done:"已執行",run:"執行中",tba:"TBA"};
+  var cols=c.D.ads.map(function(a){ return {cls:a.status==="tba"?"tbac":"", h:esc(shortNm(a.name)), st:'<span class="ast '+a.status+'">'+stl[a.status]+'</span>', per:esc((a.period||"").replace(/^2026\//,"").replace("（執行中）","")), b:wan(a.amount), r:pct(a.amount,c.adTotal)}; });
+  cols.push({cls:"tt",h:"合計",st:"",per:"",b:wan(c.adAlloc),r:pct(c.adAlloc,c.adTotal)});
+  cols.push({cls:"tt",h:"剩餘",st:"",per:"",b:'<span class="pos">'+wan(Math.max(0,c.adLeft))+'</span>',r:pct(Math.max(0,c.adLeft),c.adTotal)});
+  return tpTable(cols,[["狀態","st"],["走期","per"],["金額","b"],["占比","r"]])+'<div class="tp-note">左右滑看更多</div>';
 }
 function adRows(y,c){
   var groups = [["done","已執行"],["run","執行中"],["tba", y==="2026"?"已分配未上（TBA）":"已分配・尚未執行"]];
@@ -637,15 +684,10 @@ function renderOverview(y){
   var adDonutItems = Object.keys(adByProj).map(function(k){ var n=projNo(y,k); return {l:k, n:n, c:noColor(n), v:adByProj[k]}; }).sort(function(a,b){return (a.n||99)-(b.n||99);});
 
   var passLines = is26 ?
-    '<p><b>2026 原始編列 '+wan(c.annualTotal)+'</b>（專案 '+wan(c.projBudget)+'＋廣告 '+wan(c.adAnnual)+'），另外用了 <b>2025 專案餘款 '+wan(c.adCarry)+'</b>，可用總額 <b>'+wan(c.available)+'</b>。</p>'+
-    '<p><b>實際執行 '+wan(c.executed)+'</b>：專案 '+wan(c.projActual)+'（專案執行率 '+pct(c.projActual,c.projBudget)+'）、廣告已執行 '+wan(c.adDone)+'；廣告另有執行中 '+wan(c.adRun)+'、已分配未上（TBA）'+wan(c.adTba)+'。</p>'+
-    '<p class="warn">預算挪移：2026 聖誕節＆2027 農曆新年多用 135.1 萬，由其他專案的剩餘挪入。</p>'+
-    '<p><b>最後剩餘 '+wan2(Math.max(0,c.remainder-D.carryToNext))+'</b>（專案 84,900＋廣告 '+wan(c.adLeft)+'）；專案剩餘中另有 '+wan(D.carryToNext)+' 留給 2027 年專案。</p>'
+    '<p><b>可用 '+wan(c.available)+'，已執行 '+wan(c.executed)+'（'+pct(c.executed,c.available)+'）</b>；專案剩餘 '+wan(D.carryToNext)+' 留給 2027 做案子。</p>'+
+    '<p class="warn">聖誕＆新年多用的 135.1 萬，由其他專案的剩餘挪入。</p>'
     :
-    '<p><b>2027 年度編列 '+wan(c.annualTotal)+'</b>（專案 '+wan(c.projBudget)+'＋廣告 '+wan(c.adAnnual)+'），另有 <b>用 2026 餘款製作的專案 '+wan(c.carryProjBudget)+'</b>，可用總額 <b>'+wan(c.available)+'</b>。</p>'+
-    '<p>目前<b>實際執行 '+wan(c.executed)+'</b>'+(c.executed?'':'，全部專案與廣告都還在規劃／未執行')+'；廣告已分配 '+wan(c.adAlloc)+'、未分配 '+wan(Math.max(0,c.adLeft))+'。</p>'+
-    '<p class="note">這一頁和 2026 完全分開：照 2026 的欄位比照填 2027 的編列與實際執行，合計與執行率會自己重算。</p>';
-
+    '<p><b>可用 '+wan(c.available)+'</b>（含用 2026 餘款製作的專案 '+wan(c.carryProjBudget)+'），目前'+(c.executed?'已執行 '+wan(c.executed):'全部還在規劃中')+'。</p>';
   var kpis = is26 ?
     [["原始編列",wan(c.annualTotal),"","專案 "+wan(c.projBudget)+"＋廣告 "+wan(c.adAnnual)+"<br>另有 2025 專案餘款 "+wan(c.adCarry)+"，可用共 "+wan(c.available)],
      ["實際執行",wan(c.executed),"","專案 "+wan(c.projActual)+"＋廣告 "+wan(c.adDone)+"<br>執行率 "+pct(c.executed,c.available)],
@@ -689,14 +731,14 @@ function renderOverview(y){
 
   '<section class="card" id="ov-funds"><div class="sec-head"><h2>資金說明</h2><span class="sec-sub">可用總額 '+wan(c.available)+' 的來源與去向（廣告依執行狀態拆分，不與已執行混計）</span></div>'+
     '<div class="flow"><div><h3>來源</h3>'+flowBar(srcSegs,c.available)+
-      '<p class="flow-total">廣告來源可編輯：'+D.sources.map(function(s,i){
+      '<p class="flow-total edit-only">廣告來源可編輯：'+D.sources.map(function(s,i){
         return '<span class="src-edit">'+esc(s.label)+' '+numInput(y+".sources."+i+".amount",s.amount,"sm")+'</span>';
       }).join("　")+'</p></div>'+
     '<div><h3>去向</h3>'+flowBar(dstSegs,c.available)+'</div></div></section>'+
 
-  '<section class="card" id="ov-projects"><div class="sec-head"><h2>專案預算執行</h2><span class="sec-sub">原始編列與實際執行可直接修改（單位：元）</span></div>'+
-    '<table><thead><tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th>執行率</th><th>占比</th></tr></thead><tbody>'+
-    projectRows(y,c)+'</tbody></table></section>'+
+  '<section class="card" id="ov-projects"><div class="sec-head"><h2>專案預算執行</h2><span class="sec-sub">'+(EDIT?'原始編列與實際執行可直接修改（單位：元）':'單位：元')+'</span></div>'+
+    '<div class="tdesk"><table><thead><tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th>執行率</th><th>占比</th></tr></thead><tbody>'+
+    projectRows(y,c)+'</tbody></table></div>'+projTP(y,c)+'</section>'+
 
   '<section class="card" id="ov-ads"><div class="sec-head"><h2>'+esc(D.adTitle)+'</h2><span class="sec-sub">'+(is26?"航資策字第E2025-0032號・":"")+'可用 '+wan(c.adTotal)+'＝'+D.sources.map(function(s){return s.label+" "+wan(s.amount);}).join("＋")+'</span></div>'+
     '<div class="seg-bar" aria-label="廣告預算分段">'+
@@ -706,8 +748,8 @@ function renderOverview(y){
       seg(Math.max(0,c.adLeft),"seg-left","未分配 "+wan(Math.max(0,c.adLeft)))+
     '</div><p class="seg-note">已分配共 <b>'+wan(c.adAlloc)+'</b>（占可用 '+wan(c.adTotal)+' 的 '+pct(c.adAlloc,c.adTotal)+'），剩餘／未分配 <b>'+wan(Math.max(0,c.adLeft))+'</b>。實際執行率只計已執行 '+wan(c.adDone)+'。</p>'+
     (is26?timeline2026(c):"")+
-    '<table><thead><tr><th>投放項目</th><th style="text-align:left">走期</th><th>金額</th><th>占廣告預算</th></tr></thead><tbody>'+
-    adRows(y,c)+'</tbody></table></section>'+
+    '<div class="tdesk"><table><thead><tr><th>投放項目</th><th style="text-align:left">走期</th><th>金額</th><th>占廣告預算</th></tr></thead><tbody>'+
+    adRows(y,c)+'</tbody></table></div>'+adTP(y,c)+'</section>'+
 
   '<div class="donuts" id="ov-dist"><div class="donut-card"><div class="sec-head"><h2>'+(is26||c.projActual?"專案花費分布":"專案編列分布")+'</h2></div>'+
       donut(projDonutItems, sum(projDonutItems,function(x){return x.v;}), wan(sum(projDonutItems,function(x){return x.v;})), is26||c.projActual?"專案實際花費":"2027 專案編列（含餘款專案）")+'</div>'+
@@ -774,7 +816,7 @@ function renderGrowth(y){
     ["IG 粉絲","igFans"],["FB 粉絲","fbFans"],["IG 互動","igEng"],["FB 互動","fbEng"],
     ["IG 瀏覽","igView"],["FB 瀏覽","fbView"],["CaCaFly 廣告（萬）","adQ"],["專案內含廣告（萬）","adIn"]
   ];
-  var table = '<section class="card"><div class="sec-head"><h2>季度明細</h2><span class="sec-sub">數字可直接修改，Q4／新年度季報出來就填進來；空白＝尚無資料</span></div>'+
+  var table = !EDIT ? '' : '<section class="card"><div class="sec-head"><h2>季度明細</h2><span class="sec-sub">數字可直接修改，Q4／新年度季報出來就填進來；空白＝尚無資料</span></div>'+
     '<table><thead><tr><th>項目</th>'+q.map(function(x){return '<th>'+y+" "+x+'</th>';}).join("")+'</tr></thead><tbody>'+
     rowsDef.map(function(r){
       return '<tr><td><div class="p-name" style="font-size:14.5px">'+r[0]+'</div></td>'+
@@ -788,10 +830,10 @@ function renderGrowth(y){
   var sg = function(v){ return v==null?"—":(v>=0?"+":"")+fmt(v); };
   var summaryTbl = '<section class="card"><div class="sec-head"><h2>每季廣告換到什麼</h2><span class="sec-sub">廣告＝CaCaFly＋專案內含（伴飛、小空服），單位萬元；Q4 待季報補上</span></div>'+
     '<table><thead><tr><th>項目</th>'+q.map(function(x){return '<th>'+y+" "+x+'</th>';}).join("")+'</tr></thead><tbody>'+
-    [["廣告（萬）",q.map(function(_,idx){ return fmt((G.adQ[idx]||0)+(G.adIn[idx]||0))+" 萬"; })],
+    [["廣告（萬）",q.map(function(_,idx){ return (G.adQ[idx]==null&&G.adIn[idx]==null)?"—":fmt((G.adQ[idx]||0)+(G.adIn[idx]||0))+" 萬"; })],
      ["IG 新增粉絲",igAdds.map(sg)],["FB 新增粉絲",fbAdds.map(sg)],
      ["瀏覽（FB＋IG）",q.map(function(_,idx){ return G.fbView[idx]==null?"—":vfmt(G.fbView[idx]+G.igView[idx]); })],
-     ["互動（FB＋IG）",q.map(function(_,idx){ return vfmt((G.fbEng[idx]||0)+(G.igEng[idx]||0)); })],
+     ["互動（FB＋IG）",q.map(function(_,idx){ return (G.fbEng[idx]==null&&G.igEng[idx]==null)?"—":vfmt((G.fbEng[idx]||0)+(G.igEng[idx]||0)); })],
      ["IG 互動率",igERs.map(erTxt)],["FB 互動率",fbERs.map(erTxt)]].map(function(r){
       return '<tr><td><div class="p-name" style="font-size:14.5px">'+r[0]+'</div></td>'+
         r[1].map(function(v,idx){ return '<td data-lab="'+y+" "+q[idx]+'">'+v+'</td>'; }).join("")+'</tr>';
@@ -850,7 +892,7 @@ function renderWorksTab(y){
       return '<div class="pf-card" style="border-top-color:'+p[2]+'"><div class="pl">'+p[1]+'</div><div class="pv">'+(filled?pct(totals[p[0]],filled):"—")+'</div><div class="ps">NT$ '+fmt(totals[p[0]])+'</div></div>';
     }).join("")+'</div></section>';
 
-  var detail = '<section class="card" id="ad-detail"><div class="sec-head"><h2>各投放項目的平台明細</h2><span class="sec-sub">平台金額可直接修改，分布會即時重算</span></div>'+
+  var detail = '<section class="card" id="ad-detail"><div class="sec-head"><h2>各投放項目的平台明細</h2><span class="sec-sub">'+(EDIT?'平台金額可直接修改，分布會即時重算':'各投放項目在四個平台的金額')+'</span></div>'+
     '<table><thead><tr><th>投放項目</th><th>金額</th>'+PLATFORMS.map(function(p){return '<th>'+p[1]+'</th>';}).join("")+'<th style="text-align:left">分配比例</th></tr></thead><tbody>'+
     D.ads.map(function(a,i){
       var s = sum(PLATFORMS,function(p){return (a.platforms||{})[p[0]];});
@@ -983,6 +1025,7 @@ document.addEventListener("change",function(e){
   setPath(inp.getAttribute("data-bind"), inp.value); save();
   var sx = window.scrollY; render(); window.scrollTo(0,sx);
 });
+if(!EDIT) document.body.classList.add("view");
 var resetBtn = document.getElementById("resetbtn"), armed = false;
 function disarm(){ armed = false; resetBtn.textContent = "重設為原始數字"; resetBtn.classList.remove("armed"); }
 resetBtn.addEventListener("click",function(){
