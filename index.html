@@ -436,6 +436,31 @@
 
   table.tp .pp{ display:block; font-size:10.5px; color:var(--faint); }
   .pdot{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; vertical-align:0; }
+
+  /* 發布月曆 v2 */
+  .jc-leg{ flex-wrap:wrap!important; overflow:visible!important; white-space:normal!important; gap:6px 16px!important; color:var(--muted); font-size:12px!important; }
+  .jc-leg i{ border-radius:50%!important; width:8px!important; height:8px!important; vertical-align:1px!important; }
+  .jc-grid{ grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:10px!important; }
+  .jc-m{ border:1px solid #ececf1!important; border-radius:14px!important; padding:12px 14px 10px!important; min-height:118px!important; background:#fff!important; display:flex; flex-direction:column; }
+  .jc-m.empty{ background:#fafafb!important; border-style:dashed!important; }
+  .jc-m.empty .jc-h{ color:#b9b9c4!important; }
+  .jc-none{ margin:auto 0; font-size:12px; color:#c3c3cc; text-align:center; }
+  .jc-h{ font-size:14px!important; font-weight:900; margin:0 0 8px!important; padding-bottom:6px; border-bottom:1px solid #f1f1f4; align-items:baseline; }
+  .jc-h span{ font-size:11.5px!important; font-weight:700!important; color:var(--muted)!important; }
+  .jc-it{ gap:8px!important; padding:4px 0!important; font-size:12.5px!important; align-items:baseline!important; border-radius:6px; }
+  a.jc-it:hover{ background:#f7f7fa; }
+  .jc-d{ background:none!important; color:var(--ink)!important; font-size:12px!important; font-weight:800!important; min-width:34px!important; padding:0!important; text-align:left!important; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .jc-d::before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--c); flex:none; }
+  .jc-t{ min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .jc-ad{ background:#fdeaf1; color:#d6336c!important; border-radius:4px; padding:0 4px; font-size:10px!important; line-height:16px; }
+  .jc-pend{ border-radius:14px!important; border:1px dashed #e9c98f!important; }
+  @media (max-width:700px){
+    .jc-grid{ grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:8px!important; }
+    .jc-m{ min-height:96px!important; padding:10px 10px 8px!important; }
+    .jc-d{ min-width:28px!important; font-size:11px!important; gap:4px; }
+    .jc-it{ font-size:11.5px!important; gap:6px!important; }
+    .jc-t{ -webkit-line-clamp:1; }
+  }
 </style>
 </head>
 <body>
@@ -953,7 +978,7 @@ function yearCal(y,groups){
       var k=x.gi+"|"+x.w.stop; if(seen[k]){ seen[k].n++; if(x.w.ad) seen[k].ad=1; return; }
       seen[k]={city:x.w.stop,gi:x.gi,col:x.col,d:x.d,n:1,ad:x.w.ad?1:0}; out.push(seen[k]); });
     return out; };
-  var cityItem=function(c){ return '<a href="#wg-'+c.gi+'" class="jc-it jc-city" onclick="var e=document.querySelector(\'#wg-'+c.gi+' details\');if(e)e.open=true;"><span class="jc-d" style="background:'+c.col+'">'+(c.d||"—")+'</span><span class="jc-t"><span class="jc-ic">'+(ICON[c.city]||"📍")+'</span><b>'+esc(c.city)+'</b>'+(c.n>1?'<span class="jc-n">'+c.n+' 支</span>':'')+'</span>'+(c.ad?'<span class="jc-ad">廣</span>':'')+'</a>'; };
+  var cityItem=function(c){ return '<a href="#wg-'+c.gi+'" class="jc-it jc-city" onclick="var e=document.querySelector(\'#wg-'+c.gi+' details\');if(e)e.open=true;"><span class="jc-d" style="--c:'+c.col+'">'+(c.d||"未定")+'</span><span class="jc-t"><span class="jc-ic">'+(ICON[c.city]||"📍")+'</span><b>'+esc(c.city)+'</b>'+(c.n>1?'<span class="jc-n">'+c.n+' 支</span>':'')+'</span>'+(c.ad?'<span class="jc-ad">廣</span>':'')+'</a>'; };
   var link=function(w){ var o=w.p||{}; return ["ig","fb","yt","tt"].map(function(k){return o[k]&&(o[k].u||o[k]);}).filter(function(u){return typeof u==="string"&&!/@evaairways$/.test(u);})[0]||""; };
   var cut=function(t,n){ return t.length>n?t.slice(0,n)+"…":t; };
   var label=function(w){
@@ -964,14 +989,14 @@ function yearCal(y,groups){
     t=((type&&type!=="Reels"?type+" ":"")+t).trim()||type;
     return '<b>'+esc(w.stop)+'</b>'+esc(cut(t,16));
   };
-  var item=function(x){ if(x.city) return cityItem(x); if(x.extra) return '<div class="jc-it"><span class="jc-d" style="background:'+x.col+'">'+x.d+'</span><span class="jc-t">'+x.extra+'</span></div>';
+  var item=function(x){ if(x.city) return cityItem(x); if(x.extra) return '<div class="jc-it"><span class="jc-d" style="--c:'+x.col+'">'+x.d+'</span><span class="jc-t">'+x.extra+'</span></div>';
     var w=x.w, u=link(w), tag=u?'a':'div';
-    return '<'+tag+(u?' href="'+esc(u)+'" target="_blank" rel="noopener"':'')+' class="jc-it"><span class="jc-d" style="background:'+x.col+'">'+(x.d||"—")+'</span><span class="jc-t">'+label(w)+'</span>'+(w.ad?'<span class="jc-ad">廣</span>':'')+'</'+tag+'>'; };
+    return '<'+tag+(u?' href="'+esc(u)+'" target="_blank" rel="noopener"':'')+' class="jc-it"><span class="jc-d" style="--c:'+x.col+'">'+(x.d||"未定")+'</span><span class="jc-t">'+label(w)+'</span>'+(w.ad?'<span class="jc-ad">廣</span>':'')+'</'+tag+'>'; };
   var sortD=function(a,b){ return (parseInt(a.d)||25)-(parseInt(b.d)||25); };
   var html='', total=0;
   var emp=[], flush=function(){ if(emp.length){ html+='<div class="jc-gap">'+(emp.length>1?emp[0]+'–'+emp[emp.length-1]:emp[0])+' 月・沒有發布</div>'; emp=[]; } };
   for(var mo=1;mo<=12;mo++){ var L=(by[mo]||[]).sort(sortD), nW=L.filter(function(x){return !x.extra;}).length; total+=nW;
-    if(!L.length){ emp.push(mo); continue; } flush();
+    if(!L.length){ html+='<div class="jc-m empty"><div class="jc-h">'+mo+' 月</div><div class="jc-none">沒有發布</div></div>'; continue; }
     html+='<div class="jc-m"><div class="jc-h">'+mo+' 月'+(nW?'<span>'+nW+' 支</span>':'')+'</div>'+fold(L).map(item).join("")+'</div>'; }
   flush();
   if(!total&&!pend.length) return "";
