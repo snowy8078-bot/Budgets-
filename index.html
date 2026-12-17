@@ -232,7 +232,9 @@
   .jc-it{ display:flex; align-items:flex-start; gap:6px; padding:3px 0; font-size:12px; line-height:1.35; color:inherit; text-decoration:none; }
   a.jc-it:hover .jc-t{ text-decoration:underline; }
   .jc-d{ flex:none; min-width:22px; text-align:center; font-size:11px; font-weight:800; background:#f0f0f4; border-radius:6px; padding:1px 3px; }
-  .jc-it.ad .jc-d{ background:#ffe3ec; color:#d6336c; }
+  .jc-d{ color:#fff; } .jc-leg{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12.5px; margin:12px 0; } .jc-leg i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; } .jc-adk{ color:#d6336c; font-weight:700; }
+  .jc-pend{ margin-top:10px; padding:10px 12px; border-radius:12px; background:#fffaf0; border:1px solid var(--line); font-size:13px; } .jc-pend > b{ display:block; margin-bottom:4px; }
+  @media (min-width:701px){ .jc-pend{ display:grid; grid-template-columns:repeat(2,1fr); gap:0 16px; } .jc-pend > b{ grid-column:1/-1; } }
   .jc-t b{ margin-right:4px; } .jc-ad{ flex:none; font-size:10px; font-weight:800; color:#d6336c; }
   @media (max-width:700px){ .jc-grid{ grid-template-columns:1fr 1fr; } .wacc > summary{ padding:18px; } .wacc-body{ padding:0 18px 20px; } }
   .wproj-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -908,22 +910,37 @@ function workCard(w){
     (w.adNote?'<div class="wsum">'+esc(w.adNote)+'</div>':"")+
     (links?'<div class="plat-row">'+links+'</div>':"")+'</div>';
 }
-function jCal(g){
+function yearCal(y,groups){
   var by={}, pend=[];
-  g.works.forEach(function(w){
-    if(w.pending||!w.date){ pend.push(w); return; }
-    var m=w.date.match(/^(\d{4})\/(\d{2})(?:\/(\d{2}))?/); if(!m) return;
-    var k=m[1]+"/"+m[2]; (by[k]=by[k]||[]).push({w:w,d:m[3]?String(Number(m[3])):(/下旬/.test(w.date)?"下旬":"")});
-  });
-  var link=function(w){ var o=w.p||{}; var u=["ig","fb","yt","tt"].map(function(k){return o[k]&&(o[k].u||o[k]);}).filter(function(x){return typeof x==="string"&&!/@evaairways$/.test(x);})[0]; return u||""; };
-  var item=function(x){ var w=x.w, t=w.title.replace(/^Reels｜/,"").replace(/\s*[|｜]\s*[^|｜]*$/,"").replace(/Fly with EVA Air - .*/,"Fly with EVA Air"); var u=link(w);
-    return '<'+(u?'a href="'+esc(u)+'" target="_blank" rel="noopener"':'div')+' class="jc-it'+(w.ad?' ad':'')+'"><span class="jc-d">'+(x.d||"·")+'</span><span class="jc-t"><b>'+esc(w.stop)+'</b>'+esc(t)+'</span>'+(w.ad?'<span class="jc-ad">廣</span>':'')+'</'+(u?'a':'div')+'>'; };
-  var html='';
-  var ms=Object.keys(by).map(function(k){return Number(k.slice(5));}), m0=Math.min.apply(null,ms.concat([12])), m1=Math.max.apply(null,ms.concat([1]));
-  for(var mo=m0;mo<=m1;mo++){ var k="2026/"+(mo<10?"0":"")+mo, L=(by[k]||[]).sort(function(a,b){return (parseInt(a.d)||25)-(parseInt(b.d)||25);});
+  groups.forEach(function(g){ var n=projNo(y,g.name), col=n?noColor(n):"#9aa0a6";
+    g.works.forEach(function(w){
+      var x={w:w,g:g,col:col};
+      if(w.pending||!w.date){ pend.push(x); return; }
+      var m=w.date.match(/^(\d{4})\/(\d{2})(?:\/(\d{2}))?/); if(!m||m[1]!==y) return;
+      x.d=m[3]?String(Number(m[3])):(/下旬/.test(w.date)?"下旬":"");
+      (by[Number(m[2])]=by[Number(m[2])]||[]).push(x);
+    }); });
+  var link=function(w){ var o=w.p||{}; return ["ig","fb","yt","tt"].map(function(k){return o[k]&&(o[k].u||o[k]);}).filter(function(u){return typeof u==="string"&&!/@evaairways$/.test(u);})[0]||""; };
+  var cut=function(t,n){ return t.length>n?t.slice(0,n)+"…":t; };
+  var label=function(w){
+    var parts=w.title.split(/\s*[｜|]\s*/), type=/^(Reels|正片|一分鐘版)$/.test(parts[0])?parts.shift():"";
+    if(!type && !/Spotlight City/.test(w.title)) return '<b>'+esc(cut(w.stop,14))+'</b>';
+    var t=(parts[0]||"").replace(/^Fly with EVA Air - .*/,"Fly with EVA Air").replace(/(2026 )?聖誕影片.*$/,"").replace(/([\u3000-\u9fff\uff00-\uffef])\s*[A-Za-z][A-Za-z ’'&.,-]+$/,"$1");
+    if(/Spotlight City/.test(t)) t=(t.match(/Ep\d+/)||[""])[0];
+    t=((type&&type!=="Reels"?type+" ":"")+t).trim()||type;
+    return '<b>'+esc(w.stop)+'</b>'+esc(cut(t,16));
+  };
+  var item=function(x){ var w=x.w, u=link(w), tag=u?'a':'div';
+    return '<'+tag+(u?' href="'+esc(u)+'" target="_blank" rel="noopener"':'')+' class="jc-it"><span class="jc-d" style="background:'+x.col+'">'+(x.d||"—")+'</span><span class="jc-t">'+label(w)+'</span>'+(w.ad?'<span class="jc-ad">廣</span>':'')+'</'+tag+'>'; };
+  var sortD=function(a,b){ return (parseInt(a.d)||25)-(parseInt(b.d)||25); };
+  var html='', total=0;
+  for(var mo=1;mo<=12;mo++){ var L=(by[mo]||[]).sort(sortD); total+=L.length;
     html+='<div class="jc-m'+(L.length?'':' empty')+'"><div class="jc-h">'+mo+' 月'+(L.length?'<span>'+L.length+' 支</span>':'')+'</div>'+L.map(item).join("")+'</div>'; }
-  if(pend.length) html+='<div class="jc-m pend"><div class="jc-h">尚未發布<span>'+pend.length+' 支</span></div>'+pend.map(function(w){return item({w:w,d:"—"});}).join("")+'</div>';
-  return '<div class="jcal"><h3>2026 發布月曆 <span>點作品開啟連結・「廣」＝有投廣告</span></h3><div class="jc-grid">'+html+'</div></div>';
+  if(!total&&!pend.length) return "";
+  var leg='<div class="jc-leg">'+groups.map(function(g){ var n=projNo(y,g.name); return '<span><i style="background:'+(n?noColor(n):"#9aa0a6")+'"></i>'+esc(g.name.replace(/ 航點專案$/,""))+'</span>'; }).join("")+'<span class="jc-adk">廣＝有投廣告</span></div>';
+  return '<section class="card" id="pubcal"><div class="sec-head"><h2>'+y+' 發布月曆</h2><span class="sec-sub">共 '+total+' 支已發布'+(pend.length?'・'+pend.length+' 支尚未發布':'')+'・點作品開啟連結</span></div>'+leg+
+    '<div class="jc-grid">'+html+'</div>'+
+    (pend.length?'<div class="jc-pend"><b>尚未發布</b>'+pend.map(item).join("")+'</div>':'')+'</section>';
 }
 function renderWorksTab(y){
   var c = calc(y), D = c.D;
@@ -1018,7 +1035,7 @@ function renderWorksTab(y){
   }else{
     worksHtml = '<section class="card" id="works"><div class="sec-head"><h2>成品｜'+y+' 作品展示</h2>'+
       '<span class="sec-sub">共 '+totalWorks+' 件・四平台總觀看 '+vfmt(totalViews)+(legacyGroups.length?"（2025 曼谷篇 3 件另列下方，不計入）":"")+'・平台旁標「廣」的是有投廣告的平台，點平台標籤看成品</span></div>'+
-      '</section>'+
+      '</section>'+yearCal(y,groups)+
       groups.map(function(g){
         var tv = 0; g.works.forEach(function(w){ ["fb","ig","yt","tt"].forEach(function(k){ if(w.p&&w.p[k]) tv += w.p[k].v||0; }); });
         var isJ = g.name.indexOf("EVA Journey")===0;
@@ -1028,13 +1045,12 @@ function renderWorksTab(y){
           '<span class="cnt">'+g.works.length+' 件'+(tv?'・觀看 '+vfmt(tv):"")+'</span><span class="acc-ic">▾</span></div>'+
           (g.note?'<div class="sec-sub" style="font-size:12.5px;color:var(--muted);margin-top:4px">'+esc(g.note)+'</div>':"");
         var cards = '<div class="wgrid">'+sorted.map(workCard).join("")+'</div>';
-        var body = kvBlock(g)+(isJ&&y==="2026"?jmapBlock()+jCal(g):"")+
-          (isJ?'<details class="wmore"><summary>看每支成效（'+g.works.length+' 支）</summary>'+cards+'</details>':cards)+budgetStrip(g)+adReportBlock(g);
+        var body = kvBlock(g)+(isJ&&y==="2026"?jmapBlock():"")+cards+budgetStrip(g)+adReportBlock(g);
         return '<section class="card wacc-card"><details class="wacc"><summary>'+head+'</summary><div class="wacc-body">'+body+'</div></details></section>';
       }).join("");
   }
   var jumpNav = '<nav class="jumpnav" aria-label="本頁快速跳轉"><span class="jn-lab">本頁：</span>'+
-    '<a href="#works">🎬 成品（'+totalWorks+' 件）</a>'+
+    '<a href="#works">🎬 成品（'+totalWorks+' 件）</a>'+'<a href="#pubcal">發布月曆</a>'+
     '<a href="#ad-platform">廣告平台分布</a>'+
     '<a href="#ad-detail">平台明細</a>'+
     (evalHtml?'<a href="#ad-eval">CaCaFly 代理商評估</a>':"")+'</nav>';
