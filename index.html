@@ -390,6 +390,9 @@
   .donut-legend .pnm{ padding:1px 7px; font-size:inherit; }
   table.tp tr:first-child th .pnm{ display:block; white-space:normal; text-align:left; font-size:12.5px; }
   .wdate{ font-size:11.5px; color:var(--faint); margin:-2px 0 4px; }
+
+  table.tp .pp{ display:block; font-size:10.5px; color:var(--faint); }
+  .pdot{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; vertical-align:0; }
 </style>
 </head>
 <body>
@@ -884,22 +887,25 @@ function renderWorksTab(y){
       return '<div class="pf-card" style="border-top-color:'+p[2]+'"><div class="pl">'+p[1]+'</div><div class="pv">'+(filled?pct(totals[p[0]],filled):"—")+'</div><div class="ps">NT$ '+fmt(totals[p[0]])+'</div></div>';
     }).join("")+'</div></section>';
 
-  var detail = '<section class="card" id="ad-detail"><div class="sec-head"><h2>各投放項目的平台明細</h2><span class="sec-sub">'+(EDIT?'平台金額可直接修改，分布會即時重算':'各投放項目在四個平台的金額')+'</span></div>'+
-    '<table><thead><tr><th>投放項目</th><th>金額</th>'+PLATFORMS.map(function(p){return '<th>'+p[1]+'</th>';}).join("")+'<th style="text-align:left">分配比例</th></tr></thead><tbody>'+
-    D.ads.map(function(a,i){
-      var s = sum(PLATFORMS,function(p){return (a.platforms||{})[p[0]];});
-      var diff = a.amount - s;
-      return '<tr><td><div class="p-name" style="font-size:14.5px">'+esc(a.name)+'</div><div class="p-note">'+(s?PLATFORMS.filter(function(p){return (a.platforms||{})[p[0]];}).map(function(p){return p[0]+" "+pct(a.platforms[p[0]],s);}).join("｜"):"尚未填平台")+'</div></td>'+
-        '<td data-lab="金額">'+fmt(a.amount)+'</td>'+
-        PLATFORMS.map(function(p){ return '<td data-lab="'+p[1]+'">'+numInput(y+".ads."+i+".platforms."+p[0],(a.platforms||{})[p[0]],"sm")+'</td>'; }).join("")+
-        '<td data-lab="分配比例"><div class="pbar" style="margin-top:0;min-width:110px">'+PLATFORMS.map(function(p){
-            var v = Number((a.platforms||{})[p[0]])||0;
-            return v&&a.amount?'<i style="width:'+(v/a.amount*100)+'%;background:'+p[2]+'"></i>':"";
-          }).join("")+'</div>'+(diff>0&&s?'<div class="unassigned">未分配 '+fmt(diff)+'</div>':diff<0?'<div class="unassigned" style="color:var(--red)">超出 '+fmt(-diff)+'</div>':"")+'</td></tr>';
-    }).join("")+
-    '<tr class="total"><td><div class="p-name">合計</div></td><td data-lab="金額">'+fmt(c.adAlloc)+'</td>'+
-    PLATFORMS.map(function(p){ return '<td data-lab="'+p[1]+'">'+fmt(totals[p[0]])+'</td>'; }).join("")+'<td data-lab="分配比例"></td></tr>'+
-    '</tbody></table></section>';
+  var detail = (function(){
+    var withP = D.ads.filter(function(a){ return sum(PLATFORMS,function(p){return (a.platforms||{})[p[0]];})>0; }), noP = D.ads.length-withP.length;
+    if(!withP.length) return '<section class="card" id="ad-detail"><div class="sec-head"><h2>各投放項目的平台明細</h2><span class="sec-sub">'+D.ads.length+' 檔都還沒分配平台</span></div></section>';
+    var cols = withP.map(function(a){
+      var ssum = sum(PLATFORMS,function(p){return (a.platforms||{})[p[0]];});
+      var c = {cls:a.status==="tba"?"tbac":"", h:esc(shortNm(a.name)), b:wan(a.amount),
+        bar:ssum?'<div class="pbar" style="margin:0;min-width:70px">'+PLATFORMS.map(function(p){ var v=Number((a.platforms||{})[p[0]])||0; return v?'<i style="width:'+(v/ssum*100)+'%;background:'+p[2]+'"></i>':""; }).join("")+'</div>':'<span class="mut">TBA</span>'};
+      PLATFORMS.forEach(function(p){ var v=Number((a.platforms||{})[p[0]])||0; c[p[0]] = v?wan(v)+'<span class="pp">'+pct(v,ssum)+'</span>':'<span class="mut">—</span>'; });
+      return c;
+    });
+    var tot = {cls:"tt",h:"合計",b:wan(sum(withP,function(a){return a.amount;})),bar:""};
+    PLATFORMS.forEach(function(p){ tot[p[0]] = wan(totals[p[0]]); });
+    cols.push(tot);
+    var rows = [["金額","b"]].concat(PLATFORMS.map(function(p){ return ['<i class="pdot" style="background:'+p[2]+'"></i>'+p[1],p[0]]; })).concat([["分配","bar"]]);
+    return '<section class="card" id="ad-detail"><div class="sec-head"><h2>各投放項目的平台明細</h2><span class="sec-sub">'+(withP.length?withP.length+' 檔已分配平台'+(noP?'；另 '+noP+' 檔 TBA 尚未分配':''):'尚未分配平台')+'</span></div>'+
+      '<div class="tpw"><table class="tp tpall"><tr><th></th>'+cols.map(function(c){return '<th class="'+c.cls+'">'+c.h+'</th>';}).join("")+'</tr>'+
+      rows.map(function(r){ return '<tr><th>'+r[0]+'</th>'+cols.map(function(c){return '<td class="'+c.cls+'">'+(c[r[1]]==null?"":c[r[1]])+'</td>';}).join("")+'</tr>'; }).join("")+
+      '</table></div></section>';
+  })();
 
   var evalHtml = y==="2026" ?
     '<section class="card" id="ad-eval"><div class="sec-head"><h2>CaCaFly 代理商評估（2026）</h2><span class="sec-sub">目前判斷：照約執行，但買法只衝觀看。委刊單寫明買的是 2 秒觀看，所以廣告把影片推出去了，卻沒有轉成互動和粉絲；而且每檔套同一個公式。2027 建議改買互動、追蹤或完整觀看（ThruPlay）。</span></div><div class="eval-grid">'+
