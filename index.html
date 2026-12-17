@@ -449,7 +449,7 @@ var DEFAULTS = {
     {name:"小小空服員",proj:"長榮小小空服營",period:"2026/09/19 – 10/01",status:"done",amount:200000,platforms:{IG:60000,TT:140000}},
     {name:"航點推廣｜華盛頓",proj:"EVA Journey 航點專案",period:"2026/10/16 – 10/29",status:"done",amount:400000,platforms:{FB:105000,IG:105000,YT:130000,TT:60000}},
     {name:"航點推廣｜布里斯本",proj:"EVA Journey 航點專案",period:"TikTok 已投放中；其他平台避開聖誕檔期延後",status:"run",amount:250000,platforms:{FB:60000,IG:60000,YT:70000,TT:60000}},
-    {name:"2026 聖誕節影片",proj:"2026 聖誕節＆2027 農曆新年",period:"2026/12/03 – 12/25（執行中）",status:"run",amount:1000000,platforms:{FB:400000,IG:230000,YT:300000,TT:70000}},
+    {name:"2026 聖誕節影片",proj:"2026 聖誕節＆2027 農曆新年",period:"2026/12/03 – 12/25（投放中）",status:"run",amount:1000000,platforms:{FB:400000,IG:230000,YT:300000,TT:70000}},
     {name:"2027 農曆新年影片",proj:"2026 聖誕節＆2027 農曆新年",period:"TBA",status:"tba",amount:600000,platforms:{}},
     {name:"航點推廣｜維也納",proj:"EVA Journey 航點專案",period:"TBA",status:"tba",amount:250000,platforms:{}},
     {name:"航點推廣｜菲律賓（馬尼拉）",proj:"EVA Journey 航點專案",period:"TBA",status:"tba",amount:250000,platforms:{}},
@@ -613,13 +613,13 @@ function projectRows(y,c){
       (p.warn?'<div class="p-note warn">'+esc(p.warn)+'</div>':"")+
       '<span class="pic">👤 '+esc(p.pic)+'</span>'+(p.doc?' <span class="pic" style="background:#eef0ff;color:var(--blue)">'+esc(p.doc)+'</span>':"")+'</td>'+
       '<td data-lab="原始編列">'+numInput(y+".projects."+i+".budget",p.budget)+'</td>'+
-      '<td data-lab="實際執行">'+numInput(y+".projects."+i+".actual",p.actual)+'</td>'+
+      '<td data-lab="實際支出">'+numInput(y+".projects."+i+".actual",p.actual)+'</td>'+
       '<td data-lab="剩餘" class="remain'+(remain<0?" over":"")+'">'+(remain<0?"挪入 "+fmt(-remain):fmt(remain))+'</td>'+
       '<td data-lab="執行率" class="bar-cell"><div class="bar"><i class="'+(r>1?"over":"")+'" style="width:'+Math.min(r,1)*100+'%"></i></div><div class="bar-num'+(r>1?" over":"")+'">'+pct(p.actual,p.budget)+'</div></td>'+'</tr>';
   });
   var totB = sum(D.projects,function(p){return p.budget;});
   html += '<tr class="total"><td><div class="p-name">合計</div><div class="p-note">'+(y==="2027"?"含年度專案與 "+(Number(y)-1)+" 餘款專案":"")+'</div></td>'+
-    '<td data-lab="原始編列">'+fmt(totB)+'</td><td data-lab="實際執行">'+fmt(c.projActual)+'</td>'+
+    '<td data-lab="原始編列">'+fmt(totB)+'</td><td data-lab="實際支出">'+fmt(c.projActual)+'</td>'+
     '<td data-lab="剩餘" class="remain">'+fmt(totB-c.projActual)+'</td>'+
     '<td data-lab="執行率" class="bar-cell"><div class="bar"><i style="width:'+Math.min(totB?c.projActual/totB:0,1)*100+'%"></i></div><div class="bar-num">'+pct(c.projActual,totB)+'</div></td>'+'</tr>';
   return html;
@@ -636,18 +636,18 @@ function projTP(y,c){
       st:projStatus(p), b:wan(p.budget), a:wan(p.actual), l:d<0?'<span class="over">挪入 '+wan(-d)+'</span>':'<span class="pos">'+wan(d)+'</span>', r:'<span class="'+(r>1?"over":"")+'">'+pct(p.actual,p.budget)+'</span>'}; });
   var tb=sum(D.projects,function(p){return p.budget;});
   cols.push({cls:"tt",h:"合計",pic:"",doc:"",st:"",b:wan(tb),a:wan(c.projActual),l:'<span class="pos">'+wan(tb-c.projActual)+'</span>',r:pct(c.projActual,tb)});
-  return tpTable(cols,[["PIC","pic"],["申議書","doc"],["狀態","st"],["原始編列","b"],["實際執行","a"],["剩餘","l"],["執行率","r"]])+
+  return tpTable(cols,[["PIC","pic"],["申議書","doc"],["狀態","st"],["原始編列","b"],["實際支出","a"],["剩餘","l"],["執行率","r"]])+
     (list.some(function(p){return p.carry;})?'<div class="tp-note">↻ 橘底＝用 '+(Number(y)-1)+' 餘款製作・左右滑看更多</div>':'<div class="tp-note">左右滑看更多</div>');
 }
 function adTP(y,c){
-  var stl={done:"已執行",run:"執行中",tba:"TBA"};
-  var cols=c.D.ads.map(function(a){ return {cls:a.status==="tba"?"tbac":"", h:esc(shortNm(a.name)), st:'<span class="ast '+a.status+'">'+stl[a.status]+'</span>', per:esc((a.period||"").replace(/^2026\//,"").replace("（執行中）","")), b:wan(a.amount), r:pct(a.amount,c.adTotal)}; });
+  var stl={done:"已投放",run:"投放中",tba:"待投放"};
+  var cols=c.D.ads.map(function(a){ return {cls:a.status==="tba"?"tbac":"", h:esc(shortNm(a.name)), st:'<span class="ast '+a.status+'">'+stl[a.status]+'</span>', per:esc((a.period||"").replace(/^2026\//,"").replace("（投放中）","")), b:wan(a.amount), r:pct(a.amount,c.adTotal)}; });
   cols.push({cls:"tt",h:"合計",st:"",per:"",b:wan(c.adAlloc),r:pct(c.adAlloc,c.adTotal)});
   if(c.adLeft) cols.push({cls:"tt",h:"剩餘",st:"",per:"",b:'<span class="pos">'+wan(Math.max(0,c.adLeft))+'</span>',r:pct(Math.max(0,c.adLeft),c.adTotal)});
   return tpTable(cols,[["狀態","st"],["走期","per"],["金額","b"],["占比","r"]])+'<div class="tp-note">左右滑看更多</div>';
 }
 function adRows(y,c){
-  var groups = [["done","已執行"],["run","執行中"],["tba", y==="2026"?"已分配未上（TBA）":"已分配・尚未執行"]];
+  var groups = [["done","已投放"],["run","投放中"],["tba","待投放"]];
   var html = "";
   groups.forEach(function(g){
     var items = c.D.ads.map(function(a,i){return {a:a,i:i};}).filter(function(x){return x.a.status===g[0];});
@@ -677,7 +677,7 @@ function timeline2026(c){
     {amt:a[3].amount+a[4].amount,mon:"2026 / 09",item:"胡志明 "+wan(a[3].amount)+"<br>小小空服員 "+wan(a[4].amount)},
     {amt:a[5].amount,mon:"2026 / 10",item:"華盛頓<br>10/16–10/29"},
     {amt:a[6].amount,mon:"延後投放",item:"布里斯本<br>TikTok 已投放中",cls:"run"},
-    {amt:a[7].amount,mon:"2026 / 12",item:"聖誕節影片<br>12/03–12/25 執行中",cls:"run"},
+    {amt:a[7].amount,mon:"2026 / 12",item:"聖誕節影片<br>12/03–12/25 投放中",cls:"run"},
     {amt:c.adTba,mon:"2027 TBA",item:"5 檔待排期<br>見下方",cls:"tba-b"}
   ];
   var max = Math.max.apply(null, cols.map(function(x){return x.amt;}).concat([1]));
@@ -685,7 +685,7 @@ function timeline2026(c){
     return '<div class="tl-col"><div class="tl-amt">'+wan(x.amt)+'</div><div class="tl-bar-wrap"><div class="tl-bar '+(x.cls||"")+'" style="height:'+Math.max(4,x.amt/max*110)+'px"></div></div>'+
       '<div class="tl-month">'+x.mon+'</div><div class="tl-item">'+x.item+'</div></div>';
   }).join("") + '</div><div class="tl-axis"><span>2026 年投放節奏</span><span>柱高依金額（TBA 為合計）</span></div>'+
-    '<div class="tba-zone"><h3>2027 區・已分配未上 <span>TBA 合計 '+wan(c.adTba)+'</span></h3><div class="tba-list">'+
+    '<div class="tba-zone"><h3>2027 區・待投放 <span>TBA 合計 '+wan(c.adTba)+'</span></h3><div class="tba-list">'+
     c.D.ads.filter(function(x){return x.status==="tba";}).map(function(x){
       return '<span class="tba-item">'+esc(x.name)+' <b>'+wan(x.amount)+'</b>'+(x.period.indexOf("預計")>-1?' <span>'+esc(x.period.replace("TBA",""))+'</span>':"")+'</span>';
     }).join("") + '</div></div></div>';
@@ -701,10 +701,10 @@ function renderOverview(y){
     {l:(Number(y)-1)+" 餘款專案編列",v:c.carryProjBudget,col:"#7b2fbe"}
   ].filter(function(s){return s.v>0;});
   var dstSegs = [
-    {l:"專案已執行",v:c.projActual,col:"#0e7c86"},
-    {l:"廣告已執行",v:c.adDone,col:"#0a9d6c"},
-    {l:"廣告執行中",v:c.adRun,col:"#f59e0b"},
-    {l:"廣告已分配未上（TBA）",v:c.adTba,col:"#b9b9c4"},
+    {l:"專案支出",v:c.projActual,col:"#0e7c86"},
+    {l:"廣告已投放",v:c.adDone,col:"#0a9d6c"},
+    {l:"廣告投放中",v:c.adRun,col:"#f59e0b"},
+    {l:"廣告待投放",v:c.adTba,col:"#b9b9c4"},
     {l:is26?"剩餘（"+wan(D.carryToNext)+" 留給 2027）":"尚未執行／預留",v:Math.max(0,c.remainder),col:"#7b2fbe"}
   ].filter(function(s){return s.v>0;});
   var flowBar = function(segs,total){ return '<div class="flow-bar">'+segs.map(function(s){
@@ -718,19 +718,19 @@ function renderOverview(y){
   var adDonutItems = Object.keys(adByProj).map(function(k){ var n=projNo(y,k); return {l:k, n:n, c:noColor(n), v:adByProj[k]}; }).sort(function(a,b){return (a.n||99)-(b.n||99);});
 
   var passLines = is26 ?
-    '<p><b>可用 '+wan(c.available)+'，已執行 '+wan(c.executed)+'（'+pct(c.executed,c.available)+'）</b>；專案剩餘 '+wan(D.carryToNext)+' 留給 2027 做案子。</p>'+
+    '<p><b>可用 '+wan(c.available)+'，已支出 '+wan(c.executed)+'（'+pct(c.executed,c.available)+'）</b>；專案剩餘 '+wan(D.carryToNext)+' 留給 2027 做案子。</p>'+
     '<p class="warn">聖誕＆新年多用的 135.1 萬，由其他專案的剩餘挪入。</p>'
     :
-    '<p><b>可用 '+wan(c.available)+'</b>（含用 2026 餘款製作的專案 '+wan(c.carryProjBudget)+'），目前'+(c.executed?'已執行 '+wan(c.executed):'全部還在規劃中')+'。</p>';
+    '<p><b>可用 '+wan(c.available)+'</b>（含用 2026 餘款製作的專案 '+wan(c.carryProjBudget)+'），目前'+(c.executed?'已支出 '+wan(c.executed):'全部還在規劃中')+'。</p>';
   var kpis = is26 ?
     [["原始編列",wan(c.annualTotal),"","專案 "+wan(c.projBudget)+"＋廣告 "+wan(c.adAnnual)],
-     ["實際執行",wan(c.executed),"","執行率 "+pct(c.executed,c.available)],
+     ["實際支出",wan(c.executed),"","執行率 "+pct(c.executed,c.available)],
      ["留給 2027 年專案",wan(D.carryToNext),"green","用 2026 的錢做 2027 的案子"],
      ["最後剩餘",wan2(Math.max(0,c.remainder-D.carryToNext)),"pink",(c.adLeft>0?"專案 84,900＋廣告 "+wan(c.adLeft):"專案剩餘，廣告已全數分配")]]
     :
     [["2027 年度編列",wan(c.annualTotal),"","專案 "+wan(c.projBudget)+"＋廣告 "+wan(c.adAnnual)],
      ["2026 餘款專案",wan(c.carryProjBudget),"green","A350 模擬機、節慶月曆、SC Taiwan、飛行學校"],
-     ["實際執行",wan(c.executed),"pink","執行率 "+pct(c.executed,c.available)+(c.executed?"":"・尚未開始")],
+     ["實際支出",wan(c.executed),"pink","執行率 "+pct(c.executed,c.available)+(c.executed?"":"・尚未開始")],
      ["廣告未分配",wan(Math.max(0,c.adLeft)),"","廣告共 "+wan(c.adTotal)+"，已分配 "+wan(c.adAlloc)]];
 
   var notes = is26 ?
@@ -738,13 +738,13 @@ function renderOverview(y){
     '<li><b>EVA Journey 航點專案</b>：帳面 1,053,650 為含稅（未稅約 100.3 萬）；已付 3 筆共 548,651（含稅）：6/1 108,150、7/17 288,750、10/23 151,751。</li>'+
     '<li><b>聖誕＆新年超支</b>：原始編列 150 萬、實際 285.1 萬（190.0%），多用 135.1 萬由其他專案的剩餘挪入。</li>'+
     '<li><b>Spotlight City 執行率 36.2%</b>：越南已執行；剩餘 114.9 萬併入 2026 餘款，用來做 2027 的飛行學校等案子。</li>'+
-    '<li><b>布里斯本廣告 25 萬</b>：TikTok 已投放中，其他平台避開聖誕檔期延後投放，故列入「執行中」。</li>'+
-    '<li><b>口徑</b>：執行率 '+pct(c.executed,c.available)+'＝實際執行 '+wan(c.executed)+' ÷ 可用總額 '+wan(c.available)+'；廣告已分配 '+wan(c.adAlloc)+' 不計入已執行。</li>'
+    '<li><b>布里斯本廣告 25 萬</b>：TikTok 已投放中，其他平台避開聖誕檔期延後投放，故列入「投放中」。</li>'+
+    '<li><b>口徑</b>：執行率 '+pct(c.executed,c.available)+'＝實際支出 '+wan(c.executed)+'（專案支出＋廣告已投放）÷ 可用總額 '+wan(c.available)+'；投放中、待投放的廣告不算支出。</li>'
     :
-    '<li><b>與 2026 分開</b>：2027 的編列、實際執行、廣告分配都獨立保存，改這一年不會動到 2026。</li>'+
+    '<li><b>與 2026 分開</b>：2027 的編列、實際支出、廣告分配都獨立保存，改這一年不會動到 2026。</li>'+
     '<li><b>2026 餘款專案</b>：A350 模擬機 54.85 萬、2027 節慶月曆拍攝 100 萬、Spotlight City Taiwan 100 萬、飛行學校 100 萬，合計 '+wan(c.carryProjBudget)+'，不算進 2027 年度編列。</li>'+
     '<li><b>廣告</b>：2027 廣告費 '+wan(c.adTotal)+'，已分配 '+wan(c.adAlloc)+'（聖誕＆新年、節目各 100 萬，777 改艙、A350 新機、飛行學校各 50 萬，A350 模擬機 60 萬），未分配 '+wan(Math.max(0,c.adLeft))+'。</li>'+
-    '<li><b>Spotlight City Taiwan 廣告 30 萬</b>：由 2026 年 CaCaFly 廣告預算支付（列在 2026 已分配未上），不占 2027 廣告費 500 萬。</li>';
+    '<li><b>Spotlight City Taiwan 廣告 30 萬</b>：由 2026 年 CaCaFly 廣告預算支付（列在 2026 待投放），不占 2027 廣告費 500 萬。</li>';
 
   var jumpNav = '<nav class="jumpnav" aria-label="本頁快速跳轉"><span class="jn-lab">本頁：</span>'+
     '<a href="#ov-funds">資金說明</a><a href="#ov-projects">專案明細</a>'+
@@ -754,15 +754,15 @@ function renderOverview(y){
       return '<div class="kpi"><div class="num '+k[2]+'">'+k[1]+'</div><div class="lab">'+k[0]+'</div><div class="sub">'+k[3]+'</div></div>';
     }).join("")+'</div>'+
 
-  '<section class="card" id="ov-funds"><div class="sec-head"><h2>資金說明</h2><span class="sec-sub">可用總額 '+wan(c.available)+' 的來源與去向（廣告依執行狀態拆分，不與已執行混計）</span></div>'+
+  '<section class="card" id="ov-funds"><div class="sec-head"><h2>資金說明</h2><span class="sec-sub">可用總額 '+wan(c.available)+' 的來源與去向（廣告分成已投放、投放中、待投放）</span></div>'+
     '<div class="flow"><div><h3>來源</h3>'+donut(srcSegs.map(function(x){return {l:x.l,v:x.v,c:x.col};}),c.available,wan(c.available),"可用總額")+
       '<p class="flow-total edit-only">廣告來源可編輯：'+D.sources.map(function(s,i){
         return '<span class="src-edit">'+esc(s.label)+' '+numInput(y+".sources."+i+".amount",s.amount,"sm")+'</span>';
       }).join("　")+'</p></div>'+
-    '<div><h3>去向</h3>'+donut(dstSegs.map(function(x){return {l:x.l,v:x.v,c:x.col};}),c.available,pct(c.executed,c.available),"已執行")+'</div></div></section>'+
+    '<div><h3>去向</h3>'+donut(dstSegs.map(function(x){return {l:x.l,v:x.v,c:x.col};}),c.available,pct(c.executed,c.available),"已支出")+'</div></div></section>'+
 
-  '<section class="card" id="ov-projects"><div class="sec-head"><h2>專案預算執行</h2><span class="sec-sub">'+(EDIT?'原始編列與實際執行可直接修改（單位：元）':'單位：元')+'</span></div>'+
-    '<div class="tdesk"><table><thead><tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th>執行率</th></tr></thead><tbody>'+
+  '<section class="card" id="ov-projects"><div class="sec-head"><h2>專案預算執行</h2><span class="sec-sub">'+(EDIT?'原始編列與實際支出可直接修改（單位：元）':'單位：元')+'</span></div>'+
+    '<div class="tdesk"><table><thead><tr><th>專案</th><th>原始編列</th><th>實際支出</th><th>剩餘</th><th>執行率</th></tr></thead><tbody>'+
     projectRows(y,c)+'</tbody></table></div>'+projTP(y,c)+
     '<div class="dist-in"><h3>'+(is26||c.projActual?"實際花費分布":"專案編列分布")+'</h3>'+distBar(projDonutItems.map(function(it){it.c=it.c||"#9aa0a6";return it;}), sum(projDonutItems,function(x){return x.v;}))+'</div></section>'+
 
@@ -923,10 +923,10 @@ function renderWorksTab(y){
 
   var evalHtml = y==="2026" ?
     '<section class="card" id="ad-eval"><div class="sec-head"><h2>CaCaFly 代理商評估（2026）</h2><span class="sec-sub">目前判斷：照約執行，但買法只衝觀看。委刊單寫明買的是 2 秒觀看，所以廣告把影片推出去了，卻沒有轉成互動和粉絲；而且每檔套同一個公式。2027 建議改買互動、追蹤或完整觀看（ThruPlay）。</span></div><div class="eval-grid">'+
-    [["✅ 執行到位","已執行 8 個波段，後續 5 個波段（新年、維也納、馬尼拉、金邊、台灣篇）已排好。另有專案回饋 31 萬：YouTube 11 萬、TenMax 影音 10 萬、7-ELEVEN 看板 10 萬（聖誕用）。"],
+    [["✅ 執行到位","已投放 8 個波段，後續 5 個波段（新年、維也納、馬尼拉、金邊、台灣篇）已排好。另有專案回饋 31 萬：YouTube 11 萬、TenMax 影音 10 萬、7-ELEVEN 看板 10 萬（聖誕用）。"],
      ["✅ 受眾設定合理","三個平台都鎖 25–44 歲、旅遊興趣，加上再行銷（看過影片、互動過的人）和類似受眾，YouTube 另鎖 Skyscanner、Booking 等 App 用戶。"],
      ["⚠️ 買的是「看兩秒」","委刊單寫明 Meta 用 CPV（2 秒）計價、每次 0.6 元，TikTok 是 6 秒、0.8 元。廣告目標就是讓人看 2 秒，所以投廣主片互動率只有 0.17～0.30%，沒投的 Reels 是 2% 以上。互動低是買法造成的，不是內容問題。"],
-     ["⚠️ 分配沒有優化","新加坡、米蘭、阿姆斯特丹都用同一套 FB 22.5%／IG 22.5%／YT 35%／TikTok 20%。後續波段的受眾也寫「比照已執行波段」，看不出依成效調整。"],
+     ["⚠️ 分配沒有優化","新加坡、米蘭、阿姆斯特丹都用同一套 FB 22.5%／IG 22.5%／YT 35%／TikTok 20%。後續波段的受眾也寫「比照已投放波段」，看不出依成效調整。"],
      ["⏳ 實際成效報告","委刊單的觀看率、觀看次數都是預估值。還要每波段實際投遞的廣告觀看、完整觀看率、頻率和帶來的追蹤數。"]
     ].map(function(e){ return '<div class="eval"><b>'+e[0]+'</b>'+e[1]+'</div>'; }).join("")+'</div>'+
     '<p class="seg-note">來源：聖洋科技（CaCaFly）長榮航空_2026 社群宣傳廣告 委刊單 v4（2026/12/16）。下一步：要每波段實際成效、頻率、完整觀看率、帶來的追蹤數，以及投放期間的優化紀錄。</p></section>' : "";
@@ -953,9 +953,9 @@ function renderWorksTab(y){
     var cell = function(l,v,grad){ return '<div><div class="bl">'+l+'</div><div class="bv'+(grad?" grad":"")+'">'+v+'</div></div>'; };
     var h = '<div class="bstrip">'+
       cell("原始編列","NT$ "+fmt(pr.budget))+
-      cell("實際執行","NT$ "+fmt(pr.actual)+"（"+pct(pr.actual,pr.budget)+"）")+
-      cell("廣告", adAmt ? "編列 "+fmt(adAmt)+"・已執行 "+fmt(adSp) : (adInside ? "專案內含約 "+fmt(adInside) : "未編列"))+
-      cell("實際執行合計","NT$ "+fmt(pr.actual+adSp))+
+      cell("實際支出","NT$ "+fmt(pr.actual)+"（"+pct(pr.actual,pr.budget)+"）")+
+      cell("廣告", adAmt ? "編列 "+fmt(adAmt)+"・已投放 "+fmt(adSp) : (adInside ? "專案內含約 "+fmt(adInside) : "未編列"))+
+      cell("支出合計","NT$ "+fmt(pr.actual+adSp))+
       cell("總觀看",vfmt(tv),1)+cell("總互動",fmt(te),1)+
       (tv?cell("每次觀看成本","NT$ "+((pr.actual+adSp)/tv).toFixed(2),1):"")+'</div>';
     var ws = g.works.filter(function(w){ return !w.pending && w.p; });
