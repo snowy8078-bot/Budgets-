@@ -220,6 +220,26 @@
   .eval b{ display:block; font-size:14.5px; margin-bottom:4px; color:var(--ink); }
   .hl h2{ margin:0 0 12px; font-size:18px; font-weight:900; } .hl-g{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; } .hl-i{ background:#f7f7f9; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; } .hl-i span{ font-size:12.5px; font-weight:800; } .hl-i b{ font-size:22px; font-weight:900; } .hl-i em{ font-style:normal; font-size:12px; color:var(--muted); }
   @media (max-width:700px){ .hl-g{ grid-template-columns:1fr 1fr; } }
+  .yr{ background:#121216!important; color:#fff; border:0!important; overflow:hidden; }
+  .yr-top{ padding:4px 2px 18px; } .yr-k{ font-size:13px; font-weight:800; letter-spacing:.08em; color:#ff8fb1; }
+  .yr-top h2{ margin:6px 0 16px; font-size:28px; font-weight:900; line-height:1.2; color:#fff; }
+  .yr-ss{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .yr-s{ background:#1f1f26; border-radius:14px; padding:12px 14px; } .yr-s b{ display:block; font-size:24px; font-weight:900; color:#fff; } .yr-s span{ font-size:12px; color:#a7a7b5; }
+  .yr-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; } .yr-m{ min-width:0; } a.yr-i{ min-width:0; } .yr-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .yr-t b{ margin-right:4px; }
+  .yr-m{ border-radius:18px; padding:12px 12px 10px; min-height:120px; color:#fff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+  .yr-m.off{ background:#1b1b21; color:#55555f; }
+  .yr-no{ font-size:34px; font-weight:900; line-height:1; margin-bottom:8px; display:flex; align-items:baseline; gap:2px; }
+  .yr-no small{ font-size:14px; font-weight:800; } .yr-no span{ margin-left:auto; font-size:11.5px; font-weight:800; background:rgba(0,0,0,.22); padding:3px 8px; border-radius:999px; }
+  .yr-empty{ font-size:12.5px; color:#6c6c78; }
+  a.yr-i{ display:flex; align-items:center; gap:6px; padding:4px 8px; margin:3px 0; border-radius:10px; background:rgba(255,255,255,.18); color:#fff; text-decoration:none; font-size:12.5px; backdrop-filter:blur(4px); }
+  a.yr-i:hover{ background:rgba(255,255,255,.3); }
+  a.yr-i b{ font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  a.yr-i em{ font-style:normal; font-weight:800; font-size:11px; opacity:.85; }
+  a.yr-i s{ text-decoration:none; margin-left:auto; font-size:10px; font-weight:900; background:#fff; color:#e64980; border-radius:5px; padding:0 4px; flex:none; }
+  .yr-ic{ flex:none; }
+  .yr-next{ margin-top:12px; background:#1f1f26; border-radius:14px; padding:10px 14px; display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; color:#d6d6e0; } .yr-next b{ color:#ffd200; margin-right:4px; }
+  .yr-note{ margin:10px 2px 0; font-size:11.5px; color:#8a8a96; }
+  @media (max-width:700px){ .yr-top h2{ font-size:22px; } .yr-ss{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .yr-s b{ font-size:20px; } .yr-grid{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; } .yr-m{ min-height:0; padding:10px; } .yr-no{ font-size:28px; } a.yr-i{ font-size:11.5px; padding:3px 6px; } }
   .tl-w{ overflow-x:auto; margin-top:6px; }
   table.tl{ border-collapse:separate; border-spacing:0; width:100%; min-width:1000px; table-layout:fixed; }
   table.tl th, table.tl td{ border-bottom:1px solid #f0f0f4; padding:7px 4px; vertical-align:middle; text-align:center; }
@@ -992,41 +1012,43 @@ var CAL_HL = {"2026":{6:[
   {d:"26",t:"<b>華盛頓首航</b>Hello 華盛頓",tip:"IG Reel 5.6 萬觀看・FB 水門禮互動 1,683",u:"https://www.instagram.com/reel/DaCuUHRCNbO/"},
   {d:"30",t:"<b>小空服</b>出任務快閃預告",tip:"FB・互動 1,387、分享 213",u:"https://www.facebook.com/evaairwayscorp.tw/posts/1317595943863027"}]}};
 function yearCal(y,groups){
-  var ICON={"賀歲舞":"🐴","吉隆坡":"🏙️","新加坡":"🦁","米蘭":"⛪","阿姆斯特丹":"🌷","華盛頓":"🏛️","布里斯本":"🐨","越南":"🛵","曼谷":"🛕"};
-  var LEGC=["#9aa0a6","#b08968","#8e7cc3"], lc=0;
-  var cut=function(t,n){ return t.length>n?t.slice(0,n)+"…":t; };
+  var ICON={"賀歲舞":"🐴","吉隆坡":"🏙️","新加坡":"🦁","米蘭":"⛪","阿姆斯特丹":"🌷","華盛頓":"🏛️","布里斯本":"🐨","越南":"🛵","曼谷":"🛕","FOOH":"🎈","新年":"🧧","聖誕節":"🎄"};
   var isStop=function(g,w){ return /航點|^2025 Spotlight/.test(g.name)||w.stop==="賀歲舞"; };
-  var total=0, pendN=0, first={};
-  var rows = groups.map(function(g,gi){
-    var n=projNo(y,g.name), col=n?noColor(n):LEGC[(lc++)%LEGC.length], cells={}, pend=[];
-    g.works.forEach(function(w){
-      if(w.pending||!w.date){ pend.push(w); return; }
-      var m=w.date.match(/^(\d{4})\/(\d{2})(?:\/(\d{2}))?/); if(!m||m[1]!==y) return;
-      var mo=Number(m[2]); (cells[mo]=cells[mo]||[]).push({w:w,d:m[3]?Number(m[3]):null}); total++;
-      if(first[gi]==null||mo<first[gi]) first[gi]=mo;
-    });
-    pendN+=pend.length;
-    if(first[gi]==null && !pend.length) return null;
-    var chips=function(L,mo){
-      var by={}, order=[];
-      L.forEach(function(x){ var k=isStop(g,x.w)?x.w.stop:"_"; if(!by[k]){ by[k]=[]; order.push(k); } by[k].push(x); });
-      return order.map(function(k){ var A=by[k], ad=A.some(function(x){return x.w.ad;});
-        var lab = k!=="_" ? (ICON[k]?ICON[k]+" ":"")+k : (A.length===1? A[0].w.stop.replace(/^結案/,"").slice(0,4) : A.length+" 支");
-        var tip = A.map(function(x){ return (mo?mo+"/"+(x.d||"?"):"未定")+" "+x.w.title; }).join("\n");
-        return '<a class="tl-c'+(ad?' ad':'')+'" href="#wg-'+gi+'" style="--c:'+col+'" title="'+esc(tip)+'" onclick="var e=document.querySelector(\'#wg-'+gi+' details\');if(e)e.open=true;">'+esc(lab)+(k!=="_"&&A.length>1?'<i>'+A.length+'</i>':'')+'</a>';
-      }).join("");
-    };
-    var tds=''; for(var mo=1;mo<=12;mo++) tds+='<td>'+(cells[mo]?chips(cells[mo],mo):'')+'</td>';
-    tds+='<td class="tl-p">'+(pend.length?chips(pend.map(function(w){return {w:w,d:null};}),0):'')+'</td>';
-    return {gi:gi, f:first[gi]==null?13:first[gi], html:'<tr><th><span class="tl-n" style="--c:'+col+'">'+esc(({"2025 Spotlight City（吉隆坡、曼谷）":"Spotlight 吉隆坡・曼谷","Spotlight City 航點專案":"Spotlight 越南","2026 農曆新年影片":"2026 新年影片"})[g.name]||shortNm(g.name))+(isLegacy2(g)?'<em>2025 預算</em>':'')+'</span></th>'+tds+'</tr>'};
-  }).filter(Boolean).sort(function(a,b){ return a.f-b.f||a.gi-b.gi; });
-  var HL=CAL_HL[y]||{}, hasHL=Object.keys(HL).length;
-  if(hasHL){ var tds=''; for(var mo=1;mo<=12;mo++) tds+='<td>'+((HL[mo]||[]).map(function(h){ return '<a class="tl-c hl" href="'+esc(h.u)+'" target="_blank" rel="noopener" title="'+esc(h.d+'日 '+h.tip)+'">'+h.t.replace(/<[^>]+>/g," ").trim().split(" ")[0]+'</a>'; }).join(""))+'</td>';
-    rows.push({html:'<tr class="tl-hlr"><th><span class="tl-n" style="--c:#c9a227">非專案亮點</span></th>'+tds+'<td class="tl-p"></td></tr>'}); }
-  if(!total&&!pendN) return "";
-  var head='<tr><th></th>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){ return '<th>'+m+'月</th>'; }).join("")+'<th class="tl-p">未發布</th></tr>';
-  return '<section class="card" id="pubcal"><div class="sec-head"><h2>'+y+' 發布時間軸</h2><span class="sec-sub">共 '+total+' 支已發布'+(pendN?'・'+pendN+' 支未發布':'')+'・點標籤看專案，滑鼠停留看日期與標題・粉紅邊框＝有投廣告</span></div>'+
-    '<div class="tl-w"><table class="tl">'+head+rows.map(function(r){return r.html;}).join("")+'</table></div></section>';
+  var by={}, pend=[], total=0, views=0, top=null, cities={};
+  groups.forEach(function(g,gi){ g.works.forEach(function(w){
+    if(w.pending||!w.date){ pend.push({w:w,g:g,gi:gi}); return; }
+    var m=w.date.match(/^(\d{4})\/(\d{2})(?:\/(\d{2}))?/); if(!m||m[1]!==y) return;
+    var v=0; ["fb","ig","yt","tt"].forEach(function(k){ if(w.p&&w.p[k]&&w.p[k].v) v+=w.p[k].v; });
+    total++; views+=v; if(!top||v>top.v) top={w:w,v:v};
+    if(/航點|^2025 Spotlight/.test(g.name)) cities[w.stop]=1;
+    (by[Number(m[2])]=by[Number(m[2])]||[]).push({w:w,g:g,gi:gi,d:m[3]?Number(m[3]):null,ad:!!w.ad});
+  }); });
+  if(!total&&!pend.length) return "";
+  var cut=function(t,n){ return t.length>n?t.slice(0,n)+"…":t; };
+  var short=function(w){ var parts=w.title.split(/\s*[｜|]\s*/), type=/^(Reels|正片|預告|一分鐘版)$/.test(parts[0])?parts[0]:"";
+    if(w.title.indexOf(w.stop)>=0&&!type) return cut(w.stop,9);
+    if(type&&type!=="Reels") return w.stop+" "+type;
+    var rest=(type?parts[1]:w.title)||""; rest=rest.replace(/^(2026 )?聖誕影片.*$/,"正片").replace(/[！!].*$/,"");
+    return w.stop+" "+cut(rest,6); };
+  var items=function(L){ var out=[], seen={};
+    L.sort(function(a,b){return (a.d||25)-(b.d||25);}).forEach(function(x){
+      var k=isStop(x.g,x.w)?x.gi+"|"+x.w.stop:null;
+      if(k&&seen[k]){ seen[k].n++; seen[k].ad=seen[k].ad||x.ad; seen[k].tip+="\n"+(x.d||"")+"日 "+x.w.title; return; }
+      var it={gi:x.gi,n:1,ad:x.ad,city:!!k,lab:k?x.w.stop:short(x.w),ic:ICON[x.w.stop]||"",d:x.d,tip:(x.d||"")+"日 "+x.w.title};
+      if(k) seen[k]=it; out.push(it); });
+    return out.map(function(it){ return '<a class="yr-i" href="#wg-'+it.gi+'" title="'+esc(it.tip)+'" onclick="var e=document.querySelector(\'#wg-'+it.gi+' details\');if(e)e.open=true;"><span class="yr-ic">'+(it.ic||"▶︎")+'</span><b>'+esc(it.lab)+'</b>'+(it.n>1?'<em>×'+it.n+'</em>':'')+(it.ad?'<s>廣</s>':'')+'</a>'; }).join(""); };
+  var G=["linear-gradient(135deg,#ff5f6d,#ffc371)","linear-gradient(135deg,#7f53ac,#647dee)","linear-gradient(135deg,#11998e,#38ef7d)","linear-gradient(135deg,#f953c6,#b91d73)","linear-gradient(135deg,#f7971e,#ffd200)","linear-gradient(135deg,#00c6ff,#0072ff)"];
+  var cards=''; for(var mo=1;mo<=12;mo++){ var L=by[mo]||[], HL=(CAL_HL[y]||{})[mo]||[];
+    if(!L.length&&!HL.length){ cards+='<div class="yr-m off"><div class="yr-no">'+mo+'<small>月</small></div><div class="yr-empty">休息一下 ☕</div></div>'; continue; }
+    cards+='<div class="yr-m" style="background:'+G[(mo-1)%G.length]+'"><div class="yr-no">'+mo+'<small>月</small>'+(L.length?'<span>'+L.length+' 支</span>':'<span>亮點</span>')+'</div>'+
+      items(L)+HL.map(function(h){ return '<a class="yr-i" href="'+esc(h.u)+'" target="_blank" rel="noopener" title="'+esc(h.tip)+'"><span class="yr-ic">✨</span><span class="yr-t">'+h.t+'</span></a>'; }).join("")+'</div>'; }
+  var Gr=state[y].growth, fans=0; if(Gr&&Gr.ttAdd){ fans=sum(Gr.ttAdd,function(v){return v||0;})+sum(Gr.ytAdd,function(v){return v||0;}); var f=function(a){ var v=a.filter(function(x){return x!=null;}); return v.length?v[v.length-1]-v[0]:0; }; fans+=f(Gr.igFans)+f(Gr.fbFans); }
+  var stat=function(n,l){ return '<div class="yr-s"><b>'+n+'</b><span>'+l+'</span></div>'; };
+  return '<section class="card yr" id="pubcal"><div class="yr-top"><div class="yr-k">'+y+' 社群組年度回顧</div><h2>這一年，我們發了 '+total+' 支影片</h2>'+
+    '<div class="yr-ss">'+stat(vfmt(views),"四平台總觀看")+stat(Object.keys(cities).length+" 座","飛去拍的城市")+(fans?stat("+"+fmt(fans),"四平台新增粉絲"):"")+stat(vfmt(top.v),"最高單支："+esc(short(top.w)))+'</div></div>'+
+    '<div class="yr-grid">'+cards+'</div>'+
+    (pend.length?'<div class="yr-next"><b>下一站</b>'+(function(){ var c={},o=[]; pend.forEach(function(x){ var k=x.w.stop; if(c[k]){c[k].n++;return;} c[k]={x:x,n:1}; o.push(k); }); return o.map(function(k){ var x=c[k].x; return '<span>'+(ICON[k]||"⏳")+' '+esc(k)+(c[k].n>1?' ×'+c[k].n:'')+(x.w.plan?'（'+esc(x.w.plan)+'）':'')+'</span>'; }).join(""); })()+'</div>':'')+
+    '<p class="yr-note">點作品跳到專案成效・「廣」＝有投廣告・✨＝非專案亮點</p></section>';
 }
 function isLegacy2(g){ return /^2025/.test(g.name)||/預算算在 2025/.test(g.note||""); }
 function renderWorksTab(y){
@@ -1153,7 +1175,7 @@ function renderWorksTab(y){
       }).join("");
   }
   var jumpNav = '<nav class="jumpnav" aria-label="本頁快速跳轉"><span class="jn-lab">本頁：</span>'+
-    '<a href="#works">🎬 成品（'+totalWorks+' 件）</a>'+'<a href="#pubcal">發布時間軸</a>'+'<a href="#eff">划算比較</a>'+
+    '<a href="#works">🎬 成品（'+totalWorks+' 件）</a>'+'<a href="#pubcal">年度回顧</a>'+'<a href="#eff">划算比較</a>'+
     '<a href="#ad-platform">廣告平台分布</a>'+
     '<a href="#ad-detail">平台明細</a>'+
     (evalHtml?'<a href="#ad-eval">CaCaFly 代理商評估</a>':"")+'</nav>';
