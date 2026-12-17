@@ -385,6 +385,7 @@
   .dist-in{ margin-top:18px; padding-top:16px; border-top:1px dashed var(--line); }
   .dist-in h3{ margin:0 0 10px; font-size:15px; font-weight:900; } .dist-in h3 span{ font-size:12px; font-weight:500; color:var(--muted); margin-left:8px; }
   .dist-in .donut-flex{ max-width:760px; }
+  .dbar{ height:38px; } .dbar div{ display:flex; align-items:center; justify-content:center; overflow:hidden; } .dbar span{ font-size:12.5px; font-weight:800; white-space:nowrap; padding:0 4px; }
   .cmp2-l{ font-size:13px; color:var(--muted); margin:10px 0 6px; } .cmp2-l b{ color:var(--ink,#111); margin-left:6px; }
   .legend .amt.over{ color:#d6336c; } .cmp-of{ font-weight:500; color:var(--faint); }
   @media (max-width:700px){ .legend .pct{ width:auto; } }
@@ -583,7 +584,10 @@ function donut(items,total,center,sub){
 }
 function distBar(items,total){
   var used = sum(items,function(x){return x.v;}); if(total>used) items = items.concat([{l:"未分配",v:total-used,c:"#e3e3e8"}]);
-  return '<div class="flow-bar">'+items.map(function(it){ return '<div style="width:'+(it.v/total*100)+'%;background:'+it.c+'"></div>'; }).join("")+'</div>'+
+  var SN={"讓我伴你飛":"伴飛","EVA Journey 航點專案":"EVA Journey","長榮小小空服營":"小空服","Spotlight City 航點專案":"Spotlight City","2026 聖誕節＆2027 農曆新年":"聖誕新年","Spotlight City Taiwan":"SC Taiwan"};
+  var lum=function(h){ h=h.replace("#",""); var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16); return (r*299+g*587+b*114)/1000; };
+  return '<div class="flow-bar dbar">'+items.map(function(it){ var w=it.v/total*100;
+    return '<div style="width:'+w+'%;background:'+it.c+';color:'+(lum(it.c)>170?"#3a2a22":"#fff")+'">'+(w>=14?'<span>'+esc(SN[it.l]||it.l)+'</span>':'')+'</div>'; }).join("")+'</div>'+
     '<ul class="legend">'+items.map(function(it){ return '<li><span class="dot" style="background:'+it.c+'"></span>'+esc(it.l)+'<span class="amt">'+wan(it.v)+'</span><span class="pct">'+pct(it.v,total)+'</span></li>'; }).join("")+'</ul>';
 }
 function projStatus(p){
