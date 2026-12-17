@@ -378,6 +378,9 @@
   .ast{ font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; } .ast.done{ background:#e7f6ef; color:var(--green); } .ast.run{ background:#fff4e0; color:var(--amber); } .ast.tba{ background:#eef0f4; color:var(--muted); }
   .tp-note{ font-size:12px; color:var(--muted); margin-top:6px; }
   @media (max-width:700px){ .tdesk{ display:none; } .tmob{ display:block; } .timeline, .tba-zone{ display:none!important; } }
+
+  .sumline{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 18px; margin:0 0 12px; font-size:15px; line-height:1.7; }
+  .sumline p{ margin:0; } .sumline p.warn{ color:var(--amber); font-weight:700; font-size:14px; margin-top:4px; }
 </style>
 </head>
 <body>
@@ -492,7 +495,7 @@ function wan2(v){ v=Number(v)||0; return (v/10000).toLocaleString("zh-TW",{maxim
 function pct(a,b){ return b ? (a/b*100).toFixed(1) + "%" : "—"; }
 function sum(arr,f){ return arr.reduce(function(s,x){ return s + (Number(f(x))||0); },0); }
 function vfmt(n){ n = Number(n)||0; return n>=10000 ? (Math.round(n/1000)/10).toLocaleString("zh-TW")+" 萬" : n.toLocaleString("zh-TW"); }
-var EDIT = /[?&]edit\b/.test(location.search);
+var EDIT = false;
 function numInput(path,val,cls){
   if(!EDIT) return '<span class="numv">'+(val==null||val===""?"—":fmt(val))+'</span>';
   return '<input class="num '+(cls||"")+'" type="number" min="0" step="any" inputmode="numeric" data-bind="'+path+'" value="'+(val==null?"":val)+'" aria-label="可編輯金額">';
@@ -711,19 +714,13 @@ function renderOverview(y){
     '<li><b>與 2026 分開</b>：2027 的編列、實際執行、廣告分配都獨立保存，改這一年不會動到 2026。</li>'+
     '<li><b>2026 餘款專案</b>：A350 模擬機 54.85 萬、2027 節慶月曆拍攝 100 萬、Spotlight City Taiwan 100 萬、飛行學校 100 萬，合計 '+wan(c.carryProjBudget)+'，不算進 2027 年度編列。</li>'+
     '<li><b>廣告</b>：2027 廣告費 '+wan(c.adTotal)+'，已分配 '+wan(c.adAlloc)+'（聖誕＆新年、節目各 100 萬，777 改艙、A350 新機、飛行學校各 50 萬，A350 模擬機 60 萬），未分配 '+wan(Math.max(0,c.adLeft))+'。</li>'+
-    '<li><b>Spotlight City Taiwan 廣告 30 萬</b>：由 2026 年 CaCaFly 廣告預算支付（列在 2026 已分配未上），不占 2027 廣告費 500 萬。</li>'+
-    '<li><b>更新方式</b>：專案開始執行後，把「實際執行」改成實際金額即可，執行率、剩餘與圖表會即時重算。</li>';
+    '<li><b>Spotlight City Taiwan 廣告 30 萬</b>：由 2026 年 CaCaFly 廣告預算支付（列在 2026 已分配未上），不占 2027 廣告費 500 萬。</li>';
 
   var jumpNav = '<nav class="jumpnav" aria-label="本頁快速跳轉"><span class="jn-lab">本頁：</span>'+
     '<a href="#ov-funds">資金說明</a><a href="#ov-projects">專案明細</a>'+
     '<a href="#ov-ads">廣告</a><a href="#ov-dist">分布圖</a><a href="#ov-notes">備註</a></nav>';
   return jumpNav+
-  '<div class="pass"><div class="pass-main"><div class="pass-eyebrow"><span class="bp">BUDGET <em>BOARDING PASS</em></span>'+
-    '<span class="chip-live'+(is26?"":" chip-plan")+'">'+(is26?"執行中":"規劃中")+'</span></div>'+
-    '<div class="pass-lines">'+passLines+'</div></div>'+
-    '<div class="pass-stub"><div class="stub-label">年度</div><div class="stub-year">'+y+'</div>'+
-    '<div class="stub-rate">執行進度<br><b>'+pct(c.executed,c.available)+'</b><span>'+wan(c.executed)+' / '+wan(c.available)+'</span></div>'+
-    '<div class="route"><span>編列</span><span class="track"><i style="width:'+Math.min(c.rate,1)*100+'%"></i></span><span>結案</span></div></div></div>'+
+  '<div class="sumline">'+passLines+'</div>'+
 
   '<div class="kpis">'+kpis.map(function(k){
       return '<div class="kpi"><div class="num '+k[2]+'">'+k[1]+'</div><div class="lab">'+k[0]+'</div><div class="sub">'+k[3]+'</div></div>';
@@ -747,7 +744,6 @@ function renderOverview(y){
       seg(c.adTba,"seg-tba",(is26?"已分配未上（TBA）":"已分配未上 ")+wan(c.adTba))+
       seg(Math.max(0,c.adLeft),"seg-left","未分配 "+wan(Math.max(0,c.adLeft)))+
     '</div><p class="seg-note">已分配共 <b>'+wan(c.adAlloc)+'</b>（占可用 '+wan(c.adTotal)+' 的 '+pct(c.adAlloc,c.adTotal)+'），剩餘／未分配 <b>'+wan(Math.max(0,c.adLeft))+'</b>。實際執行率只計已執行 '+wan(c.adDone)+'。</p>'+
-    (is26?timeline2026(c):"")+
     '<div class="tdesk"><table><thead><tr><th>投放項目</th><th style="text-align:left">走期</th><th>金額</th><th>占廣告預算</th></tr></thead><tbody>'+
     adRows(y,c)+'</tbody></table></div>'+adTP(y,c)+'</section>'+
 
@@ -755,13 +751,6 @@ function renderOverview(y){
       donut(projDonutItems, sum(projDonutItems,function(x){return x.v;}), wan(sum(projDonutItems,function(x){return x.v;})), is26||c.projActual?"專案實際花費":"2027 專案編列（含餘款專案）")+'</div>'+
     '<div class="donut-card"><div class="sec-head"><h2>廣告預算分布</h2><span class="sec-sub">依所屬專案歸戶</span></div>'+
       donut(adDonutItems, c.adTotal, wan(c.adAlloc), "已分配 / 共 "+wan(c.adTotal))+'</div></div>'+
-
-  (is26 ? '<div class="carry"><div><h2>✈ 2027 年已預留</h2><p>專案剩餘轉入，加上廣告 TBA 五檔，2027 年開局已有著落；切到上方 2027 就能比照更新。</p></div>'+
-      '<div class="nums"><div><div class="n">'+wan(D.carryToNext)+'</div><div class="l">專案轉入 2027</div></div>'+
-      '<div><div class="n">'+wan(c.adTba)+'</div><div class="l">廣告 TBA 已分配</div></div></div></div>'
-    : '<div class="carry"><div><h2>✈ 2027 開局</h2><p>年度編列加上 2026 餘款專案，廣告已先分配 '+wan(c.adAlloc)+'，還剩 '+wan(Math.max(0,c.adLeft))+' 可再安排。</p></div>'+
-      '<div class="nums"><div><div class="n">'+wan(c.available)+'</div><div class="l">可用總額</div></div>'+
-      '<div><div class="n">'+wan(c.adAlloc)+'</div><div class="l">廣告已分配</div></div></div></div>')+
 
   '<section class="card" id="ov-notes"><div class="sec-head"><h2>備註與待確認</h2></div><ul class="notes">'+notes+'</ul></section>';
 }
