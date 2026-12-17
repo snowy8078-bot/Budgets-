@@ -385,6 +385,10 @@
   .dist-in{ margin-top:18px; padding-top:16px; border-top:1px dashed var(--line); }
   .dist-in h3{ margin:0 0 10px; font-size:15px; font-weight:900; } .dist-in h3 span{ font-size:12px; font-weight:500; color:var(--muted); margin-left:8px; }
   .dist-in .donut-flex{ max-width:760px; }
+
+  .pnm{ display:inline-block; padding:2px 9px 2px 8px; border-radius:6px; border-left:4px solid var(--pc); background:color-mix(in srgb, var(--pc) 16%, #fff); line-height:1.45; }
+  .donut-legend .pnm{ padding:1px 7px; font-size:inherit; }
+  table.tp tr:first-child th .pnm{ display:block; white-space:normal; text-align:left; font-size:12.5px; }
 </style>
 </head>
 <body>
@@ -539,6 +543,7 @@ function projOrder(y){
 }
 function projNo(y,name){ var i = projOrder(y).indexOf(name); return i<0?0:i+1; }
 function noColor(n){ return n?PAL[(n-1)%PAL.length]:"#c9c9d1"; }
+function nameTag(y,name,label){ var n=projNo(y,name); return '<span class="pnm" style="--pc:'+noColor(n)+'">'+label+'</span>'; }
 function noBadge(y,name){ var n = projNo(y,name); return n?'<span class="nob" style="background:'+noColor(n)+'">'+n+'</span>':""; }
 function donut(items,total,center,sub){
   var acc = 0, stops = [];
@@ -549,7 +554,7 @@ function donut(items,total,center,sub){
   });
   if(total && acc < total) stops.push("#e3e3e8 "+(acc/total*360)+"deg 360deg");
   var legend = items.map(function(it,i){
-    return '<li>'+(it.n?'<span class="nob sm" style="background:'+it.c+'">'+it.n+'</span>':'<span class="dot" style="background:'+(it.c||PAL[i%PAL.length])+'"></span>')+esc(it.l)+
+    return '<li>'+(it.n?'<span class="pnm" style="--pc:'+it.c+'">'+esc(it.l)+'</span>':'<span class="dot" style="background:'+(it.c||PAL[i%PAL.length])+'"></span>'+esc(it.l))+
       '<span class="amt">'+wan(it.v)+'</span><span class="pct">'+pct(it.v,total)+'</span></li>';
   }).join("");
   if(total && acc < total) legend += '<li><span class="dot" style="background:#e3e3e8"></span>剩餘<span class="amt">'+wan(total-acc)+'</span><span class="pct">'+pct(total-acc,total)+'</span></li>';
@@ -577,7 +582,7 @@ function projectRows(y,c){
     }
     var remain = p.budget - p.actual, r = p.budget ? p.actual/p.budget : 0;
     var share = c.projActual ? p.actual/c.projActual : (sum(D.projects,function(x){return x.budget;}) ? p.budget/sum(D.projects,function(x){return x.budget;}) : 0);
-    html += '<tr><td><div class="p-name">'+noBadge(y,p.name)+esc(p.name)+' '+projStatus(p)+
+    html += '<tr><td><div class="p-name">'+nameTag(y,p.name,esc(p.name))+' '+projStatus(p)+
       (p.carry?' <span class="status st-carry">'+(Number(y)-1)+' 餘款</span>':"")+'</div>'+
       (p.start?'<div class="p-note">開始 '+esc(p.start)+'</div>':"")+
       (p.note?'<div class="p-note">'+esc(p.note)+'</div>':"")+
@@ -603,7 +608,7 @@ function tpTable(cols,rows){
 function projTP(y,c){
   var D=c.D, list=D.projects.slice().sort(function(a,b){ return (!!a.carry-!!b.carry)||(projNo(y,a.name)-projNo(y,b.name)); });
   var cols=list.map(function(p){ var d=p.budget-p.actual, r=p.budget?p.actual/p.budget:0;
-    return {cls:p.carry?"cy":"", h:noBadge(y,p.name)+'<span class="tpn">'+(p.carry?"↻ ":"")+esc(shortNm(p.name))+'</span>', pic:esc(p.pic||""), doc:p.doc?esc(p.doc.replace("航資策字第","").replace("號","")):'<span class="mut">—</span>',
+    return {cls:p.carry?"cy":"", h:nameTag(y,p.name,(p.carry?"↻ ":"")+esc(shortNm(p.name))), pic:esc(p.pic||""), doc:p.doc?esc(p.doc.replace("航資策字第","").replace("號","")):'<span class="mut">—</span>',
       st:projStatus(p), b:wan(p.budget), a:wan(p.actual), l:d<0?'<span class="over">挪入 '+wan(-d)+'</span>':'<span class="pos">'+wan(d)+'</span>', r:'<span class="'+(r>1?"over":"")+'">'+pct(p.actual,p.budget)+'</span>'}; });
   var tb=sum(D.projects,function(p){return p.budget;});
   cols.push({cls:"tt",h:"合計",pic:"",doc:"",st:"",b:wan(tb),a:wan(c.projActual),l:'<span class="pos">'+wan(tb-c.projActual)+'</span>',r:pct(c.projActual,tb)});
@@ -957,7 +962,7 @@ function renderWorksTab(y){
       '</section>'+
       groups.map(function(g){
         var tv = 0; g.works.forEach(function(w){ ["fb","ig","yt","tt"].forEach(function(k){ if(w.p&&w.p[k]) tv += w.p[k].v||0; }); });
-        return '<section class="card">'+kvBlock(g)+(g.name.indexOf("EVA Journey")===0&&y==="2026"?jmapBlock():"")+'<div class="wproj-head">'+noBadge(y,g.name)+'<h2 style="font-size:17px;font-weight:900;margin:0">'+esc(g.name)+'</h2>'+
+        return '<section class="card">'+kvBlock(g)+(g.name.indexOf("EVA Journey")===0&&y==="2026"?jmapBlock():"")+'<div class="wproj-head"><h2 style="font-size:17px;font-weight:900;margin:0">'+(projNo(y,g.name)?nameTag(y,g.name,esc(g.name)):esc(g.name))+'</h2>'+
           (g.pic?'<span class="pic" style="margin-top:0">👤 '+esc(g.pic)+'</span>':"")+
           (g.note?'<span class="sec-sub" style="font-size:12.5px;color:var(--muted)">'+esc(g.note)+'</span>':"")+
           '<span class="cnt">'+g.works.length+' 件'+(tv?'・觀看 '+vfmt(tv):"")+'</span></div>'+
