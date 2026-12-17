@@ -84,7 +84,7 @@
   .sec-head h2::before{ content:""; width:5px; height:19px; border-radius:3px; background:var(--grad); }
   .sec-head .sec-sub{ font-size:13px; color:var(--muted); line-height:1.6; }
 
-  .flow{ margin-top:18px; display:grid; grid-template-columns:1fr 1.6fr; gap:28px; }
+  .flow{ margin-top:18px; display:grid; grid-template-columns:1fr 1.4fr; gap:28px; }
   .flow h3{ font-size:13px; color:var(--muted); margin:0 0 10px; letter-spacing:.08em; }
   .flow-bar{ display:flex; height:34px; border-radius:9px; overflow:hidden; background:#ececf1; }
   .legend{ list-style:none; margin:14px 0 0; padding:0; font-size:13.5px; }
@@ -696,7 +696,7 @@ function renderOverview(y){
   var seg = function(v,cls,label){ var w = c.adTotal? v/c.adTotal*100:0;
     return w>0 ? '<div class="'+cls+'" style="width:'+w+'%">'+(w>7?label:"")+'</div>' : ""; };
   var srcSegs = [
-    {l:y+" 年度預算（專案 "+wan(c.projBudget)+"＋廣告 "+wan(c.adAnnual)+"）",v:c.annualTotal,col:"#123f35"},
+    {l:y+" 年度預算",v:c.annualTotal,col:"#123f35"},
     {l:(Number(y)-1)+" 專案餘款",v:c.adCarry,col:"#f6a609"},
     {l:(Number(y)-1)+" 餘款專案編列",v:c.carryProjBudget,col:"#7b2fbe"}
   ].filter(function(s){return s.v>0;});
@@ -705,7 +705,7 @@ function renderOverview(y){
     {l:"廣告已執行",v:c.adDone,col:"#0a9d6c"},
     {l:"廣告執行中",v:c.adRun,col:"#f59e0b"},
     {l:"廣告已分配未上（TBA）",v:c.adTba,col:"#b9b9c4"},
-    {l:is26?"預留／剩餘（其中 "+wan(D.carryToNext)+" 留給 2027 專案）":"尚未執行／預留",v:Math.max(0,c.remainder),col:"#7b2fbe"}
+    {l:is26?"剩餘（"+wan(D.carryToNext)+" 留給 2027）":"尚未執行／預留",v:Math.max(0,c.remainder),col:"#7b2fbe"}
   ].filter(function(s){return s.v>0;});
   var flowBar = function(segs,total){ return '<div class="flow-bar">'+segs.map(function(s){
       return '<div style="width:'+(total?s.v/total*100:0)+'%;background:'+s.col+'"></div>'; }).join("")+'</div>'+
@@ -756,11 +756,11 @@ function renderOverview(y){
     }).join("")+'</div>'+
 
   '<section class="card" id="ov-funds"><div class="sec-head"><h2>資金說明</h2><span class="sec-sub">可用總額 '+wan(c.available)+' 的來源與去向（廣告依執行狀態拆分，不與已執行混計）</span></div>'+
-    '<div class="flow"><div><h3>來源</h3>'+flowBar(srcSegs,c.available)+
+    '<div class="flow"><div><h3>來源</h3>'+donut(srcSegs.map(function(x){return {l:x.l,v:x.v,c:x.col};}),c.available,wan(c.available),"可用總額")+
       '<p class="flow-total edit-only">廣告來源可編輯：'+D.sources.map(function(s,i){
         return '<span class="src-edit">'+esc(s.label)+' '+numInput(y+".sources."+i+".amount",s.amount,"sm")+'</span>';
       }).join("　")+'</p></div>'+
-    '<div><h3>去向</h3>'+flowBar(dstSegs,c.available)+'</div></div></section>'+
+    '<div><h3>去向</h3>'+donut(dstSegs.map(function(x){return {l:x.l,v:x.v,c:x.col};}),c.available,pct(c.executed,c.available),"已執行")+'</div></div></section>'+
 
   '<section class="card" id="ov-projects"><div class="sec-head"><h2>專案預算執行</h2><span class="sec-sub">'+(EDIT?'原始編列與實際執行可直接修改（單位：元）':'單位：元')+'</span></div>'+
     '<div class="tdesk"><table><thead><tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th>執行率</th></tr></thead><tbody>'+
