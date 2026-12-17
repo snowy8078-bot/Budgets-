@@ -421,6 +421,9 @@ table.gt td.pos{color:#0a8a5a;font-weight:700}table.gt td.neg{color:var(--mute)}
 .agi span{font-size:18px}.agi b{font-size:14px}.agi p{margin:3px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
 .agi.ok{border-left:4px solid #0a8a5a}.agi.bad{border-left:4px solid #e08a1e}.agi.wait{border-left:4px solid #9aa3b5}
 @media(max-width:700px){.agl{grid-template-columns:1fr}}
+
+.doc{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#eef2ff;color:#3b46b5;margin:3px 4px 0 0;font-weight:600}
+.doc.none{background:#f3f3f5;color:var(--mute);font-weight:400}
 </style>
 </head>
 <body>
@@ -673,19 +676,20 @@ function adTransposed(ad, aB, doneOf, outAd){
     ${hasPer?row('走期','per'):''}${row('金額','b')}${row('占比','r')}
   </table></div>`;
 }
+function docChips(p){ const d=p.docs||[]; return d.length?d.map(x=>`<span class="doc">📄 ${esc(x)}</span>`).join(""):`<span class="doc none">📄 申議書未填</span>`; }
 function transposed(pr, pB, pA, prev){
   const list=[...pr.filter(p=>!p.carry), ...pr.filter(p=>p.carry)];
   const col=p=>{ const d=p.budget-p.actual, r=p.budget?p.actual/p.budget:0; return { cy:!!p.carry,
-    h:`${p.carry?'↻ ':''}${esc(shortName(p.name))}`, pic:(p.pic||[]).join('、'),
+    h:`${p.carry?'↻ ':''}${esc(shortName(p.name))}`, pic:(p.pic||[]).join('、'), doc:(p.docs||[]).length?p.docs.map(esc).join('<br>'):'<span style="color:var(--mute)">未填</span>',
     b:wan(p.budget), a:wan(p.actual), l:d<0?`<span class="${p.realloc?'mv':'over'}">${p.realloc?'挪入':'超支'} ${wan(-d)}</span>`:`<span class="left">${wan(d)}</span>`,
     r:`<span class="${r>1?(p.realloc?'mv':'over'):''}">${P(r)}</span>` }; };
   const C=list.map(col);
-  const tot={h:'合計',pic:'',b:wan(pB),a:wan(pA),l:`<span class="left">${wan(pB-pA)}</span>`,r:P(pB?pA/pB:0)};
+  const tot={h:'合計',pic:'',doc:'',b:wan(pB),a:wan(pA),l:`<span class="left">${wan(pB-pA)}</span>`,r:P(pB?pA/pB:0)};
   const all=[...C,tot];
   const row=(lbl,k)=>`<tr><th>${lbl}</th>${all.map((c,i)=>`<td class="${i===all.length-1?'tt':''}${c.cy?' cy':''}">${c[k]}</td>`).join('')}</tr>`;
   return `<div class="tw tmob"><table class="tp">
     <tr><th></th>${all.map((c,i)=>`<th class="${i===all.length-1?'tt':''}${c.cy?' cy':''}">${c.h}</th>`).join('')}</tr>
-    ${row('PIC','pic')}${row('原始編列','b')}${row('實際執行','a')}${row('剩餘','l')}${row('執行率','r')}
+    ${row('PIC','pic')}${row('申議書','doc')}${row('原始編列','b')}${row('實際執行','a')}${row('剩餘','l')}${row('執行率','r')}
   </table></div>${list.some(p=>p.carry)?`<div class="hint" style="margin-top:6px"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#fde8d6;border:1px solid #F2B07A;vertical-align:-1px;margin-right:4px"></span>↻ 橘底＝用 ${prev} 餘款製作</div>`:''}`;
 }
 function render(){
@@ -793,7 +797,7 @@ function render(){
         const grp = carryPj && (i===0 || (p.carry && !arr[i-1].carry)) ? `<tr class="grp"><td colspan="6">${p.carry?`↻ 使用 ${prev} 餘款製作（不計入 ${year} 年度預算）`:`${year} 年度預算專案`}</td></tr>` : '';
         return grp + `<tr class="${p.carry?'cyr':''}">
         <td><div class="nm">${esc(p.name)}${p.carry?`<span class="tag" style="background:#efe9da;color:#6f6b5e">${prev} 餘款</span>`:""}${p.isNew?`<span class="tag" style="background:#e5f0f2;color:var(--g)">NEW</span>`:""}${p.vendor?`<span class="tag">by ${esc(p.vendor)}</span>`:''}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}${p.memo?`<div class="note" style="color:#C9772F">※ ${esc(p.memo)}</div>`:''}
-          <div>${(p.pic&&p.pic.length)?p.pic.map(x=>`<span class="pic">👤 ${esc(x)}</span>`).join(''):'<span class="pic none">PIC 未填</span>'}</div></td>
+          <div>${(p.pic&&p.pic.length)?p.pic.map(x=>`<span class="pic">👤 ${esc(x)}</span>`).join(''):'<span class="pic none">PIC 未填</span>'}${docChips(p)}</div></td>
         <td>${fmt(p.budget)}</td><td>${fmt(p.actual)}</td>
         <td class="${d<0?(p.realloc?'mv':'over'):'left'}">${d<0?(p.realloc?'挪入 ':'超支 ')+fmt(-d):fmt(d)}</td>
         <td class="barcell">${execBar(r,p.realloc)}</td><td>${(()=>{ const grp=pr.filter(x=>!!x.carry===!!p.carry), ga=grp.reduce((s,x)=>s+x.actual,0), gb=grp.reduce((s,x)=>s+x.budget,0); return shareBar(pA>0?pct(p.actual,ga):pct(p.budget,gb)); })()}</td></tr>`}).join("")}
@@ -803,6 +807,7 @@ function render(){
 
   <div class="card sec">
     <h2>${esc(ad.title)}</h2>
+    <div style="margin:-4px 0 6px">${docChips(ad)}</div>
     <div class="sub">可用 ${wan(aB)}＝${ad.sources.map(s=>`${esc(s[0])} ${wan(s[1])}`).join("＋")}${carryAd&&ad.items.some(i=>i.carry)?"；兩筆錢分開計算":""}</div>
     ${(()=>{
       const split = carryAd && ad.items.some(i=>i.carry);
@@ -1012,7 +1017,7 @@ function renderWorks(D){
   return `<div class="card sec"><h2>${year} 作品展示</h2>
     <div class="sub" style="margin:0">共 ${total} 件${tvAll?`・四平台總觀看 ${vfmt(tvAll)}`:''}・每個專案下方有金額、成效與每次觀看成本・平台旁標 <s style="text-decoration:none;font-size:10px;font-weight:800;color:#fff;background:#d62976;border-radius:4px;padding:0 3px">廣</s> 的是有投廣告的平台</div></div>`+
   (()=>{const ord=[...byStart(D.projects.filter(p=>!p.carry)), ...byStart(D.projects.filter(p=>p.carry))]; return ord.map((p,ix)=>({p,no:ix+1}));})().map(({p,no})=>`<div class="card wproj">${(()=>{const ks=p.kvs||(p.kv?[p.kv]:[]); if(!ks.length) return ''; return `<div class="kv${ks.length>1?' multi':''}" style="--img:url('${esc(ks[0])}')">${ks.map(k=>`<i style="--img:url('${esc(k)}')"></i>`).join('')}</div>`})()}${p.map?jmapBlock():''}<div class="hd"><span class="ln" style="flex:none;width:26px;height:26px;border-radius:50%;background:${PAL[(no-1)%PAL.length]};color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d62976;text-shadow:0 1px 1px rgba(0,0,0,.3)">${no}</span><h2 class="noicon" style="margin:0">${p.carry?'↻ ':''}${esc(p.name)}</h2>
-      ${(p.pic||[]).map(x=>`<span class="pic" style="margin:0">👤 ${esc(x)}</span>`).join('')}
+      ${(p.pic||[]).map(x=>`<span class="pic" style="margin:0">👤 ${esc(x)}</span>`).join('')}${docChips(p)}
       <span style="margin-left:auto;font-size:12px;color:var(--mute)">${p.stops?`已放 ${p.stops.filter(st=>(p.works||[]).some(w=>w.stop===st)).length} / ${p.stops.length}・`:""}${(p.works||[]).length} 件</span></div>
     ${p.stops ? renderStops(p) : (p.works||[]).length?`<div class="wgrid">${p.works.map(workCard).join('')}</div>`:'<div class="wempty">尚未放作品</div>'}
     ${budgetStrip(p)}
