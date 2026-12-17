@@ -446,7 +446,7 @@ var DEFAULTS = {
     {name:"航點推廣｜米蘭",proj:"EVA Journey 航點專案",period:"2026/07/17 – 07/30",status:"done",amount:300000,platforms:{FB:67500,IG:67500,YT:105000,TT:60000}},
     {name:"航點推廣｜阿姆斯特丹",proj:"EVA Journey 航點專案",period:"2026/08/08 – 08/21",status:"done",amount:300000,platforms:{FB:67500,IG:67500,YT:105000,TT:60000}},
     {name:"航點推廣｜胡志明（Spotlight City）",proj:"Spotlight City 航點專案",period:"2026/09/04 – 09/20",status:"done",amount:600000,platforms:{FB:102000,IG:259500,YT:165000,TT:73500}},
-    {name:"小小空服員",proj:"長榮小小空服營",period:"2026/09/19 – 10/01",note:"明細原列 20 萬，實際 15 萬",status:"done",amount:150000,platforms:{IG:45000,TT:105000}},
+    {name:"小小空服員",proj:"長榮小小空服營",period:"2026/09/19 – 10/01",status:"done",amount:200000,platforms:{IG:60000,TT:140000}},
     {name:"航點推廣｜華盛頓",proj:"EVA Journey 航點專案",period:"2026/10/16 – 10/29",status:"done",amount:400000,platforms:{FB:105000,IG:105000,YT:130000,TT:60000}},
     {name:"航點推廣｜布里斯本",proj:"EVA Journey 航點專案",period:"TikTok 已投放中；其他平台避開聖誕檔期延後",status:"run",amount:250000,platforms:{FB:60000,IG:60000,YT:70000,TT:60000}},
     {name:"2026 聖誕節影片",proj:"2026 聖誕節＆2027 農曆新年",period:"2026/12/03 – 12/25（執行中）",status:"run",amount:1000000,platforms:{FB:400000,IG:230000,YT:300000,TT:70000}},
@@ -460,7 +460,7 @@ var DEFAULTS = {
     igFans:[125345,129481,135953,null], fbFans:[646451,646386,646781,null],
     igEng:[132980,79656,91800,null], fbEng:[86680,49580,89300,null],
     igView:[null,3810000,9819000,null], fbView:[null,27980000,51576000,null],
-    adQ:[0,30,135,null], adIn:[0,27,43,null]}
+    adQ:[0,30,140,null], adIn:[0,27,43,null]}
 },
 "2027": {
   adTitle:"廣告預算",
@@ -643,7 +643,7 @@ function adTP(y,c){
   var stl={done:"已執行",run:"執行中",tba:"TBA"};
   var cols=c.D.ads.map(function(a){ return {cls:a.status==="tba"?"tbac":"", h:esc(shortNm(a.name)), st:'<span class="ast '+a.status+'">'+stl[a.status]+'</span>', per:esc((a.period||"").replace(/^2026\//,"").replace("（執行中）","")), b:wan(a.amount), r:pct(a.amount,c.adTotal)}; });
   cols.push({cls:"tt",h:"合計",st:"",per:"",b:wan(c.adAlloc),r:pct(c.adAlloc,c.adTotal)});
-  cols.push({cls:"tt",h:"剩餘",st:"",per:"",b:'<span class="pos">'+wan(Math.max(0,c.adLeft))+'</span>',r:pct(Math.max(0,c.adLeft),c.adTotal)});
+  if(c.adLeft) cols.push({cls:"tt",h:"剩餘",st:"",per:"",b:'<span class="pos">'+wan(Math.max(0,c.adLeft))+'</span>',r:pct(Math.max(0,c.adLeft),c.adTotal)});
   return tpTable(cols,[["狀態","st"],["走期","per"],["金額","b"],["占比","r"]])+'<div class="tp-note">左右滑看更多</div>';
 }
 function adRows(y,c){
@@ -663,9 +663,9 @@ function adRows(y,c){
   });
   html += '<tr class="total"><td><div class="p-name">合計已分配</div><div class="p-note">其中尚未執行 '+fmt(c.adTba)+'</div></td><td class="date" data-lab="走期"></td>'+
     '<td data-lab="金額">'+fmt(c.adAlloc)+'</td><td data-lab="占廣告預算" class="share-cell"><span class="bar"><i class="blue" style="width:'+(c.adTotal?c.adAlloc/c.adTotal*100:0)+'%"></i></span>'+pct(c.adAlloc,c.adTotal)+'</td></tr>'+
-    '<tr><td><div class="p-name" style="color:var(--green)">'+(c.adLeft<0?"不足":"剩餘／未分配")+'</div></td><td class="date" data-lab="走期"></td>'+
+    (c.adLeft?'<tr><td><div class="p-name" style="color:var(--green)">'+(c.adLeft<0?"不足":"剩餘／未分配")+'</div></td><td class="date" data-lab="走期"></td>'+
     '<td data-lab="金額" class="remain'+(c.adLeft<0?" over":"")+'">'+fmt(Math.abs(c.adLeft))+'</td>'+
-    '<td data-lab="占廣告預算" class="share-cell"><span class="bar"><i class="blue" style="width:'+Math.max(0,c.adTotal?c.adLeft/c.adTotal*100:0)+'%"></i></span>'+pct(Math.max(0,c.adLeft),c.adTotal)+'</td></tr>';
+    '<td data-lab="占廣告預算" class="share-cell"><span class="bar"><i class="blue" style="width:'+Math.max(0,c.adTotal?c.adLeft/c.adTotal*100:0)+'%"></i></span>'+pct(Math.max(0,c.adLeft),c.adTotal)+'</td></tr>':'');
   return html;
 }
 function timeline2026(c){
@@ -726,7 +726,7 @@ function renderOverview(y){
     [["原始編列",wan(c.annualTotal),"","專案 "+wan(c.projBudget)+"＋廣告 "+wan(c.adAnnual)],
      ["實際執行",wan(c.executed),"","執行率 "+pct(c.executed,c.available)],
      ["留給 2027 年專案",wan(D.carryToNext),"green","用 2026 的錢做 2027 的案子"],
-     ["最後剩餘",wan2(Math.max(0,c.remainder-D.carryToNext)),"pink","專案 84,900＋廣告 "+wan(c.adLeft)]]
+     ["最後剩餘",wan2(Math.max(0,c.remainder-D.carryToNext)),"pink",(c.adLeft>0?"專案 84,900＋廣告 "+wan(c.adLeft):"專案剩餘，廣告已全數分配")]]
     :
     [["2027 年度編列",wan(c.annualTotal),"","專案 "+wan(c.projBudget)+"＋廣告 "+wan(c.adAnnual)],
      ["2026 餘款專案",wan(c.carryProjBudget),"green","A350 模擬機、節慶月曆、SC Taiwan、飛行學校"],
@@ -738,7 +738,6 @@ function renderOverview(y){
     '<li><b>EVA Journey 航點專案</b>：帳面 1,053,650 為含稅（未稅約 100.3 萬）；已付 3 筆共 548,651（含稅）：6/1 108,150、7/17 288,750、10/23 151,751。</li>'+
     '<li><b>聖誕＆新年超支</b>：原始編列 150 萬、實際 285.1 萬（190.0%），多用 135.1 萬由其他專案的剩餘挪入。</li>'+
     '<li><b>Spotlight City 執行率 36.2%</b>：越南已執行；剩餘 114.9 萬併入 2026 餘款，用來做 2027 的飛行學校等案子。</li>'+
-    '<li><b>小小空服員廣告</b>：明細原列 20 萬，實際 15 萬。</li>'+
     '<li><b>布里斯本廣告 25 萬</b>：TikTok 已投放中，其他平台避開聖誕檔期延後投放，故列入「執行中」。</li>'+
     '<li><b>口徑</b>：執行率 '+pct(c.executed,c.available)+'＝實際執行 '+wan(c.executed)+' ÷ 可用總額 '+wan(c.available)+'；廣告已分配 '+wan(c.adAlloc)+' 不計入已執行。</li>'
     :
@@ -818,7 +817,7 @@ function renderGrowth(y){
       '<p class="seg-note">Q1 沒有瀏覽數，算不出來。IG Q3 瀏覽翻倍，互動率卻掉一半。</p></section></div>';
     verdict = '<section class="card"><div class="sec-head"><h2>重點</h2></div><ul class="notes">'+
       '<li><b>內容本身不差：</b>沒投廣的航點 Reels 互動率約 2～3%，高於航空業 IG 中位數 1.88%。</li>'+
-      '<li><b>廣告買到的是瀏覽，不是粉絲：</b>Q3 廣告 178 萬（CaCaFly 135 萬＋專案內含 43 萬），瀏覽翻倍，但 FB 只多 395 位粉絲。</li>'+
+      '<li><b>廣告買到的是瀏覽，不是粉絲：</b>Q3 廣告 183 萬（CaCaFly 140 萬＋專案內含 43 萬），瀏覽翻倍，但 FB 只多 395 位粉絲。</li>'+
       '<li><b>IG 是會長的平台：</b>粉絲連兩季成長；FB 瀏覽 +84% 但看的人只多 1%，廣告一直推給同一群人。</li>'+
       '<li>Reels 帶粉最有效：機長亂流 Reel 單則 +411 位追蹤。</li>'+
       '<li>Q1 互動高是農曆新年檔期帶動。</li></ul>'+
