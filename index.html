@@ -218,6 +218,14 @@
   .eval-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
   .eval{ border:1px solid var(--line); border-radius:14px; padding:16px 18px; font-size:13.5px; line-height:1.75; color:#3c3d45; }
   .eval b{ display:block; font-size:14.5px; margin-bottom:4px; color:var(--ink); }
+  .jc-gap{ grid-column:1/-1; font-size:11.5px; color:#b3b3bd; background:#f7f7f9; border-radius:8px; padding:3px 10px; }
+  .jc-leg{ flex-wrap:nowrap!important; overflow-x:auto; white-space:nowrap; scrollbar-width:none; } .jc-leg::-webkit-scrollbar{ display:none; } .jc-leg span{ flex:none; }
+  @media (max-width:700px){
+    .jc-grid{ gap:6px; grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; } .jc-m{ min-height:0; padding:6px 8px; min-width:0; } .jc-it{ min-width:0; }
+    .jc-it{ font-size:11.5px; padding:2px 0; } .jc-t{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1; }
+    .jc-d{ min-width:20px; font-size:10.5px; } .jc-h{ font-size:12.5px; margin-bottom:2px; }
+    .jumpnav{ flex-wrap:nowrap!important; overflow-x:auto; scrollbar-width:none; top:var(--header-h,138px)!important; } .jumpnav::-webkit-scrollbar{ display:none; } .jumpnav a{ flex:none; }
+  }
   .wacc-card{ padding:0!important; overflow:hidden; }
   .wacc > summary{ list-style:none; cursor:pointer; padding:20px 28px; } .wacc > summary::-webkit-details-marker{ display:none; }
   .wacc > summary:hover{ background:#fafafc; }
@@ -937,7 +945,7 @@ function yearCal(y,groups){
       x.d=m[3]?String(Number(m[3])):(/下旬/.test(w.date)?"下旬":"");
       (by[Number(m[2])]=by[Number(m[2])]||[]).push(x);
     }); });
-  if(y==="2026") (by[1]=by[1]||[]).unshift({extra:'<b>新年影片</b>2026 農曆新年（1 或 2 月）',d:"?",col:"#9aa0a6"});
+  if(y==="2026") (by[2]=by[2]||[]).unshift({extra:'<b>新年影片</b>2 月發布',d:"—",col:"#9aa0a6"});
   var ICON={"新加坡":"🦁","米蘭":"⛪","阿姆斯特丹":"🌷","華盛頓":"🏛️","布里斯本":"🐨","越南":"🛵","曼谷":"🛕"};
   var isStop=function(g){ return /航點|曼谷篇/.test(g.name); };
   var fold=function(L){ var out=[], seen={};
@@ -961,11 +969,14 @@ function yearCal(y,groups){
     return '<'+tag+(u?' href="'+esc(u)+'" target="_blank" rel="noopener"':'')+' class="jc-it"><span class="jc-d" style="background:'+x.col+'">'+(x.d||"—")+'</span><span class="jc-t">'+label(w)+'</span>'+(w.ad?'<span class="jc-ad">廣</span>':'')+'</'+tag+'>'; };
   var sortD=function(a,b){ return (parseInt(a.d)||25)-(parseInt(b.d)||25); };
   var html='', total=0;
+  var emp=[], flush=function(){ if(emp.length){ html+='<div class="jc-gap">'+(emp.length>1?emp[0]+'–'+emp[emp.length-1]:emp[0])+' 月・沒有發布</div>'; emp=[]; } };
   for(var mo=1;mo<=12;mo++){ var L=(by[mo]||[]).sort(sortD), nW=L.filter(function(x){return !x.extra;}).length; total+=nW;
-    html+='<div class="jc-m'+(L.length?'':' empty')+'"><div class="jc-h">'+mo+' 月'+(nW?'<span>'+nW+' 支</span>':'')+'</div>'+fold(L).map(item).join("")+'</div>'; }
+    if(!L.length){ emp.push(mo); continue; } flush();
+    html+='<div class="jc-m"><div class="jc-h">'+mo+' 月'+(nW?'<span>'+nW+' 支</span>':'')+'</div>'+fold(L).map(item).join("")+'</div>'; }
+  flush();
   if(!total&&!pend.length) return "";
   var leg='<div class="jc-leg">'+groups.map(function(g){ var n=projNo(y,g.name); return '<span><i style="background:'+(n?noColor(n):"#9aa0a6")+'"></i>'+esc(g.name.replace(/ 航點專案$/,""))+'</span>'; }).join("")+'<span class="jc-adk">廣＝有投廣告</span></div>';
-  return '<section class="card" id="pubcal"><div class="sec-head"><h2>'+y+' 發布月曆</h2><span class="sec-sub">共 '+total+' 支已發布'+(pend.length?'・'+pend.length+' 支尚未發布':'')+'・航點點城市跳到專案成果・其他點作品開影片</span></div>'+leg+
+  return '<section class="card" id="pubcal"><div class="sec-head"><h2>'+y+' 發布月曆</h2><span class="sec-sub">共 '+total+' 支已發布'+(pend.length?'・'+pend.length+' 支未發布':'')+'・點城市看專案、點作品開影片</span></div>'+leg+
     '<div class="jc-grid">'+html+'</div>'+
     (pend.length?'<div class="jc-pend"><b>尚未發布</b>'+fold(pend).map(item).join("")+'</div>':'')+'</section>';
 }
