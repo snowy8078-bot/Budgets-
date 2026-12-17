@@ -385,6 +385,9 @@
   .dist-in{ margin-top:18px; padding-top:16px; border-top:1px dashed var(--line); }
   .dist-in h3{ margin:0 0 10px; font-size:15px; font-weight:900; } .dist-in h3 span{ font-size:12px; font-weight:500; color:var(--muted); margin-left:8px; }
   .dist-in .donut-flex{ max-width:760px; }
+  .cmp2-l{ font-size:13px; color:var(--muted); margin:10px 0 6px; } .cmp2-l b{ color:var(--ink,#111); margin-left:6px; }
+  .legend .amt.over{ color:#d6336c; } .cmp-of{ font-weight:500; color:var(--faint); }
+  @media (max-width:700px){ .legend .pct{ width:auto; } }
   .cmp-key{ display:flex; gap:16px; font-size:12px; color:var(--muted); margin-bottom:8px; }
   .cmp-key i{ display:inline-block; width:14px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
   .cmp-key .k-b{ background:#fff; border:1.5px dashed #9a9aa8; } .cmp-key .k-a{ background:#5b6170; }
@@ -580,14 +583,12 @@ function donut(items,total,center,sub){
 }
 function cmpBars(y,D){
   var P = D.projects.slice().sort(function(a,b){ return (!!a.carry-!!b.carry)||(projNo(y,a.name)-projNo(y,b.name)); });
-  var mx = Math.max.apply(null, P.map(function(p){return Math.max(p.budget,p.actual);}).concat([1]));
-  return '<div class="cmp-key"><span><i class="k-b"></i>原始編列</span><span><i class="k-a"></i>實際執行</span></div>'+
-    P.map(function(p){ var n=projNo(y,p.name), col=noColor(n), over=p.actual>p.budget;
-      return '<div class="cmp-row"><div class="cmp-nm">'+nameTag(y,p.name,esc(p.name))+'</div><div class="cmp-tr">'+
-        '<div class="cmp-b" style="width:'+(p.budget/mx*100)+'%"></div>'+
-        '<div class="cmp-a" style="width:'+(p.actual/mx*100)+'%;background:'+col+'"></div></div>'+
-        '<div class="cmp-v'+(over?' over':'')+'">'+wan(p.actual)+' <span>/ '+wan(p.budget)+'</span></div></div>';
-    }).join("");
+  var tb = sum(P,function(p){return p.budget;}), ta = sum(P,function(p){return p.actual;}), mx = Math.max(tb,ta,1);
+  var bar = function(k,t){ return '<div class="flow-bar" style="width:'+(t/mx*100)+'%">'+P.map(function(p){ return p[k]?'<div style="width:'+(p[k]/t*100)+'%;background:'+noColor(projNo(y,p.name))+'"></div>':''; }).join("")+'</div>'; };
+  return '<div class="cmp2"><div class="cmp2-l">原始編列 <b>'+wan(tb)+'</b></div>'+bar("budget",tb)+
+    '<div class="cmp2-l">實際執行 <b>'+wan(ta)+'</b></div>'+bar("actual",ta)+'</div>'+
+    '<ul class="legend">'+P.map(function(p){ var n=projNo(y,p.name);
+      return '<li><span class="dot" style="background:'+noColor(n)+'"></span>'+esc(p.name)+'<span class="amt'+(p.actual>p.budget?' over':'')+'">'+wan(p.actual)+' <span class="cmp-of">/ '+wan(p.budget)+'</span></span></li>'; }).join("")+'</ul>';
 }
 function stackBar(items,total){
   var used = sum(items,function(x){return x.v;});
@@ -774,7 +775,7 @@ function renderOverview(y){
   '<section class="card" id="ov-projects"><div class="sec-head"><h2>專案預算執行</h2><span class="sec-sub">'+(EDIT?'原始編列與實際執行可直接修改（單位：元）':'單位：元')+'</span></div>'+
     '<div class="tdesk"><table><thead><tr><th>專案</th><th>原始編列</th><th>實際執行</th><th>剩餘</th><th>執行率</th></tr></thead><tbody>'+
     projectRows(y,c)+'</tbody></table></div>'+projTP(y,c)+
-    '<div class="dist-in"><h3>編列 vs 實際</h3>'+cmpBars(y,D)+'</div></section>'+
+    '<div class="dist-in"><h3>編列 vs 實際<span>右邊為 實際 / 編列</span></h3>'+cmpBars(y,D)+'</div></section>'+
 
   '<section class="card" id="ov-ads"><div class="sec-head"><h2>'+esc(D.adTitle)+'</h2><span class="sec-sub">'+(is26?"航資策字第E2025-0032號・":"")+'可用 '+wan(c.adTotal)+'＝'+D.sources.map(function(s){return s.label+" "+wan(s.amount);}).join("＋")+'</span></div>'+
     '<div class="seg-bar" aria-label="廣告預算分段">'+
