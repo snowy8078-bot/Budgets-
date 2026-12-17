@@ -969,6 +969,11 @@ function workCard(w){
     (w.adNote?'<div class="wsum">'+esc(w.adNote)+'</div>':"")+
     (links?'<div class="plat-row">'+links+'</div>':"")+'</div>';
 }
+var CAL_HL = {"2026":{6:[
+  {d:"12",t:"<b>EVAAir Journeys</b>北美十大航點輪播",tip:"IG 輪播・互動 7,785（6 月最高）",u:"https://www.instagram.com/p/DZeL1pyE-Zc/"},
+  {d:"24",t:"<b>伴飛</b>駕駛艙幕後預告",tip:"FB・瀏覽 36.8 萬",u:"https://www.facebook.com/evaairwayscorp.tw/posts/1312773457678609"},
+  {d:"26",t:"<b>華盛頓首航</b>Hello 華盛頓",tip:"IG Reel 5.6 萬觀看・FB 水門禮互動 1,683",u:"https://www.instagram.com/reel/DaCuUHRCNbO/"},
+  {d:"30",t:"<b>小空服</b>出任務快閃預告",tip:"FB・互動 1,387、分享 213",u:"https://www.facebook.com/evaairwayscorp.tw/posts/1317595943863027"}]}};
 function yearCal(y,groups){
   var by={}, pend=[];
   var LEGC=["#9aa0a6","#b08968","#8e7cc3"], lc=0, gcol=groups.map(function(g){ var n=projNo(y,g.name); return n?noColor(n):LEGC[(lc++)%LEGC.length]; });
@@ -1005,11 +1010,13 @@ function yearCal(y,groups){
   var html='', total=0;
   var emp=[], flush=function(){ if(emp.length){ html+='<div class="jc-gap">'+(emp.length>1?emp[0]+'–'+emp[emp.length-1]:emp[0])+' 月・沒有發布</div>'; emp=[]; } };
   for(var mo=1;mo<=12;mo++){ var L=(by[mo]||[]).sort(sortD), nW=L.filter(function(x){return !x.extra;}).length; total+=nW;
+    var HL=((CAL_HL[y]||{})[mo]||[]), hlH=HL.map(function(h){ return '<a class="jc-it jc-hl" href="'+esc(h.u)+'" target="_blank" rel="noopener" title="'+esc(h.tip)+'"><span class="jc-d" style="--c:#c9a227">'+h.d+'</span><span class="jc-t">'+h.t+'</span></a>'; }).join("");
+    if(!L.length&&HL.length){ html+='<div class="jc-m"><div class="jc-h">'+mo+' 月<span>非專案亮點</span></div>'+hlH+'</div>'; continue; }
     if(!L.length){ html+='<div class="jc-m empty"><div class="jc-h">'+mo+' 月</div><div class="jc-none">沒有發布</div></div>'; continue; }
     html+='<div class="jc-m"><div class="jc-h">'+mo+' 月'+(nW?'<span>'+nW+' 支</span>':'')+'</div>'+fold(L).map(item).join("")+'</div>'; }
   flush();
   if(!total&&!pend.length) return "";
-  var leg='<div class="jc-leg">'+groups.map(function(g,gi){ return '<span><i style="background:'+gcol[gi]+'"></i>'+esc(g.name.replace(/ 航點專案$/,""))+'</span>'; }).join("")+'<span class="jc-adk">廣＝有投廣告</span></div>';
+  var leg='<div class="jc-leg">'+groups.map(function(g,gi){ return '<span><i style="background:'+gcol[gi]+'"></i>'+esc(g.name.replace(/ 航點專案$/,""))+'</span>'; }).join("")+'<span><i style="background:#c9a227"></i>非專案亮點</span><span class="jc-adk">廣＝有投廣告</span></div>';
   return '<section class="card" id="pubcal"><div class="sec-head"><h2>'+y+' 發布月曆</h2><span class="sec-sub">共 '+total+' 支已發布'+(pend.length?'・'+pend.length+' 支未發布':'')+'・點城市看專案、點作品開影片</span></div>'+leg+
     '<div class="jc-grid">'+html+'</div>'+
     (pend.length?'<div class="jc-pend"><b>尚未發布</b>'+fold(pend).map(item).join("")+'</div>':'')+'</section>';
