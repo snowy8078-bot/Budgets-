@@ -768,12 +768,7 @@ function renderOverview(y){
     '<div class="dist-in"><h3>'+(is26||c.projActual?"實際花費分布":"專案編列分布")+'</h3>'+distBar(projDonutItems.map(function(it){it.c=it.c||"#9aa0a6";return it;}), sum(projDonutItems,function(x){return x.v;}))+'</div></section>'+
 
   '<section class="card" id="ov-ads"><div class="sec-head"><h2>'+esc(D.adTitle)+'</h2><span class="sec-sub">'+(is26?"航資策字第E2025-0032號・":"")+'可用 '+wan(c.adTotal)+'＝'+D.sources.map(function(s){return s.label+" "+wan(s.amount);}).join("＋")+'</span></div>'+
-    '<div class="seg-bar" aria-label="廣告預算分段">'+
-      seg(c.adDone,"seg-done","已執行 "+wan(c.adDone))+
-      seg(c.adRun,"seg-run","執行中 "+wan(c.adRun))+
-      seg(c.adTba,"seg-tba",(is26?"已分配未上（TBA）":"已分配未上 ")+wan(c.adTba))+
-      seg(Math.max(0,c.adLeft),"seg-left","未分配 "+wan(Math.max(0,c.adLeft)))+
-    '</div>'+
+    
     '<div class="tdesk"><table><thead><tr><th>投放項目</th><th style="text-align:left">走期</th><th>金額</th><th>占廣告預算</th></tr></thead><tbody>'+
     adRows(y,c)+'</tbody></table></div>'+adTP(y,c)+
     '<div class="dist-in"><h3>廣告預算分布<span>依所屬專案歸戶</span></h3>'+distBar(adDonutItems.map(function(it){ it.c=it.c||"#9aa0a6"; return it; }), c.adTotal)+'</div></section>'+
